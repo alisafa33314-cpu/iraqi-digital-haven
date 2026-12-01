@@ -78,6 +78,13 @@
       "when": 1796166884671,
       "tag": "0010_restrict_discount_internal_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796167254236,
+      "tag": "0011_discount_table_admin_only_grants",
+      "breakpoints": true
     }
   ]
 }
