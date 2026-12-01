@@ -10,7 +10,7 @@ export type DiscountCode = Database["public"]["Tables"]["discount_codes"]["Row"]
 export type DiscountQuote = { code: string | null; subtotal: number; discount_amount: number; tax: number; total: number };
 export type DiscountItem = { product_id: string; quantity: number };
 
-export function normalizeDiscountCode(code: string) { return code.trim().toUpperCase(); }
+export function normalizeDiscountCode(code: string) { return code.replace(/\s+/g, " ").trim().toUpperCase(); }
 
 export function discountError(message: string) {
   if (message.includes("discount_exhausted")) return "وصل كود الخصم إلى الحد الأقصى للاستخدام";

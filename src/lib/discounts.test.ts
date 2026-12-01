@@ -29,6 +29,20 @@ test("discount rules against the store database", { skip: !url || !key || !token
       assert.equal(data.discount_amount, Math.round((Number(first.price) + Number(second.price)) * 0.2));
       assert.equal(data.code, code);
     });
+    await suite.test('an Arabic code with a space is stored as typed and matched with extra spaces', async () => {
+      const arabic = 'نتفلكس العراق';
+      const { data: createdArabic, error: arabicError } = await admin.from('discount_codes').insert({ code: arabic, discount_type: 'percentage', discount_value: 50, applies_to_all: true, max_uses: 5 }).select().single();
+      assert.equal(arabicError, null); assert.ok(createdArabic);
+      try {
+        assert.equal(createdArabic.code, arabic);
+        const { data, error } = await guest.rpc('discount_quote', { _code: '  نتفلكس   العراق  ', _items: items });
+        assert.equal(error, null);
+        assert.equal(data.code, arabic);
+        assert.equal(data.discount_amount, Math.round((Number(first.price) + Number(second.price)) * 0.5));
+      } finally {
+        assert.equal((await admin.from('discount_codes').delete().eq('code', arabic)).error, null);
+      }
+    });
     await suite.test('fixed discount only affects specified products and is capped at their price', async () => {
       assert.equal((await admin.from('discount_codes').update({ discount_type: 'fixed', discount_value: 999999, applies_to_all: false, product_ids: [first.id] }).eq('id', created.id)).error, null);
       const { data, error } = await guest.rpc('discount_quote', { _code: code, _items: items });

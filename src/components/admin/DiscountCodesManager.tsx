@@ -29,7 +29,7 @@ export function DiscountCodesManager({ products }: { products: Product[] }) {
     const code = normalizeDiscountCode(form.code);
     const value = Number(form.discount_value);
     const limit = form.max_uses === "" ? null : Number(form.max_uses);
-    if (!/^[A-Z0-9_-]{1,50}$/.test(code) || !Number.isFinite(value) || value <= 0 || (form.discount_type === "percentage" && value > 100) || (limit !== null && (!Number.isInteger(limit) || limit < 1)) || (!form.applies_to_all && form.product_ids.length === 0)) {
+    if (!/^[\p{L}\p{N}][\p{L}\p{N}_ -]{0,49}$/u.test(code) || !Number.isFinite(value) || value <= 0 || (form.discount_type === "percentage" && value > 100) || (limit !== null && (!Number.isInteger(limit) || limit < 1)) || (!form.applies_to_all && form.product_ids.length === 0)) {
       toast.error(t("تحقق من الكود وقيمة الخصم والمنتجات المحددة")); return;
     }
     setBusy(true);
@@ -50,7 +50,7 @@ export function DiscountCodesManager({ products }: { products: Product[] }) {
     <Button type="button" onClick={() => setForm({ ...empty, product_ids: [] })} disabled={busy}><Plus/>{t("إنشاء كود جديد")}</Button>
     {form && <form onSubmit={save} className="space-y-4 border-y border-border py-4">
       <div className="grid sm:grid-cols-2 gap-3">
-        <div className="text-sm space-y-1"><label htmlFor="discount-name">{t("اسم الكود")}</label><input id="discount-name" required maxLength={50} dir="ltr" className={field} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}/></div>
+        <div className="text-sm space-y-1"><label htmlFor="discount-name">{t("اسم الكود")}</label><input id="discount-name" required maxLength={50} dir="auto" className={field} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })}/></div>
         <div className="text-sm space-y-1"><label htmlFor="discount-type">{t("نوع الخصم")}</label><select id="discount-type" className={field} value={form.discount_type} onChange={(e) => setForm({ ...form, discount_type: e.target.value })}><option value="percentage">{t("نسبة مئوية %")}</option><option value="fixed">{t("مبلغ ثابت د.ع")}</option></select></div>
         <div className="text-sm space-y-1"><label htmlFor="discount-value">{t("قيمة الخصم")}</label><input id="discount-value" required type="number" min="0.01" step="0.01" max={form.discount_type === "percentage" ? 100 : undefined} className={field} value={form.discount_value} onChange={(e) => setForm({ ...form, discount_value: e.target.value })}/></div>
         <div className="text-sm space-y-1"><label htmlFor="discount-limit">{t("الحد الأقصى للاستخدام")}</label><input id="discount-limit" type="number" min="1" step="1" placeholder={t("غير محدود")} className={field} value={form.max_uses} onChange={(e) => setForm({ ...form, max_uses: e.target.value })}/></div>
@@ -64,7 +64,7 @@ export function DiscountCodesManager({ products }: { products: Product[] }) {
     </form>}
     {loading ? <p>{t("جاري التحميل…")}</p> : loadError ? <div role="alert">{t("تعذر تحميل أكواد الخصم")} <Button variant="outline" onClick={load}>{t("حاول مجدداً")}</Button></div> : codes.length === 0 ? <p className="text-sm text-muted-foreground">{t("لا توجد أكواد خصم")}</p> : <div className="divide-y divide-border">{codes.map((row) => <div key={row.id} className="py-4 flex flex-wrap justify-between gap-3">
       <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center gap-3"><b dir="ltr">{row.code}</b><span className="text-primary font-bold">{row.discount_type === "percentage" ? `${row.discount_value}%` : formatIQD(row.discount_value)}</span><span className={row.is_active ? "text-primary text-xs" : "text-muted-foreground text-xs"}>{t(row.is_active ? "مفعّل" : "متوقف")}</span></div>
+        <div className="flex flex-wrap items-center gap-3"><b dir="auto">{row.code}</b><span className="text-primary font-bold">{row.discount_type === "percentage" ? `${row.discount_value}%` : formatIQD(row.discount_value)}</span><span className={row.is_active ? "text-primary text-xs" : "text-muted-foreground text-xs"}>{t(row.is_active ? "مفعّل" : "متوقف")}</span></div>
         <p className="text-xs text-muted-foreground break-words">{row.applies_to_all ? t("جميع المنتجات") : row.product_ids.map((id) => t(products.find((p) => p.id === id)?.name ?? "منتج محذوف")).join("، ")}</p>
         <p className="text-sm">{t("الاستخدام")}: <span dir="ltr">{row.used_count} / {row.max_uses ?? t("غير محدود")}</span></p>
       </div>

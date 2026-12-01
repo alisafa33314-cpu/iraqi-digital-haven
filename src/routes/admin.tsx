@@ -696,7 +696,7 @@ function OrderRow({ order, adminCode, onChange }: {
               </div>
             </div>)}
           <div className="text-xs space-y-1">
-            {order.discount_code && <div className="text-primary font-bold">{t("كود الخصم")}: <span dir="ltr">{order.discount_code}</span> · {t("الخصم")}: {formatIQD(Number(order.discount_amount))}</div>}
+            {order.discount_code && <div className="text-primary font-bold">{t("كود الخصم")}: <span dir="auto">{order.discount_code}</span> · {t("الخصم")}: {formatIQD(Number(order.discount_amount))}</div>}
             <div>{t("\u0627\u0644\u0647\u0627\u062A\u0641: ")}<span dir="ltr" className="font-bold">{order.customer_phone}</span></div>
             {order.customer_email && (<div>{t("\u0627\u0644\u0625\u064A\u0645\u064A\u0644: ")}<span dir="ltr" className="font-bold">{order.customer_email}</span></div>)}
             <div className="flex items-center gap-2">

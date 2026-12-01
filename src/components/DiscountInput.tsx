@@ -50,13 +50,13 @@ export function DiscountInput({ methodId = null, onQuote }: { methodId?: string 
   return <div className="py-4 border-t border-border space-y-2">
     <label htmlFor="discount-code" className="text-sm font-bold flex items-center gap-2"><Tag className="size-4 text-primary"/>{t("هل لديك كود خصم؟")}</label>
     <div className="flex gap-2">
-      <input id="discount-code" value={input} maxLength={50} disabled={busy} onChange={(e) => { setInput(e.target.value.toUpperCase()); setError(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void apply(); } }} className="min-w-0 flex-1 h-11 px-3 rounded-lg bg-surface-2 border border-border" dir="ltr" placeholder="FPI20" />
+      <input id="discount-code" value={input} maxLength={50} disabled={busy} onChange={(e) => { setInput(e.target.value); setError(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void apply(); } }} className="min-w-0 flex-1 h-11 px-3 rounded-lg bg-surface-2 border border-border" dir="auto" placeholder="FPI20" />
       <Button type="button" onClick={apply} disabled={busy} className="h-11">{t(busy ? "جاري التحقق…" : "تطبيق")}</Button>
       {code && <Button type="button" variant="ghost" size="icon" className="h-11 w-11" title={t("إزالة الكود")} aria-label={t("إزالة الكود")} onClick={() => { setCode(""); setInput(""); setError(""); onQuote?.(null); }}><X/></Button>}
     </div>
     <div aria-live="polite">
       {error && <p className="text-xs text-destructive" role="alert">{t(error)}</p>}
-      {code && amount > 0 && !error && <p className="text-xs text-primary">{t("تم تطبيق كود الخصم")} <b dir="ltr">{code}</b> · −{formatIQD(amount)}</p>}
+      {code && amount > 0 && !error && <p className="text-xs text-primary">{t("تم تطبيق كود الخصم")} <b dir="auto">{code}</b> · −{formatIQD(amount)}</p>}
     </div>
   </div>;
 }

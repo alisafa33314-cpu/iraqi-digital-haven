@@ -83,7 +83,7 @@ function CartPage() {
               </div>
             </div>
             <DiscountInput onQuote={setQuote}/>
-            {quote && <div className="flex justify-between text-sm text-primary mb-3"><span>{t("الخصم")} <b dir="ltr">{quote.code}</b></span><span>−{formatIQD(quote.discount_amount)}</span></div>}
+            {quote && <div className="flex justify-between text-sm text-primary mb-3"><span>{t("الخصم")} <b dir="auto">{quote.code}</b></span><span>−{formatIQD(quote.discount_amount)}</span></div>}
             <div className="flex justify-between text-lg font-black mb-5">
               <span>{t("\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A")}</span>
               <span className="text-primary text-glow">{formatIQD(quote?.total ?? subtotal)}</span>

@@ -320,7 +320,7 @@ function CheckoutPage() {
                 <span className="text-muted-foreground">{t("\u0627\u0644\u0645\u062C\u0645\u0648\u0639")}</span>
                 <span className="font-bold">{formatIQD(subtotal)}</span>
               </div>
-              {discount > 0 && <div className="flex justify-between text-primary"><span>{t("الخصم")} <b dir="ltr">{discountCode}</b></span><span>−{formatIQD(discount)}</span></div>}
+              {discount > 0 && <div className="flex justify-between text-primary"><span>{t("الخصم")} <b dir="auto">{discountCode}</b></span><span>−{formatIQD(discount)}</span></div>}
               {tax > 0 && (<div className="flex justify-between text-yellow-400">
                   <span>{t("\u0636\u0631\u064A\u0628\u0629")}</span>
                   <span className="font-bold">{formatIQD(tax)}</span>

@@ -1129,6 +1129,7 @@ export type Database = {
         Returns: number
       }
       norm_phone: { Args: { _p: string }; Returns: string }
+      normalize_discount_code: { Args: { _code: string }; Returns: string }
       notify_enabled: { Args: { _key: string }; Returns: boolean }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
