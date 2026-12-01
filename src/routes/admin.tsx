@@ -11,6 +11,7 @@ import { STATUS_AR, STATUS_STYLES } from "@/lib/cart";
 import { filterOrdersByNumber } from "@/lib/order-search";
 import { uploadImage, resolveAssetUrl } from "@/lib/upload";
 import { HowToBuyManager } from "@/components/admin/HowToBuyManager";
+import { DiscountCodesManager } from "@/components/admin/DiscountCodesManager";
 import type { SocialLink, StoreImage, ReviewRow } from "@/lib/catalog";
 import { readTheme, applyTheme, THEME_KEYS, THEME_LABELS, THEME_DEFAULTS, themeSettingKey } from "@/lib/theme";
 import { telegramTestSend } from "@/lib/telegram-test.functions";
@@ -25,6 +26,8 @@ type AdminOrder = {
     customer_email: string | null;
     customer_ip: string | null;
     total: number;
+    discount_code: string | null;
+    discount_amount: number;
     status: string;
     subscription_info: string | null;
     subscription_image_url: string | null;
@@ -250,7 +253,7 @@ function AdminDashboard({ adminCode, onLogout }: {
     const refreshCatalog = useCatalog((s) => s.refresh);
     const fetchOrders = async () => {
         await supabase.rpc("auto_advance_pending_orders" as any).then(() => { }, () => { });
-        const { data, error } = await supabase.rpc("admin_list_orders" as any, { _code: adminCode });
+        const { data, error } = await supabase.rpc("admin_list_orders_discounts", { _code: adminCode });
         if (error) {
             toast.error(t("انتهت الجلسة، الرجاء تسجيل الدخول مجدداً"));
             onLogout();
@@ -322,6 +325,10 @@ function AdminDashboard({ adminCode, onLogout }: {
 
         <AdminSection title={t("💳 طرق الدفع / منصات الدفع")}>
           <PaymentMethodsManager adminCode={adminCode} methods={paymentMethods} onChange={refreshCatalog}/>
+        </AdminSection>
+
+        <AdminSection title={t("أكواد الخصم")}>
+          <DiscountCodesManager products={products}/>
         </AdminSection>
 
         <AdminSection title={t("🔗 روابط التواصل")}>
@@ -689,6 +696,7 @@ function OrderRow({ order, adminCode, onChange }: {
               </div>
             </div>)}
           <div className="text-xs space-y-1">
+            {order.discount_code && <div className="text-primary font-bold">{t("كود الخصم")}: <span dir="ltr">{order.discount_code}</span> · {t("الخصم")}: {formatIQD(Number(order.discount_amount))}</div>}
             <div>{t("\u0627\u0644\u0647\u0627\u062A\u0641: ")}<span dir="ltr" className="font-bold">{order.customer_phone}</span></div>
             {order.customer_email && (<div>{t("\u0627\u0644\u0625\u064A\u0645\u064A\u0644: ")}<span dir="ltr" className="font-bold">{order.customer_email}</span></div>)}
             <div className="flex items-center gap-2">

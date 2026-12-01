@@ -12,6 +12,8 @@ import { uploadPaymentProof } from "@/lib/upload";
 import { checkBlocked } from "@/lib/blocked.functions";
 import { useSession, signInWithGoogle } from "@/lib/auth";
 import { GoogleIcon } from "@/components/GoogleIcon";
+import { DiscountInput } from "@/components/DiscountInput";
+import { useDiscount, discountError, type DiscountQuote } from "@/lib/discounts";
 export const Route = createFileRoute("/checkout")({
     head: () => ({ meta: [{ title: "إتمام الطلب — FPI STOR" },{name:"description", content:"Manage your FPI STOR orders and account."},{property:"og:title", content:"إتمام الطلب — FPI STOR"},{property:"og:description", content:"Manage your FPI STOR orders and account."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}] }),
     component: CheckoutPage,
@@ -35,6 +37,8 @@ function CheckoutPage() {
     const [submitting, setSubmitting] = useState(false);
     const [autofilled, setAutofilled] = useState(false);
     const [googleBusy, setGoogleBusy] = useState(false);
+    const discountCode = useDiscount((s) => s.code);
+    const [quote, setQuote] = useState<DiscountQuote | null>(null);
     const handleGoogle = async () => {
         if (googleBusy)
             return;
@@ -78,8 +82,9 @@ function CheckoutPage() {
     }, [user?.id]);
     const subtotal = items.reduce((a, i) => a + i.qty * i.product.price, 0);
     const selected = paymentMethods.find((m) => m.id === methodId);
-    const tax = selected?.tax ? subtotal * selected.tax : 0;
-    const total = subtotal + tax;
+    const discount = quote?.code === discountCode ? quote?.discount_amount ?? 0 : 0;
+    const tax = Math.round((subtotal - discount) * (selected?.tax ?? 0));
+    const total = quote?.code === discountCode ? quote?.total ?? Math.round(subtotal + tax) : Math.round(subtotal + tax);
     if (items.length === 0)
         return (<Layout>
         <Container className="py-20 text-center">
@@ -127,6 +132,8 @@ function CheckoutPage() {
             return toast.error(t("اختر طريقة الدفع"));
         if (!proof)
             return toast.error(t("الرجاء رفع صورة إثبات الدفع لإكمال الطلب"));
+        if (discountCode && quote?.code !== discountCode)
+            return toast.error(t("انتظر التحقق من كود الخصم"));
         setSubmitting(true);
         try {
             // فحص الحظر (مرن: لا يوقف الطلب إذا فشل جلب الـ IP أو الفحص)
@@ -159,33 +166,20 @@ function CheckoutPage() {
             catch (upErr: any) {
                 throw new Error("فشل رفع إثبات الدفع: " + (upErr?.message || ""));
             }
-            const { error } = await supabase
-                .from("orders")
-                .insert({
-                id: orderId,
-                user_id: user?.id ?? null,
-                customer_name: name.trim(),
-                customer_phone: phone.trim(),
-                customer_email: email.trim() || null,
-                customer_ip: clientIp,
-                delivery_info: `طريقة الدفع: ${selected.name}`,
-                payment_method_name: selected.name,
-                payment_proof_url: proofUrl,
-                total,
-                status: "pending",
-            } as any);
+            const { error } = await supabase.rpc("submit_checkout", {
+                _order_id: orderId,
+                _items: items.map((i) => ({ product_id: i.product.id, quantity: i.qty })),
+                _payment_method_id: selected.id,
+                _customer_name: name.trim(),
+                _customer_phone: phone.trim(),
+                _customer_email: email.trim(),
+                _customer_ip: clientIp ?? "",
+                _payment_proof_url: proofUrl ?? "",
+                _discount_code: discountCode,
+                _expected_total: total,
+            });
             if (error)
                 throw error;
-            const rows = items.map((i) => ({
-                order_id: orderId,
-                product_id: i.product.id,
-                product_name: i.product.name,
-                quantity: i.qty,
-                unit_price: i.product.price,
-            }));
-            const { error: itemsError } = await supabase.from("order_items").insert(rows);
-            if (itemsError)
-                throw itemsError;
             // التسليم التلقائي من مخزون الحسابات (إن توفّر)
             let autoDelivered = false;
             try {
@@ -197,6 +191,7 @@ function CheckoutPage() {
             }
             addId(orderId);
             clear();
+            useDiscount.getState().setCode("");
             saveInfo({ name: name.trim(), phone: phone.trim(), email: email.trim() });
             console.info(`[notify] order ${orderId} saved — admin notifications dispatched by database trigger`);
             toast.success(t(autoDelivered
@@ -206,7 +201,10 @@ function CheckoutPage() {
         }
         catch (err: any) {
             const msg = String(err?.message || "");
-            if (/row-level security|violates row-level|order_rejected/i.test(msg)) {
+            if (/discount_|checkout_total_changed/.test(msg)) {
+                setQuote(null);
+                toast.error(t(discountError(msg)));
+            } else if (/row-level security|violates row-level|order_rejected/i.test(msg)) {
                 toast.error(t("عذراً، لا يمكنك إتمام الطلب"));
             }
             else {
@@ -308,7 +306,7 @@ function CheckoutPage() {
             </div>
           </div>
 
-          <aside className="card-neon rounded-2xl p-5 h-fit lg:sticky lg:top-24">
+          <aside className="card-neon min-w-0 rounded-2xl p-5 h-fit lg:sticky lg:top-24">
             <h2 className="font-black text-lg mb-4">{t("\u0645\u0644\u062E\u0635 \u0627\u0644\u0637\u0644\u0628")}</h2>
             <div className="space-y-2 mb-4 max-h-64 overflow-y-auto">
               {items.map((i) => (<div key={i.product.id} className="flex justify-between text-xs">
@@ -316,11 +314,13 @@ function CheckoutPage() {
                   <span className="font-bold shrink-0">{formatIQD(i.product.price * i.qty)}</span>
                 </div>))}
             </div>
+            <DiscountInput methodId={selected?.id ?? null} onQuote={setQuote}/>
             <div className="space-y-2 text-sm pt-3 border-t border-border">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t("\u0627\u0644\u0645\u062C\u0645\u0648\u0639")}</span>
                 <span className="font-bold">{formatIQD(subtotal)}</span>
               </div>
+              {discount > 0 && <div className="flex justify-between text-primary"><span>{t("الخصم")} <b dir="ltr">{discountCode}</b></span><span>−{formatIQD(discount)}</span></div>}
               {tax > 0 && (<div className="flex justify-between text-yellow-400">
                   <span>{t("\u0636\u0631\u064A\u0628\u0629")}</span>
                   <span className="font-bold">{formatIQD(tax)}</span>
@@ -330,7 +330,7 @@ function CheckoutPage() {
               <span>{t("\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A")}</span>
               <span className="text-primary text-glow">{formatIQD(total)}</span>
             </div>
-            <button type="submit" disabled={submitting} className="mt-5 w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-base btn-glow disabled:opacity-60">
+            <button type="submit" disabled={submitting || Boolean(discountCode && quote?.code !== discountCode)} className="mt-5 w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-base btn-glow disabled:opacity-60">
               {submitting ? t("جاري الإرسال…") : t("إتمام الطلب")}
             </button>
           </aside>

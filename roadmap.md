@@ -1,5 +1,11 @@
 # Language
 
+# Discount codes
+
+- [x] Add secured discount storage, validation and atomic order redemption.
+- [x] Add collapsible admin management and order discount details.
+- [x] Add cart/checkout application, totals, translations and verification.
+
 - [x] Add a persistent Arabic/English switch at the top of the store.
 - [x] Translate storefront and administration controls, current public product content, dates and currency labels; keep customer-entered information unchanged.
 - [x] Verify switching, navigation, persistence and mobile layout.

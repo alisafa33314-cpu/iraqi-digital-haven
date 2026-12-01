@@ -22,6 +22,7 @@ export type Database = {
           type: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string | null
@@ -71,6 +73,46 @@ export type Database = {
         }
         Relationships: []
       }
+      discount_codes: {
+        Row: {
+          applies_to_all: boolean
+          code: string
+          created_at: string
+          discount_type: string
+          discount_value: number
+          id: string
+          is_active: boolean
+          max_uses: number | null
+          product_ids: string[]
+          used_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          applies_to_all?: boolean
+          code: string
+          created_at?: string
+          discount_type: string
+          discount_value: number
+          id?: string
+          is_active?: boolean
+          max_uses?: number | null
+          product_ids?: string[]
+          used_count?: number
+        }
+        Update: {
+          applies_to_all?: boolean
+          code?: string
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          id?: string
+          is_active?: boolean
+          max_uses?: number | null
+          product_ids?: string[]
+          used_count?: number
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -82,6 +124,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -114,6 +157,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -142,6 +186,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -168,6 +213,7 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -206,6 +252,7 @@ export type Database = {
       orders: {
         Row: {
           account_details: string | null
+          checkout_finalized: boolean
           created_at: string
           customer_email: string | null
           customer_ip: string | null
@@ -213,6 +260,8 @@ export type Database = {
           customer_notes: string | null
           customer_phone: string
           delivery_info: string | null
+          discount_amount: number
+          discount_code: string | null
           id: string
           payment_method_name: string | null
           payment_proof_url: string | null
@@ -225,8 +274,10 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           account_details?: string | null
+          checkout_finalized?: boolean
           created_at?: string
           customer_email?: string | null
           customer_ip?: string | null
@@ -234,6 +285,8 @@ export type Database = {
           customer_notes?: string | null
           customer_phone: string
           delivery_info?: string | null
+          discount_amount?: number
+          discount_code?: string | null
           id?: string
           payment_method_name?: string | null
           payment_proof_url?: string | null
@@ -248,6 +301,7 @@ export type Database = {
         }
         Update: {
           account_details?: string | null
+          checkout_finalized?: boolean
           created_at?: string
           customer_email?: string | null
           customer_ip?: string | null
@@ -255,6 +309,8 @@ export type Database = {
           customer_notes?: string | null
           customer_phone?: string
           delivery_info?: string | null
+          discount_amount?: number
+          discount_code?: string | null
           id?: string
           payment_method_name?: string | null
           payment_proof_url?: string | null
@@ -278,6 +334,7 @@ export type Database = {
           path: string | null
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data?: Json | null
@@ -311,6 +368,7 @@ export type Database = {
           session_id: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -354,6 +412,7 @@ export type Database = {
           tax: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_number: string
           created_at?: string
@@ -390,6 +449,7 @@ export type Database = {
           product_id: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_details: string
           created_at?: string
@@ -448,6 +508,7 @@ export type Database = {
           variant_primary: boolean
           variant_sort: number
         }
+        ComputedFields: never
         Insert: {
           activation_images?: string[]
           activation_instructions?: string | null
@@ -512,6 +573,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -543,6 +605,7 @@ export type Database = {
           product_name: string | null
           rating: number
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -586,6 +649,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -609,6 +673,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -638,6 +703,7 @@ export type Database = {
           image_url: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -660,6 +726,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -681,6 +748,7 @@ export type Database = {
           created_at: string
           order_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           order_id: string
@@ -698,6 +766,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -722,6 +791,7 @@ export type Database = {
           request_id: number | null
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           chat_id?: string | null
           created_at?: string
@@ -747,6 +817,7 @@ export type Database = {
           created_at: string
           order_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           order_id: string
@@ -876,6 +947,7 @@ export type Database = {
           total: number
         }[]
       }
+      admin_list_orders_discounts: { Args: { _code: string }; Returns: Json }
       admin_list_stock: {
         Args: { _code: string; _product_id: string }
         Returns: {
@@ -986,7 +1058,10 @@ export type Database = {
         }
         Returns: string
       }
-      auto_advance_pending_orders: { Args: never; Returns: undefined }
+      auto_advance_pending_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       auto_deliver_order: { Args: { _order_id: string }; Returns: boolean }
       can_add_order_items: { Args: { _order_id: string }; Returns: boolean }
       can_review_order: {
@@ -995,12 +1070,22 @@ export type Database = {
       }
       claim_first_admin: { Args: { _code: string }; Returns: string }
       claim_my_orders: { Args: { _ids: string[] }; Returns: number }
-      claim_my_orders_by_contact: { Args: never; Returns: number }
+      claim_my_orders_by_contact: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      discount_quote: {
+        Args: { _code: string; _items: Json; _payment_method_id?: string }
+        Returns: Json
+      }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -1052,6 +1137,21 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      submit_checkout: {
+        Args: {
+          _customer_email: string
+          _customer_ip: string
+          _customer_name: string
+          _customer_phone: string
+          _discount_code: string
+          _expected_total: number
+          _items: Json
+          _order_id: string
+          _payment_method_id: string
+          _payment_proof_url: string
+        }
+        Returns: string
       }
       telegram_notify_order: { Args: { _order_id: string }; Returns: Json }
       track_ping: {

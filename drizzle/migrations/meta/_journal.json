@@ -64,6 +64,20 @@
       "when": 1794402363907,
       "tag": "0008_claim_orders_by_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796166713413,
+      "tag": "0009_discount_codes_and_atomic_checkout",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796166884671,
+      "tag": "0010_restrict_discount_internal_functions",
+      "breakpoints": true
     }
   ]
 }
