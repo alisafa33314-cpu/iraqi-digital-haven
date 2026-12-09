@@ -258,7 +258,10 @@ const OrderCard = memo(function OrderCard({ o, onReview }: {
                     </div>)}
                   {a.email && <CopyRow label={t("الإيميل")} value={a.email} ltr/>}
                   {a.password && <CopyRow label={t("كلمة المرور")} value={a.password} ltr/>}
-                  {a.profile && <CopyRow label={t("البروفايل")} value={a.profile}/>}
+                  {a.profile && (<div className="min-h-11 px-3 py-2 rounded-lg bg-surface-2 border border-border">
+                      <span className="block text-[11px] text-muted-foreground">{t("البروفايل")}</span>
+                      <span dir="auto" className="block text-sm font-bold break-words text-start">{a.profile}</span>
+                    </div>)}
                   {a.details && <CopyRow label={t("معلومات الاشتراك")} value={a.details} ltr/>}
                 </div>))}
             </div>) : o.subscription_info && (<>

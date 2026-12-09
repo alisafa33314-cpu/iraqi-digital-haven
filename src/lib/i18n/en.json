@@ -678,5 +678,8 @@
   "تمت إضافة الاشتراك — اكتب التالي": "Subscription added — enter the next one",
   "أضف الاشتراكات واحداً واحداً. كل طلب يستلم أقدم اشتراك متوفر ثم ينتقل للذي بعده.": "Add subscriptions one at a time. Each order receives the oldest available one, then moves on to the next.",
   "إضافة الاشتراك": "Add subscription",
-  "مثال: بروفايل 3": "e.g. Profile 3"
+  "مثال: بروفايل 3": "e.g. Profile 3",
+  "نص حر": "Free text",
+  "إيميل وكلمة مرور وبروفايل": "Email, password & profile",
+  "اكتب معلومات الاشتراك كما تريد أن تصل للزبون": "Write the subscription details as the customer should receive them"
 }

@@ -569,6 +569,10 @@ function OrderRow({ order, adminCode, onChange }: {
     useLanguage();
     const [open, setOpen] = useState(false);
     const [info, setInfo] = useState(order.subscription_info || "");
+    const [mode, setMode] = useState<"account" | "text">("account");
+    const [accEmail, setAccEmail] = useState("");
+    const [accPassword, setAccPassword] = useState("");
+    const [accProfile, setAccProfile] = useState("");
     const initialImgs = order.subscription_image_urls && order.subscription_image_urls.length > 0
         ? order.subscription_image_urls
         : (order.subscription_image_url ? [order.subscription_image_url] : []);
@@ -598,12 +602,19 @@ function OrderRow({ order, adminCode, onChange }: {
     };
     const removeImg = (i: number) => setImgs((prev) => prev.filter((_, idx) => idx !== i));
     const complete = async () => {
-        if (!info.trim() && imgs.length === 0)
+        const asAccount = mode === "account";
+        const hasAccount = !!(accEmail.trim() || accPassword.trim() || accProfile.trim());
+        if ((asAccount ? !hasAccount : !info.trim()) && imgs.length === 0)
             return toast.error(t("أدخل معلومات الاشتراك أو أرفق صورة"));
         setBusy(true);
-        const { error } = await supabase.rpc("admin_complete_order_v2" as any, {
-            _code: adminCode, _order_id: order.id, _info: info.trim(), _image_urls: imgs,
-        });
+        const { error } = asAccount
+            ? await supabase.rpc("admin_complete_order_account" as any, {
+                _code: adminCode, _order_id: order.id,
+                _email: accEmail, _password: accPassword, _profile: accProfile, _image_urls: imgs,
+            })
+            : await supabase.rpc("admin_complete_order_v2" as any, {
+                _code: adminCode, _order_id: order.id, _info: info.trim(), _image_urls: imgs,
+            });
         setBusy(false);
         if (error)
             return toast.error(t("فشل إكمال الطلب: " + error.message));
@@ -735,7 +746,12 @@ function OrderRow({ order, adminCode, onChange }: {
           <div>
             <label className="text-xs font-bold mb-1 flex items-center gap-1">
               <KeyRound className="w-3 h-3"/>{t(" \u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 (\u062A\u064F\u0631\u0633\u0644 \u0644\u0644\u0632\u0628\u0648\u0646) ")}</label>
-            <textarea value={info} onChange={(e) => setInfo(e.target.value)} rows={4} placeholder={t("مثال:&#10;Email: user@example.com&#10;Password: ******")} disabled={done} className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm font-mono focus:border-primary outline-none disabled:opacity-70" dir="ltr"/>
+            {!done && <DeliveryModeToggle mode={mode} onChange={setMode}/>}
+            {!done && mode === "account" ? (<div className="space-y-2">
+                <input value={accEmail} onChange={(e) => setAccEmail(e.target.value)} placeholder={t("الإيميل")} aria-label={t("الإيميل")} autoComplete="off" dir="ltr" className="w-full min-h-11 bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm font-mono focus:border-primary outline-none"/>
+                <input value={accPassword} onChange={(e) => setAccPassword(e.target.value)} placeholder={t("كلمة المرور")} aria-label={t("كلمة المرور")} autoComplete="off" dir="ltr" className="w-full min-h-11 bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm font-mono focus:border-primary outline-none"/>
+                <input value={accProfile} onChange={(e) => setAccProfile(e.target.value)} placeholder={t("البروفايل")} aria-label={t("البروفايل")} autoComplete="off" dir="auto" className="w-full min-h-11 bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm font-mono focus:border-primary outline-none"/>
+              </div>) : (<textarea value={info} onChange={(e) => setInfo(e.target.value)} rows={4} placeholder={t("مثال:&#10;Email: user@example.com&#10;Password: ******")} disabled={done} className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm font-mono focus:border-primary outline-none disabled:opacity-70" dir="ltr"/>)}
           </div>
           <div>
             <label className="text-xs font-bold mb-1 flex items-center gap-1">
@@ -944,6 +960,8 @@ function AutoStockModal({ product, adminCode, onClose, onChanged }: {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [profile, setProfile] = useState("");
+    const [mode, setMode] = useState<"account" | "text">("account");
+    const [freeText, setFreeText] = useState("");
     const [busy, setBusy] = useState(false);
     const load = async () => {
         const { data, error } = await supabase.rpc("admin_list_stock_v2" as any, {
@@ -955,6 +973,22 @@ function AutoStockModal({ product, adminCode, onClose, onChanged }: {
     };
     useEffect(() => { load(); }, [product.id]);
     const add = async () => {
+        if (mode === "text") {
+            if (!freeText.trim())
+                return toast.error(t("اكتب معلومات الاشتراك أولاً"));
+            setBusy(true);
+            const { error } = await supabase.rpc("admin_add_stock" as any, {
+                _code: adminCode, _product_id: product.id, _lines: [freeText],
+            });
+            setBusy(false);
+            if (error)
+                return toast.error(t("فشل الإضافة: " + error.message));
+            toast.success(t("تمت إضافة الاشتراك — اكتب التالي"));
+            setFreeText("");
+            await load();
+            onChanged();
+            return;
+        }
         if (!email.trim() && !password.trim() && !profile.trim())
             return toast.error(t("اكتب معلومات الاشتراك أولاً"));
         setBusy(true);
@@ -987,7 +1021,8 @@ function AutoStockModal({ product, adminCode, onClose, onChanged }: {
           {t(product.name ?? "")}{t(" \u2014 \u0627\u0644\u0645\u062A\u0648\u0641\u0631: ")}<span className="text-primary font-bold">{available}</span>{t(" \u062D\u0633\u0627\u0628 ")}</p>
 
         <p className="text-xs text-muted-foreground mb-3">{t("أضف الاشتراكات واحداً واحداً. كل طلب يستلم أقدم اشتراك متوفر ثم ينتقل للذي بعده.")}</p>
-        <div className="space-y-2">
+        <DeliveryModeToggle mode={mode} onChange={setMode}/>
+        {mode === "account" ? (<div className="space-y-2">
           <Field label={t("الإيميل")}>
             <input value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} dir="ltr" autoComplete="off" placeholder="user@example.com"/>
           </Field>
@@ -997,7 +1032,7 @@ function AutoStockModal({ product, adminCode, onClose, onChanged }: {
           <Field label={t("البروفايل")}>
             <input value={profile} onChange={(e) => setProfile(e.target.value)} className={inputCls} dir="auto" autoComplete="off" placeholder={t("مثال: بروفايل 3")}/>
           </Field>
-        </div>
+        </div>) : (<textarea value={freeText} onChange={(e) => setFreeText(e.target.value)} rows={4} aria-label={t("نص حر")} placeholder={t("اكتب معلومات الاشتراك كما تريد أن تصل للزبون")} dir="auto" className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm font-mono focus:border-primary outline-none"/>)}
         <button onClick={add} disabled={busy} className="mt-2 w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-bold btn-glow disabled:opacity-60">
           {busy ? t("جاري الإضافة…") : t("إضافة الاشتراك")}
         </button>
@@ -2528,5 +2563,17 @@ function BlockedManager({ adminCode }: {
               <button onClick={() => unblock(r.id)} className="shrink-0 px-3 py-1.5 rounded-lg bg-green-500/15 border border-green-500/30 text-green-400 font-bold text-xs">{t(" \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u062D\u0638\u0631 ")}</button>
             </div>))}
         </div>)}
+    </div>);
+}
+function DeliveryModeToggle({ mode, onChange }: {
+    mode: "account" | "text";
+    onChange: (m: "account" | "text") => void;
+}) {
+    const opts: Array<["account" | "text", string]> = [
+        ["account", t("إيميل وكلمة مرور وبروفايل")],
+        ["text", t("نص حر")],
+    ];
+    return (<div className="grid grid-cols-2 gap-1 p-1 mb-2 rounded-lg bg-surface-2 border border-border">
+      {opts.map(([m, label]) => (<button key={m} type="button" aria-pressed={mode === m} onClick={() => onChange(m)} className={`min-h-10 px-2 rounded-md text-xs font-bold transition ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{label}</button>))}
     </div>);
 }

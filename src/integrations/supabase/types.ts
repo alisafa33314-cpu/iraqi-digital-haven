@@ -901,6 +901,17 @@ export type Database = {
         Returns: string
       }
       admin_check_code: { Args: { _code: string }; Returns: undefined }
+      admin_complete_order_account: {
+        Args: {
+          _code: string
+          _email: string
+          _image_urls: string[]
+          _order_id: string
+          _password: string
+          _profile: string
+        }
+        Returns: undefined
+      }
       admin_complete_order_v2: {
         Args: {
           _code: string
