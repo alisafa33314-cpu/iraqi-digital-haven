@@ -17,6 +17,7 @@ import { useCatalog } from "@/lib/catalog";
 import { useSession } from "@/lib/auth";
 import { useAnalytics } from "@/lib/analytics";
 import { useSiteTheme } from "@/lib/theme";
+import { initInstallCapture } from "@/lib/push";
 
 function NotFoundComponent() {
   return (
@@ -78,6 +79,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "FPI STOR | متجر اف بي اي - متجر رقمي عراقي" },
       { name: "description", content: "متجر FPI STOR (متجر اف بي اي) لبيع الاشتراكات الرقمية والحسابات والألعاب بأفضل الأسعار في العراق." },
       { name: "author", content: "FPI STOR" },
+      { name: "theme-color", content: "#0f0a0a" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "FPI STORE" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { property: "og:title", content: "FPI STOR | متجر اف بي اي - متجر رقمي عراقي" },
       { property: "og:description", content: "متجر FPI STOR (متجر اف بي اي) لبيع الاشتراكات الرقمية والحسابات والألعاب بأفضل الأسعار في العراق." },
       { property: "og:type", content: "website" },
@@ -92,6 +98,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;900&display=swap" },
@@ -156,6 +164,7 @@ function RootComponent() {
   const refreshCatalog = useCatalog((s) => s.refresh);
   useEffect(() => { refreshCatalog(); }, [refreshCatalog]);
   useEffect(() => { useSession.getState().init(); }, []);
+  useEffect(() => { initInstallCapture(); }, []);
   useAnalytics();
   useSiteTheme();
   return (

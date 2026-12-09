@@ -8,6 +8,8 @@ import { useCart } from "@/lib/cart";
 import { useCatalog } from "@/lib/catalog";
 import { useSession, signOutCustomer } from "@/lib/auth";
 import { GoogleIcon } from "@/components/GoogleIcon";
+import { NotificationBell } from "@/components/NotificationBell";
+import { WelcomeSheet } from "@/components/WelcomeSheet";
 export function Layout({ children }: {
     children: ReactNode;
 }) {
@@ -48,6 +50,7 @@ export function Layout({ children }: {
             <Link to="/search" className="md:hidden w-11 h-11 rounded-xl bg-surface flex items-center justify-center" aria-label={t("بحث")}>
               <Search className="w-5 h-5"/>
             </Link>
+            <NotificationBell />
             <AuthMenu />
             <Link to="/cart" className="relative w-11 h-11 rounded-xl bg-surface hover:bg-surface-2 flex items-center justify-center transition-colors" aria-label={t("السلة")}>
               <ShoppingCart className="w-5 h-5"/>
@@ -103,6 +106,7 @@ export function Layout({ children }: {
         </div>)}
 
       <main className="flex-1">{children}</main>
+      <WelcomeSheet />
 
       {/* Footer */}
       <footer className="mt-16 border-t border-border bg-surface/50">

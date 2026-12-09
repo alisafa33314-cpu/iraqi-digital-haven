@@ -35,3 +35,10 @@
 - [x] Stock delivery only by admin after confirming payment; admin button added.
 - [x] Notification routes, email send endpoint, payment-proof signing, block-list and role checks locked down.
 - [ ] Publish + redeploy Vercel so the server-side fixes reach iraqi-digital-haven.lovable.app and fpistor.com (waits on user).
+
+# App install and notifications
+
+- [x] Installable app (name, icons, colours), first-visit welcome sheet with install + enable notifications + skip.
+- [x] Header bell with unread counter and latest notifications.
+- [x] Admin "إدارة الإشعارات": counters, compose, send now / draft, resend / edit / delete.
+- [ ] Confirm a real notification arrives on a phone after publishing (needs a real device; not testable in the sandbox browser).

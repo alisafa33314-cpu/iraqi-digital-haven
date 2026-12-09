@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { uploadImage, resolveAssetUrl } from "@/lib/upload";
 import { HowToBuyManager } from "@/components/admin/HowToBuyManager";
 import { DiscountCodesManager } from "@/components/admin/DiscountCodesManager";
+import { NotificationsManager as PushNotificationsManager } from "@/components/admin/NotificationsManager";
 import type { SocialLink, StoreImage, ReviewRow } from "@/lib/catalog";
 import { readTheme, applyTheme, THEME_KEYS, THEME_LABELS, THEME_DEFAULTS, themeSettingKey } from "@/lib/theme";
 import { telegramTestSend } from "@/lib/telegram-test.functions";
@@ -331,6 +332,10 @@ function AdminDashboard({ adminCode, onLogout }: {
 
         <AdminSection title={t("أكواد الخصم")}>
           <DiscountCodesManager products={products}/>
+        </AdminSection>
+
+        <AdminSection title={t("🔔 إدارة الإشعارات")}>
+          <PushNotificationsManager/>
         </AdminSection>
 
         <AdminSection title={t("🔗 روابط التواصل")}>
