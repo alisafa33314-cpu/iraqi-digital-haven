@@ -936,12 +936,17 @@ function AutoStockModal({ product, adminCode, onClose, onChanged }: {
     const [rows, setRows] = useState<Array<{
         id: string;
         account_details: string;
+        email: string | null;
+        password: string | null;
+        profile: string | null;
         is_used: boolean;
     }>>([]);
-    const [bulk, setBulk] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [profile, setProfile] = useState("");
     const [busy, setBusy] = useState(false);
     const load = async () => {
-        const { data, error } = await supabase.rpc("admin_list_stock" as any, {
+        const { data, error } = await supabase.rpc("admin_list_stock_v2" as any, {
             _code: adminCode, _product_id: product.id,
         });
         if (error)
@@ -950,18 +955,20 @@ function AutoStockModal({ product, adminCode, onClose, onChanged }: {
     };
     useEffect(() => { load(); }, [product.id]);
     const add = async () => {
-        const lines = bulk.split("\n").map((l) => l.trim()).filter(Boolean);
-        if (lines.length === 0)
-            return toast.error(t("أدخل حساباً واحداً على الأقل"));
+        if (!email.trim() && !password.trim() && !profile.trim())
+            return toast.error(t("اكتب معلومات الاشتراك أولاً"));
         setBusy(true);
-        const { data, error } = await supabase.rpc("admin_add_stock" as any, {
-            _code: adminCode, _product_id: product.id, _lines: lines,
+        const { error } = await supabase.rpc("admin_add_stock_account" as any, {
+            _code: adminCode, _product_id: product.id,
+            _email: email, _password: password, _profile: profile,
         });
         setBusy(false);
         if (error)
             return toast.error(t("فشل الإضافة: " + error.message));
-        toast.success(t(`تمت إضافة ${data} حساب`));
-        setBulk("");
+        toast.success(t("تمت إضافة الاشتراك — اكتب التالي"));
+        setEmail("");
+        setPassword("");
+        setProfile("");
         await load();
         onChanged();
     };
@@ -979,11 +986,20 @@ function AutoStockModal({ product, adminCode, onClose, onChanged }: {
         <p className="text-xs text-muted-foreground mb-4">
           {t(product.name ?? "")}{t(" \u2014 \u0627\u0644\u0645\u062A\u0648\u0641\u0631: ")}<span className="text-primary font-bold">{available}</span>{t(" \u062D\u0633\u0627\u0628 ")}</p>
 
-        <Field label={t("أضف حسابات / أكواد (كل سطر = حساب واحد)")}>
-          <textarea value={bulk} onChange={(e) => setBulk(e.target.value)} rows={5} className={inputCls} dir="ltr" placeholder={"email:pass\ncode-1234\n..."}/>
-        </Field>
+        <p className="text-xs text-muted-foreground mb-3">{t("أضف الاشتراكات واحداً واحداً. كل طلب يستلم أقدم اشتراك متوفر ثم ينتقل للذي بعده.")}</p>
+        <div className="space-y-2">
+          <Field label={t("الإيميل")}>
+            <input value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} dir="ltr" autoComplete="off" placeholder="user@example.com"/>
+          </Field>
+          <Field label={t("كلمة المرور")}>
+            <input value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} dir="ltr" autoComplete="off"/>
+          </Field>
+          <Field label={t("البروفايل")}>
+            <input value={profile} onChange={(e) => setProfile(e.target.value)} className={inputCls} dir="auto" autoComplete="off" placeholder={t("مثال: بروفايل 3")}/>
+          </Field>
+        </div>
         <button onClick={add} disabled={busy} className="mt-2 w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-bold btn-glow disabled:opacity-60">
-          {busy ? t("جاري الإضافة…") : t("إضافة إلى المخزون")}
+          {busy ? t("جاري الإضافة…") : t("إضافة الاشتراك")}
         </button>
 
         <div className="mt-5 space-y-1.5">
@@ -991,7 +1007,11 @@ function AutoStockModal({ product, adminCode, onClose, onChanged }: {
               <span className={`px-1.5 py-0.5 rounded font-bold ${r.is_used ? "bg-destructive/15 text-destructive" : "bg-green-500/15 text-green-400"}`}>
                 {r.is_used ? t("مُستخدم") : t("متوفر")}
               </span>
-              <span className="flex-1 min-w-0 break-all" dir="ltr">{r.account_details}</span>
+              {(r.email || r.password || r.profile) ? (<div className="flex-1 min-w-0 space-y-0.5">
+                  {r.email && <div className="break-all" dir="ltr">{r.email}</div>}
+                  {r.password && <div className="break-all text-muted-foreground" dir="ltr">{r.password}</div>}
+                  {r.profile && <div className="break-words text-muted-foreground" dir="auto">{r.profile}</div>}
+                </div>) : (<span className="flex-1 min-w-0 break-all" dir="ltr">{r.account_details}</span>)}
               <button onClick={() => del(r.id)} className="p-1.5 rounded-md bg-surface-2 border border-border text-destructive">
                 <Trash2 className="w-3.5 h-3.5"/>
               </button>

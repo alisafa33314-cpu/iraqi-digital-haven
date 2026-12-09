@@ -14,6 +14,24 @@ export const Route = createFileRoute("/orders")({
     head: () => ({ meta: [{ title: "طلباتي — FPI STOR" },{name:"description", content:"Manage your FPI STOR orders and account."},{property:"og:title", content:"طلباتي — FPI STOR"},{property:"og:description", content:"Manage your FPI STOR orders and account."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}] }),
     component: OrdersPage,
 });
+type DeliveredAccount = {
+    product_name?: string | null;
+    email?: string | null;
+    password?: string | null;
+    profile?: string | null;
+    details?: string | null;
+};
+function CopyRow({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
+    return (<button type="button" onClick={() => { navigator.clipboard.writeText(value); toast.success(t("تم النسخ")); }} className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 min-h-11 px-3 py-2 rounded-lg bg-surface-2 border border-border text-start active:scale-[0.99] transition">
+      <span className="min-w-0">
+        <span className="block text-[11px] text-muted-foreground">{label}</span>
+        <span dir={ltr ? "ltr" : "auto"} className="block text-sm font-bold font-mono break-all text-start">{value}</span>
+      </span>
+      <span className="shrink-0 inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md bg-primary/15 text-primary border border-primary/30 font-bold">
+        <Copy className="w-3 h-3"/>{t("نسخ")}
+      </span>
+    </button>);
+}
 type OrderRow = {
     id: string;
     customer_name: string;
@@ -25,6 +43,7 @@ type OrderRow = {
     subscription_image_url: string | null;
     subscription_image_urls: string[] | null;
     rejection_reason: string | null;
+    delivered_accounts?: DeliveredAccount[] | null;
     reviewed?: boolean;
     created_at: string;
     items: {
@@ -176,6 +195,8 @@ const OrderCard = memo(function OrderCard({ o, onReview }: {
     const images = (o.subscription_image_urls && o.subscription_image_urls.length > 0)
         ? o.subscription_image_urls
         : (o.subscription_image_url ? [o.subscription_image_url] : []);
+    const accounts = (Array.isArray(o.delivered_accounts) ? o.delivered_accounts : [])
+        .filter((a) => a && (a.email || a.password || a.profile || a.details));
     const activations = o.items
         .map((i) => {
         const p = catalogProducts.find((cp) => cp.name === i.product_name);
@@ -227,10 +248,20 @@ const OrderCard = memo(function OrderCard({ o, onReview }: {
           </div>))}
       </div>
 
-      {o.status === "completed" && (o.subscription_info || images.length > 0) && (<div className="mb-4 p-4 rounded-xl border border-green-500/40 bg-green-500/5 space-y-3">
+      {o.status === "completed" && (o.subscription_info || accounts.length > 0 || images.length > 0) && (<div className="mb-4 p-4 rounded-xl border border-green-500/40 bg-green-500/5 space-y-3">
           <div className="flex items-center gap-2 text-green-400 font-bold text-sm">
             <KeyRound className="w-4 h-4"/>{t(" \u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 ")}</div>
-          {o.subscription_info && (<>
+          {accounts.length > 0 ? (<div className="space-y-3">
+              {accounts.map((a, i) => (<div key={i} className="space-y-1.5">
+                  {(accounts.length > 1 || o.items.length > 1) && (<div className="text-xs font-bold text-muted-foreground">
+                      {t(a.product_name ?? "")}{accounts.length > 1 ? ` — ${i + 1}` : ""}
+                    </div>)}
+                  {a.email && <CopyRow label={t("الإيميل")} value={a.email} ltr/>}
+                  {a.password && <CopyRow label={t("كلمة المرور")} value={a.password} ltr/>}
+                  {a.profile && <CopyRow label={t("البروفايل")} value={a.profile}/>}
+                  {a.details && <CopyRow label={t("معلومات الاشتراك")} value={a.details} ltr/>}
+                </div>))}
+            </div>) : o.subscription_info && (<>
               <pre dir="ltr" className="text-xs whitespace-pre-wrap break-words bg-surface-2 rounded-lg p-3 font-mono">
                 {o.subscription_info}
               </pre>

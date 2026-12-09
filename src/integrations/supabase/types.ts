@@ -278,6 +278,7 @@ export type Database = {
           customer_name: string
           customer_notes: string | null
           customer_phone: string
+          delivered_accounts: NonNullable<Json>
           delivery_info: string | null
           discount_amount: number
           discount_code: string | null
@@ -304,6 +305,7 @@ export type Database = {
           customer_name: string
           customer_notes?: string | null
           customer_phone: string
+          delivered_accounts?: NonNullable<Json>
           delivery_info?: string | null
           discount_amount?: number
           discount_code?: string | null
@@ -329,6 +331,7 @@ export type Database = {
           customer_name?: string
           customer_notes?: string | null
           customer_phone?: string
+          delivered_accounts?: NonNullable<Json>
           delivery_info?: string | null
           discount_amount?: number
           discount_code?: string | null
@@ -465,29 +468,38 @@ export type Database = {
         Row: {
           account_details: string
           created_at: string
+          email: string | null
           id: string
           is_used: boolean
           order_id: string | null
+          password: string | null
           product_id: string
+          profile: string | null
           used_at: string | null
         }
         ComputedFields: never
         Insert: {
           account_details: string
           created_at?: string
+          email?: string | null
           id?: string
           is_used?: boolean
           order_id?: string | null
+          password?: string | null
           product_id: string
+          profile?: string | null
           used_at?: string | null
         }
         Update: {
           account_details?: string
           created_at?: string
+          email?: string | null
           id?: string
           is_used?: boolean
           order_id?: string | null
+          password?: string | null
           product_id?: string
+          profile?: string | null
           used_at?: string | null
         }
         Relationships: [
@@ -869,6 +881,16 @@ export type Database = {
         Args: { _code: string; _lines: string[]; _product_id: string }
         Returns: number
       }
+      admin_add_stock_account: {
+        Args: {
+          _code: string
+          _email: string
+          _password: string
+          _product_id: string
+          _profile: string
+        }
+        Returns: string
+      }
       admin_add_store_image: {
         Args: { _code: string; _image_url: string; _sort_order: number }
         Returns: string
@@ -991,6 +1013,18 @@ export type Database = {
           created_at: string
           id: string
           is_used: boolean
+        }[]
+      }
+      admin_list_stock_v2: {
+        Args: { _code: string; _product_id: string }
+        Returns: {
+          account_details: string
+          created_at: string
+          email: string
+          id: string
+          is_used: boolean
+          password: string
+          profile: string
         }[]
       }
       admin_reorder_category: {
@@ -1136,6 +1170,7 @@ export type Database = {
           customer_email: string
           customer_name: string
           customer_phone: string
+          delivered_accounts: Json
           id: string
           items: Json
           rejection_reason: string
