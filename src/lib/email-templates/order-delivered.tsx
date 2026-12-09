@@ -12,6 +12,23 @@ import {
   Text,
 } from '@react-email/components'
 import type { TemplateEntry } from './registry'
+import { z } from 'zod'
+
+const accountSchema = z.object({
+  product_name: z.string().optional(),
+  email: z.string().optional(),
+  password: z.string().optional(),
+  profile: z.string().optional(),
+  details: z.string().optional(),
+})
+
+function readAccounts(value: unknown) {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((entry) => {
+    const parsed = accountSchema.safeParse(entry)
+    return parsed.success ? [parsed.data] : []
+  }).filter((entry) => entry.email || entry.password || entry.profile || entry.details)
+}
 
 interface Activation {
   name: string
@@ -23,6 +40,7 @@ interface Props {
   orderId?: string
   customerName?: string
   subscriptionInfo?: string
+  deliveredAccounts?: unknown
   images?: string[]
   items?: { name: string; qty: number; price: number }[]
   total?: number
@@ -36,11 +54,14 @@ const Email = ({
   orderId = '',
   customerName,
   subscriptionInfo,
+  deliveredAccounts,
   images = [],
   items = [],
   total,
   activations = [],
-}: Props) => (
+}: Props) => {
+  const accounts = readAccounts(deliveredAccounts)
+  return (
   <Html lang="ar" dir="rtl">
     <Head />
     <Preview>تفاصيل اشتراكك من FPI STOR جاهزة</Preview>
@@ -55,7 +76,17 @@ const Email = ({
           تجد أدناه تفاصيل اشتراكك.
         </Text>
 
-        {subscriptionInfo ? (
+        {accounts.length > 0 ? accounts.map((account, index) => (
+          <Section key={index} style={box}>
+            <Text style={accountTitle}>{account.product_name || 'معلومات الاشتراك'}</Text>
+            {account.email ? <AccountField label="الإيميل" value={account.email} ltr /> : null}
+            {account.password ? <AccountField label="كلمة المرور" value={account.password} ltr /> : null}
+            {account.profile ? <AccountField label="البروفايل" value={account.profile} /> : null}
+            {!account.email && !account.password && !account.profile && account.details ? (
+              <Text style={code}>{account.details}</Text>
+            ) : null}
+          </Section>
+        )) : subscriptionInfo ? (
           <Section style={box}>
             <Text style={boxLabel}>معلومات الاشتراك</Text>
             <Text style={code}>{subscriptionInfo}</Text>
@@ -107,7 +138,15 @@ const Email = ({
       </Container>
     </Body>
   </Html>
-)
+  )
+}
+
+function AccountField({ label, value, ltr = false }: { label: string; value: string; ltr?: boolean }) {
+  return <Section style={field}>
+    <Text style={boxLabel}>{label}</Text>
+    <Text dir={ltr ? 'ltr' : 'auto'} style={{ ...code, textAlign: ltr ? 'left' : 'right' }}>{value}</Text>
+  </Section>
+}
 
 export const template = {
   component: Email,
@@ -116,7 +155,7 @@ export const template = {
   previewData: {
     orderId: '9f1c2ab4-0000-0000-0000-000000000000',
     customerName: 'أحمد',
-    subscriptionInfo: 'user: demo@fpistor.com | pass: 123456',
+    deliveredAccounts: [{ product_name: 'اشتراك Netflix شهر', email: 'demo@example.com', password: 'Example-1234', profile: 'البروفايل الرابع' }],
     images: [],
     items: [{ name: 'اشتراك Netflix شهر', qty: 1, price: 15000 }],
     total: 15000,
@@ -135,19 +174,23 @@ const container = { padding: '24px', maxWidth: '600px' }
 const h1 = { color: '#e11d2f', fontSize: '26px', margin: '0 0 16px', textAlign: 'right' as const }
 const text = { fontSize: '15px', color: '#111827', textAlign: 'right' as const, lineHeight: '1.7' }
 const box = {
-  backgroundColor: '#0f0f11',
-  border: '1px solid #e11d2f',
-  borderRadius: '10px',
+  backgroundColor: '#f9fafb',
+  border: '1px solid #e5e7eb',
+  borderRadius: '8px',
   padding: '16px',
   margin: '16px 0',
 }
-const boxLabel = { fontSize: '13px', color: '#9ca3af', margin: '0 0 8px', textAlign: 'right' as const }
+const accountTitle = { fontSize: '16px', fontWeight: 'bold' as const, color: '#e11d2f', margin: '0 0 12px', textAlign: 'right' as const }
+const field = { padding: '10px 0', borderTop: '1px solid #e5e7eb' }
+const boxLabel = { fontSize: '13px', color: '#6b7280', margin: '0 0 6px', textAlign: 'right' as const }
 const code = {
   fontSize: '16px',
   fontWeight: 'bold' as const,
-  color: '#4ade80',
+  color: '#111827',
   margin: 0,
-  wordBreak: 'break-all' as const,
+  overflowWrap: 'anywhere' as const,
+  whiteSpace: 'pre-wrap' as const,
+  lineHeight: '1.8',
   textAlign: 'right' as const,
 }
 const img = { width: '100%', borderRadius: '10px', margin: '10px 0', border: '1px solid #e5e7eb' }

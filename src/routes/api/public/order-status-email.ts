@@ -42,7 +42,7 @@ export const Route = createFileRoute('/api/public/order-status-email')({
         const { data: order, error: orderError } = await supabase
           .from('orders')
           .select(
-            'id, customer_name, customer_email, total, status, subscription_info, subscription_image_urls, subscription_image_url',
+            'id, customer_name, customer_email, total, status, subscription_info, delivered_accounts, subscription_image_urls, subscription_image_url',
           )
           .eq('id', orderId)
           .maybeSingle()
@@ -93,6 +93,7 @@ export const Route = createFileRoute('/api/public/order-status-email')({
             orderId: order.id,
             customerName: order.customer_name,
             subscriptionInfo: order.subscription_info || '',
+            deliveredAccounts: order.delivered_accounts,
             images,
             items: (items || []).map((i: any) => ({
               name: i.product_name,

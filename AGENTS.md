@@ -11,6 +11,8 @@
 
 ## Architecture rules
 
+- Delivery emails use the stored structured accounts in both automatic and manual send paths, with plain-text fallback for legacy deliveries — why: individual credentials stay readable without guessing how customer-provided free text is formatted.
+
 - Language selection uses a shared hydrated Zustand store and bundled translation dictionary; components subscribe before rendering translated copy, while stored business records and customer inputs remain unchanged — why: switching must be immediate without mutating purchases or requiring external translation services.
 
 - Vercel public backend settings are declared in vercel.json for build and runtime, but the Vercel project's own dashboard environment variables win at build time — keep both pointing at the same store backend and never mix a URL from one project with a key from another; deployment environment variables also take precedence over managed .env defaults in vite.config.ts. Custom clients resolve their URL and public key from environment together, never hardcoded old-project fallbacks — why: external deployments must not mix backend identities with Lovable Cloud.
