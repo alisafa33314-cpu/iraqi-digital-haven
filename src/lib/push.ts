@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { cloud } from "@/lib/cloud-client";
-import { getPushPublicKey, savePushSubscription } from "@/lib/push.functions";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
@@ -60,7 +59,9 @@ export async function enablePush(): Promise<PushResult> {
     if (permission !== "granted") return "denied";
     const registration = await navigator.serviceWorker.register("/push-sw.js", { scope: "/" });
     await navigator.serviceWorker.ready;
-    const { publicKey } = await getPushPublicKey();
+    // Straight to the store database, so it works on every host the store runs on.
+    const { data: publicKey, error: keyError } = await cloud.rpc("push_public_key");
+    if (keyError || !publicKey) { console.error("[push] key unavailable"); return "failed"; }
     const sub =
       (await registration.pushManager.getSubscription()) ??
       (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(publicKey) }));
@@ -68,12 +69,10 @@ export async function enablePush(): Promise<PushResult> {
     const p256dh = json.keys?.["p256dh"];
     const auth = json.keys?.["auth"];
     if (!json.endpoint || !p256dh || !auth) return "failed";
-    const { data } = await cloud.auth.getSession();
-    const token = data.session?.access_token;
-    const saved = await savePushSubscription({
-      data: { endpoint: json.endpoint, p256dh, auth, deviceInfo: navigator.userAgent.slice(0, 300), ...(token ? { accessToken: token } : {}) },
+    const { data: saved, error } = await cloud.rpc("register_push_subscription", {
+      _endpoint: json.endpoint, _p256dh: p256dh, _auth: auth, _device: navigator.userAgent.slice(0, 300),
     });
-    if (!saved.ok) return "failed";
+    if (error || !saved) { console.error("[push] save failed", error?.message); return "failed"; }
     try { localStorage.setItem(PUSH_ON_KEY, "1"); } catch { /* Storage is optional. */ }
     return "enabled";
   } catch (e) {

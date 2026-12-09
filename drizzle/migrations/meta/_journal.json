@@ -127,6 +127,20 @@
       "when": 1796845626947,
       "tag": "0017_push_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796847645728,
+      "tag": "0018_push_rpcs_any_host",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796847711404,
+      "tag": "0019_push_register_fix_key_check",
+      "breakpoints": true
     }
   ]
 }

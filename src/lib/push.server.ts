@@ -1,4 +1,6 @@
 import { buildPushPayload } from "@block65/webcrypto-web-push";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 // Only real browser push services are accepted, so a stored address can never
 // make the store server call an arbitrary host.
@@ -18,58 +20,33 @@ export function isPushServiceEndpoint(endpoint: string): boolean {
   return PUSH_HOSTS.includes(host) || PUSH_HOST_SUFFIXES.some((s) => host.endsWith(s));
 }
 
-const b64url = (bytes: Uint8Array) => {
-  let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-};
-
-async function admin() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
-}
-
-/** The store's push signing keys: created once, kept in the private keys table. */
-export async function getPushKeys(): Promise<{ publicKey: string; privateKey: string }> {
-  const db = await admin();
-  const read = async () => {
-    const { data } = await db.from("internal_keys").select("name,value").in("name", ["push_public", "push_private"]);
-    const publicKey = data?.find((r) => r.name === "push_public")?.value;
-    const privateKey = data?.find((r) => r.name === "push_private")?.value;
-    return publicKey && privateKey ? { publicKey, privateKey } : null;
-  };
-  const existing = await read();
-  if (existing) return existing;
-  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
-  const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
-  // Private half first: the pair counts as existing only once both rows are stored.
-  const first = await db.from("internal_keys").insert({ name: "push_private", value: jwk.d ?? "" });
-  if (!first.error) await db.from("internal_keys").insert({ name: "push_public", value: b64url(raw) });
-  const stored = await read();
-  if (!stored) throw new Error("push keys unavailable");
-  return stored;
-}
-
-export async function requireAdmin(accessToken: string): Promise<string> {
-  const db = await admin();
-  const { data, error } = await db.auth.getUser(accessToken);
-  const userId = data.user?.id;
-  if (error || !userId) throw new Error("unauthorized");
-  const { data: role } = await db.from("user_roles").select("id").eq("user_id", userId).eq("role", "admin").maybeSingle();
-  if (!role) throw new Error("unauthorized");
-  return userId;
+/**
+ * A client acting as the signed-in caller. Every admin push database function
+ * checks the admin role itself, so no privileged server credential is needed
+ * and the same code runs on any host.
+ */
+export function callerClient(accessToken: string) {
+  const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) throw new Error("backend not configured");
+  return createClient<Database>(url, key, {
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
 export type PushContent = { id: string; title: string; body: string; url: string | null; image: string | null };
+type Material = { public_key: string | null; private_key: string | null; subscriptions: { id: string; endpoint: string; p256dh: string; auth: string }[] };
 
-/** Sends one notification to every subscribed device; expired devices are removed. */
-export async function sendPushToAll(content: PushContent): Promise<number> {
-  const db = await admin();
-  const keys = await getPushKeys();
-  const vapid = { subject: "mailto:support@fpistor.com", publicKey: keys.publicKey, privateKey: keys.privateKey };
-  const { data: subs } = await db.from("push_subscriptions").select("id,endpoint,p256dh,auth").limit(5000);
-  const list = (subs ?? []).filter((s) => isPushServiceEndpoint(s.endpoint));
+/** Sends one notification to every subscribed device; expired devices are removed. Admin callers only. */
+export async function sendPushToAll(accessToken: string, content: PushContent): Promise<number> {
+  const db = callerClient(accessToken);
+  const { data, error } = await db.rpc("admin_push_material");
+  if (error) throw new Error("unauthorized");
+  const material = data as unknown as Material;
+  if (!material.public_key || !material.private_key) throw new Error("push keys unavailable");
+  const vapid = { subject: "mailto:support@fpistor.com", publicKey: material.public_key, privateKey: material.private_key };
+  const list = material.subscriptions.filter((s) => isPushServiceEndpoint(s.endpoint));
   let delivered = 0;
   const gone: string[] = [];
   const sendOne = async (s: (typeof list)[number]) => {
@@ -88,6 +65,6 @@ export async function sendPushToAll(content: PushContent): Promise<number> {
     }
   };
   for (let i = 0; i < list.length; i += 20) await Promise.all(list.slice(i, i + 20).map(sendOne));
-  if (gone.length) await db.from("push_subscriptions").delete().in("id", gone);
+  if (gone.length) await db.rpc("admin_push_remove", { _ids: gone });
   return delivered;
 }

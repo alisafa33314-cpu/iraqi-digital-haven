@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cloud } from "@/lib/cloud-client";
 import { locale, t, useLanguage } from "@/lib/i18n";
 import type { StoreNotification } from "@/lib/notifications";
-import { adminPushStats, adminSendNotification } from "@/lib/push.functions";
+import { adminSendNotification } from "@/lib/push.functions";
 import { uploadImage } from "@/lib/upload";
 
 const empty = { id: "", title: "", body: "", url: "", image_url: "" };
@@ -20,7 +20,6 @@ async function accessToken() {
 
 export function NotificationsManager() {
   useLanguage();
-  const stats = useServerFn(adminPushStats);
   const send = useServerFn(adminSendNotification);
   const [rows, setRows] = useState<StoreNotification[]>([]);
   const [counts, setCounts] = useState<{ subscribers: number; sent: number } | null>(null);
@@ -34,7 +33,8 @@ export function NotificationsManager() {
     const { data, error } = await cloud.from("notifications").select("*").order("created_at", { ascending: false });
     setLoadError(Boolean(error)); setLoading(false);
     if (!error) setRows(data ?? []);
-    try { setCounts(await stats({ data: { accessToken: await accessToken() } })); } catch { setCounts(null); }
+    const stats = await cloud.rpc("admin_push_stats");
+    setCounts(stats.error ? null : (stats.data as { subscribers: number; sent: number }));
   };
   useEffect(() => { void load(); }, []);
 

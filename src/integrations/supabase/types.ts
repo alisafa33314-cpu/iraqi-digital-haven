@@ -1106,6 +1106,9 @@ export type Database = {
           profile: string
         }[]
       }
+      admin_push_material: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_push_remove: { Args: { _ids: string[] }; Returns: undefined }
+      admin_push_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_reorder_category: {
         Args: { _code: string; _slug: string; _sort_order: number }
         Returns: undefined
@@ -1286,6 +1289,7 @@ export type Database = {
       normalize_discount_code: { Args: { _code: string }; Returns: string }
       notify_enabled: { Args: { _key: string }; Returns: boolean }
       order_guest_hash: { Args: { _token: string }; Returns: string }
+      push_public_key: { Args: Record<PropertyKey, never>; Returns: string }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -1293,6 +1297,15 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      register_push_subscription: {
+        Args: {
+          _auth: string
+          _device?: string
+          _endpoint: string
+          _p256dh: string
+        }
+        Returns: boolean
       }
       submit_checkout: {
         Args: {
