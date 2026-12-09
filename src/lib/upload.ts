@@ -1,5 +1,4 @@
 import { cloud as supabase } from "@/lib/cloud-client";
-import { signPaymentProof } from "@/lib/upload.functions";
 
 const BUCKET = "shop-assets";
 const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
@@ -26,8 +25,8 @@ export async function uploadImage(file: File, folder = "misc"): Promise<string> 
   return data.signedUrl;
 }
 
-// إثبات الدفع: الزائر يستطيع الرفع فقط، والتوقيع يتم على الخادم.
-// إذا فشل التوقيع (خطأ شبكة/نشر) نُعيد مسار الملف بدل إفشال الطلب بالكامل.
+// إثبات الدفع: الزائر يستطيع الرفع فقط. نحفظ مسار الملف داخل المخزن،
+// والرابط الموقّع يُولَّد لاحقاً للأدمن أو من الخادم فقط.
 export async function uploadPaymentProof(file: File): Promise<string> {
   const path = `payment-proofs/${crypto.randomUUID()}.${safeExt(file)}`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
@@ -35,12 +34,6 @@ export async function uploadPaymentProof(file: File): Promise<string> {
     contentType: file.type || "image/jpeg",
   });
   if (error) throw error;
-  try {
-    const res = await signPaymentProof({ data: { path } });
-    if (res?.ok && res.url) return res.url;
-  } catch {
-    /* تجاهل فشل التوقيع */
-  }
   return `${BUCKET}/${path}`;
 }
 

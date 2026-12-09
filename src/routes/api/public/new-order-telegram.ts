@@ -14,6 +14,10 @@ export const Route = createFileRoute('/api/public/new-order-telegram')({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
+        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
+        if (!(await isTrustedNotifyCaller(request))) {
+          return Response.json({ error: 'unauthorized' }, { status: 401, headers: CORS })
+        }
         let orderId = ''
         try {
           const body = await request.json()
@@ -71,18 +75,8 @@ export const Route = createFileRoute('/api/public/new-order-telegram')({
               .select('product_name, quantity, unit_price')
               .eq('order_id', orderId)
             items = rows || []
-          } else {
-            if (direct.error)
-              console.error('[telegram] direct order read failed:', direct.error.message)
-            const { data: rows, error } = await supabase.rpc('get_orders_by_ids' as any, {
-              _ids: [orderId],
-            })
-            if (error) console.error('[telegram] get_orders_by_ids failed:', error.message)
-            const row = Array.isArray(rows) ? (rows[0] as any) : null
-            if (row) {
-              order = row
-              items = Array.isArray(row.items) ? row.items : []
-            }
+          } else if (direct.error) {
+            console.error('[telegram] direct order read failed:', direct.error.message)
           }
 
           if (!order) {
@@ -126,8 +120,6 @@ export const Route = createFileRoute('/api/public/new-order-telegram')({
               proofUrl = safeHttpUrl(signed?.signedUrl)
             }
           }
-          console.log('[telegram] payment_proof_url raw:', rawProof || 'null')
-          console.log('[telegram] payment proof public URL:', proofUrl || 'null')
 
           const res = await sendTelegramNotice(cfg, caption, proofUrl)
           if (!res.ok) {

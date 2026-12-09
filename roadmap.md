@@ -28,3 +28,10 @@
 - [x] Vercel project env vars corrected to the store backend (VITE_SUPABASE_URL / ANON_KEY were pointing at the empty project).
 - [ ] Google sign-in on fpistor.com: needs user's own Google Client ID/Secret in Cloud sign-in settings and fpistor.com added to allowed redirect URLs (user action).
 - [ ] Verify server-side features on Vercel (order emails, WhatsApp/Telegram notify, uploads) still work with the service-role credential stored in Vercel.
+
+# Security hardening
+
+- [x] Orders readable/claimable/reviewable only by their owner (account or per-order device key); review order links private.
+- [x] Stock delivery only by admin after confirming payment; admin button added.
+- [x] Notification routes, email send endpoint, payment-proof signing, block-list and role checks locked down.
+- [ ] Publish + redeploy Vercel so the server-side fixes reach iraqi-digital-haven.lovable.app and fpistor.com (waits on user).

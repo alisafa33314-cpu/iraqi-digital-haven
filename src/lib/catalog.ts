@@ -18,7 +18,6 @@ export type StoreImage = {
 
 export type ReviewRow = {
   id: string;
-  order_id: string | null;
   product_id: string | null;
   customer_name: string;
   product_name: string | null;
@@ -60,7 +59,7 @@ export const useCatalog = create<CatalogState>((set) => ({
         supabase.from("payment_methods" as any).select("id,name,account_number,note,image_url,tax,sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
         supabase.from("social_links" as any).select("id,name,image_url,url,sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
         supabase.from("store_images" as any).select("id,image_url,sort_order").order("sort_order", { ascending: true }),
-        supabase.from("reviews" as any).select("id,order_id,product_id,customer_name,product_name,rating,comment,created_at").order("created_at", { ascending: false }),
+        supabase.from("reviews" as any).select("id,product_id,customer_name,product_name,rating,comment,created_at").order("created_at", { ascending: false }),
         supabase.from("site_settings" as any).select("key,value"),
       ]);
 

@@ -145,9 +145,7 @@ function CheckoutPage() {
                 clientIp = null;
             }
             try {
-                const guard = await checkBlocked({
-                    data: { phone: phone.trim(), email: email.trim() || null, ip: clientIp },
-                });
+                const guard = await checkBlocked();
                 if (guard?.blocked) {
                     toast.error(t("عذراً، لا يمكنك إتمام الطلب"));
                     setSubmitting(false);
@@ -159,6 +157,8 @@ function CheckoutPage() {
                 /* تجاهل فشل الفحص ومتابعة إنشاء الطلب */
             }
             const orderId = crypto.randomUUID();
+            // مفتاح خاص يثبت لاحقاً أن هذا الجهاز هو صاحب الطلب
+            const guestToken = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, "");
             let proofUrl: string | null = null;
             try {
                 proofUrl = await uploadPaymentProof(proof);
@@ -166,7 +166,7 @@ function CheckoutPage() {
             catch (upErr: any) {
                 throw new Error("فشل رفع إثبات الدفع: " + (upErr?.message || ""));
             }
-            const { error } = await supabase.rpc("submit_checkout", {
+            const { error } = await supabase.rpc("submit_checkout_v2", {
                 _order_id: orderId,
                 _items: items.map((i) => ({ product_id: i.product.id, quantity: i.qty })),
                 _payment_method_id: selected.id,
@@ -177,26 +177,16 @@ function CheckoutPage() {
                 _payment_proof_url: proofUrl ?? "",
                 _discount_code: discountCode,
                 _expected_total: total,
+                _guest_token: guestToken,
             });
             if (error)
                 throw error;
-            // التسليم التلقائي من مخزون الحسابات (إن توفّر)
-            let autoDelivered = false;
-            try {
-                const { data: delivered } = await supabase.rpc("auto_deliver_order" as any, { _order_id: orderId });
-                autoDelivered = delivered === true;
-            }
-            catch {
-                autoDelivered = false;
-            }
-            addId(orderId);
+            addId(orderId, guestToken);
             clear();
             useDiscount.getState().setCode("");
             saveInfo({ name: name.trim(), phone: phone.trim(), email: email.trim() });
             console.info(`[notify] order ${orderId} saved — admin notifications dispatched by database trigger`);
-            toast.success(t(autoDelivered
-                ? "تم إتمام طلبك وتسليم الحساب تلقائياً — تفقّد صفحة طلباتي"
-                : "تم إرسال طلبك بنجاح — الحالة: قيد التنفيذ"));
+            toast.success(t("تم إرسال طلبك بنجاح — الحالة: قيد التنفيذ"));
             nav({ to: "/orders" });
         }
         catch (err: any) {

@@ -203,6 +203,25 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_keys: {
+        Row: {
+          created_at: string
+          name: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          name: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          value?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
@@ -262,6 +281,7 @@ export type Database = {
           delivery_info: string | null
           discount_amount: number
           discount_code: string | null
+          guest_token_hash: string | null
           id: string
           payment_method_name: string | null
           payment_proof_url: string | null
@@ -287,6 +307,7 @@ export type Database = {
           delivery_info?: string | null
           discount_amount?: number
           discount_code?: string | null
+          guest_token_hash?: string | null
           id?: string
           payment_method_name?: string | null
           payment_proof_url?: string | null
@@ -311,6 +332,7 @@ export type Database = {
           delivery_info?: string | null
           discount_amount?: number
           discount_code?: string | null
+          guest_token_hash?: string | null
           id?: string
           payment_method_name?: string | null
           payment_proof_url?: string | null
@@ -604,6 +626,7 @@ export type Database = {
           product_id: string | null
           product_name: string | null
           rating: number
+          source_order_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -615,6 +638,7 @@ export type Database = {
           product_id?: string | null
           product_name?: string | null
           rating: number
+          source_order_id?: string | null
         }
         Update: {
           comment?: string | null
@@ -625,6 +649,7 @@ export type Database = {
           product_id?: string | null
           product_name?: string | null
           rating?: number
+          source_order_id?: string | null
         }
         Relationships: [
           {
@@ -639,6 +664,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_source_order_id_fkey"
+            columns: ["source_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -892,6 +924,10 @@ export type Database = {
         Args: { _code: string; _id: string }
         Returns: undefined
       }
+      admin_deliver_from_stock: {
+        Args: { _code: string; _order_id: string }
+        Returns: boolean
+      }
       admin_get_private_settings: {
         Args: { _code: string }
         Returns: {
@@ -1063,13 +1099,16 @@ export type Database = {
         Returns: undefined
       }
       auto_deliver_order: { Args: { _order_id: string }; Returns: boolean }
-      can_add_order_items: { Args: { _order_id: string }; Returns: boolean }
-      can_review_order: {
-        Args: { _order_id: string; _product_id: string }
+      caller_can_access_order: {
+        Args: { _order_id: string; _tokens: string[] }
         Returns: boolean
       }
+      can_add_order_items: { Args: { _order_id: string }; Returns: boolean }
       claim_first_admin: { Args: { _code: string }; Returns: string }
-      claim_my_orders: { Args: { _ids: string[] }; Returns: number }
+      claim_my_orders: {
+        Args: { _ids: string[]; _tokens?: string[] }
+        Returns: number
+      }
       claim_my_orders_by_contact: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -1091,7 +1130,7 @@ export type Database = {
         Returns: number
       }
       get_orders_by_ids: {
-        Args: { _ids: string[] }
+        Args: { _ids: string[]; _tokens?: string[] }
         Returns: {
           created_at: string
           customer_email: string
@@ -1100,6 +1139,7 @@ export type Database = {
           id: string
           items: Json
           rejection_reason: string
+          reviewed: boolean
           status: Database["public"]["Enums"]["order_status"]
           subscription_image_url: string
           subscription_image_urls: string[]
@@ -1131,6 +1171,7 @@ export type Database = {
       norm_phone: { Args: { _p: string }; Returns: string }
       normalize_discount_code: { Args: { _code: string }; Returns: string }
       notify_enabled: { Args: { _key: string }; Returns: boolean }
+      order_guest_hash: { Args: { _token: string }; Returns: string }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -1151,6 +1192,32 @@ export type Database = {
           _order_id: string
           _payment_method_id: string
           _payment_proof_url: string
+        }
+        Returns: string
+      }
+      submit_checkout_v2: {
+        Args: {
+          _customer_email: string
+          _customer_ip: string
+          _customer_name: string
+          _customer_phone: string
+          _discount_code: string
+          _expected_total: number
+          _guest_token: string
+          _items: Json
+          _order_id: string
+          _payment_method_id: string
+          _payment_proof_url: string
+        }
+        Returns: string
+      }
+      submit_review: {
+        Args: {
+          _comment: string
+          _guest_token?: string
+          _order_id: string
+          _product_id: string
+          _rating: number
         }
         Returns: string
       }

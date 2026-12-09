@@ -8,6 +8,10 @@ export const Route = createFileRoute('/api/public/new-order-email')({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
+        if (!(await isTrustedNotifyCaller(request))) {
+          return Response.json({ error: 'unauthorized' }, { status: 401 })
+        }
         const { isChannelEnabled } = await import('@/lib/notify-settings.server')
         const { sendTemplateEmailInternal } = await import('@/lib/email/send-internal.server')
         const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
@@ -79,6 +83,16 @@ export const Route = createFileRoute('/api/public/new-order-email')({
           return Response.json({ success: true, customerSent, admin: 'channel_disabled' })
         }
 
+        // Payment proofs are stored as private paths; sign a short-lived link for the admin email.
+        let proofUrl = String(order.payment_proof_url || '').trim()
+        if (proofUrl && !/^https?:\/\//i.test(proofUrl)) {
+          const objectPath = proofUrl.replace(/^\/+/, '').replace(/^shop-assets\//, '')
+          const { data: signed } = await supabase.storage
+            .from('shop-assets')
+            .createSignedUrl(objectPath, 60 * 60 * 24 * 7)
+          proofUrl = signed?.signedUrl || ''
+        }
+
         const result = await sendTemplateEmailInternal({
           templateName: 'new-order-admin',
           recipientEmail: ADMIN_EMAIL,
@@ -89,7 +103,7 @@ export const Route = createFileRoute('/api/public/new-order-email')({
             customerPhone: order.customer_phone,
             customerEmail: order.customer_email || '',
             paymentMethod: order.payment_method_name || '',
-            proofUrl: order.payment_proof_url || '',
+            proofUrl,
             total: Number(order.total),
             items: (items || []).map((i: any) => ({
               name: i.product_name,

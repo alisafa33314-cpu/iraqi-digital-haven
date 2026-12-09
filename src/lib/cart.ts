@@ -57,14 +57,21 @@ export const useCart = create<CartState>()(
 // Store IDs of orders placed by this browser so we can fetch them back
 type MyOrdersState = {
   ids: string[];
-  addId: (id: string) => void;
+  /** مفتاح خاص لكل طلب — يثبت أن هذا الجهاز صاحب الطلب */
+  tokens: Record<string, string>;
+  addId: (id: string, token?: string) => void;
 };
 
 export const useMyOrderIds = create<MyOrdersState>()(
   persist(
     (set) => ({
       ids: [],
-      addId: (id) => set((s) => ({ ids: [id, ...s.ids.filter((x) => x !== id)] })),
+      tokens: {},
+      addId: (id, token) =>
+        set((s) => ({
+          ids: [id, ...s.ids.filter((x) => x !== id)],
+          tokens: token ? { ...(s.tokens || {}), [id]: token } : s.tokens || {},
+        })),
     }),
     { name: "fpi-my-order-ids" },
   ),

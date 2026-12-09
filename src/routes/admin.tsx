@@ -624,6 +624,22 @@ function OrderRow({ order, adminCode, onChange }: {
         }
         onChange();
     };
+    // بعد التأكد من وصول المبلغ: يسلّم الحساب من المخزون تلقائياً
+    const deliverFromStock = async () => {
+        if (!confirm(t("هل تأكدت من وصول المبلغ؟ سيتم تسليم الحساب من المخزون للزبون")))
+            return;
+        setBusy(true);
+        const { data, error } = await supabase.rpc("admin_deliver_from_stock" as any, {
+            _code: adminCode, _order_id: order.id,
+        });
+        setBusy(false);
+        if (error)
+            return toast.error(t("فشل إكمال الطلب: " + error.message));
+        if (data !== true)
+            return toast.error(t("لا يوجد مخزون كافٍ لهذا الطلب — أكمله يدوياً"));
+        toast.success(t("تم تسليم الطلب من المخزون"));
+        onChange();
+    };
     const cancel = async () => {
         setBusy(true);
         const { error } = await supabase.rpc("admin_update_status" as any, {
@@ -740,6 +756,7 @@ function OrderRow({ order, adminCode, onChange }: {
           </div>
           <div className="flex flex-wrap gap-2">
             {!done && (<button onClick={complete} disabled={busy || uploading} className="px-4 py-2 rounded-lg bg-green-500 text-white font-bold text-sm disabled:opacity-60">{t(" \u2713 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u0637\u0644\u0628 \u0648\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A ")}</button>)}
+            {!done && order.status !== "cancelled" && (<button onClick={deliverFromStock} disabled={busy || uploading} className="px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold text-sm disabled:opacity-60">{t("تأكيد الدفع وتسليم من المخزون")}</button>)}
             {order.status === "pending" && !rejectOpen && (<button onClick={() => setRejectOpen(true)} disabled={busy} className="px-4 py-2 rounded-lg bg-destructive text-white font-bold text-sm disabled:opacity-60">{t(" \u0631\u0641\u0636 ")}</button>)}
             {order.status === "pending" && rejectOpen && (<div className="w-full rounded-xl border-2 border-destructive/50 bg-destructive/5 p-3 space-y-2">
                 <label className="text-xs font-bold text-destructive flex items-center gap-1.5">

@@ -667,5 +667,9 @@
   "كود الخصم غير صالح أو متوقف": "Discount code is invalid or paused",
   "تغيّر المبلغ، أعد تطبيق الكود وتحقق من مبلغ التحويل": "The total changed. Reapply the code and check your transfer amount",
   "تعذر التحقق من كود الخصم، حاول مجدداً": "Unable to validate discount code. Try again",
-  "انتظر التحقق من كود الخصم": "Wait for discount code validation"
+  "انتظر التحقق من كود الخصم": "Wait for discount code validation",
+  "تأكيد الدفع وتسليم من المخزون": "Confirm payment & deliver from stock",
+  "هل تأكدت من وصول المبلغ؟ سيتم تسليم الحساب من المخزون للزبون": "Have you confirmed the payment arrived? The account will be delivered to the customer from stock",
+  "لا يوجد مخزون كافٍ لهذا الطلب — أكمله يدوياً": "Not enough stock for this order — complete it manually",
+  "تم تسليم الطلب من المخزون": "Order delivered from stock"
 }

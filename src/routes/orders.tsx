@@ -25,6 +25,7 @@ type OrderRow = {
     subscription_image_url: string | null;
     subscription_image_urls: string[] | null;
     rejection_reason: string | null;
+    reviewed?: boolean;
     created_at: string;
     items: {
         product_name: string;
@@ -35,6 +36,7 @@ type OrderRow = {
 function OrdersPage() {
     useLanguage();
     const ids = useMyOrderIds((s) => s.ids);
+    const tokens = useMyOrderIds((s) => s.tokens);
     const [orders, setOrders] = useState<OrderRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [reviewOrder, setReviewOrder] = useState<OrderRow | null>(null);
@@ -43,13 +45,14 @@ function OrdersPage() {
     const fetchOrders = async () => {
         // اجمع طلبات هذا الحساب (إن كان مسجّلاً) مع الطلبات المحفوظة محلياً
         let allIds = [...ids];
+        const myTokens = Object.values(tokens || {});
         try {
             const { data: sess } = await supabase.auth.getSession();
             const uid = sess.session?.user?.id;
             if (uid) {
                 // ربط طلبات الضيف المحفوظة محلياً بحساب الزبون (مرة واحدة)
                 if (ids.length > 0) {
-                    await supabase.rpc("claim_my_orders" as any, { _ids: ids });
+                    await supabase.rpc("claim_my_orders" as any, { _ids: ids, _tokens: myTokens });
                 }
                 // ربط طلبات الضيف المطابقة لإيميل/هاتف الحساب — حتى تظهر الطلبات من أي جهاز
                 await supabase.rpc("claim_my_orders_by_contact" as any).then(() => { }, () => { });
@@ -67,7 +70,7 @@ function OrdersPage() {
             return;
         }
         await supabase.rpc("auto_advance_pending_orders" as any).then(() => { }, () => { });
-        const { data, error } = await supabase.rpc("get_orders_by_ids" as any, { _ids: allIds });
+        const { data, error } = await supabase.rpc("get_orders_by_ids" as any, { _ids: allIds, _tokens: myTokens });
         if (error)
             toast.error(t("فشل جلب الطلبات"));
         const rows = ((data as any[]) || []) as OrderRow[];
@@ -169,7 +172,7 @@ const OrderCard = memo(function OrderCard({ o, onReview }: {
     useLanguage();
     const reviewedIds = useReviewedOrders((s) => s.ids);
     const catalogProducts = useCatalog((s) => s.products);
-    const alreadyReviewed = reviewedIds.includes(o.id);
+    const alreadyReviewed = o.reviewed === true || reviewedIds.includes(o.id);
     const images = (o.subscription_image_urls && o.subscription_image_urls.length > 0)
         ? o.subscription_image_urls
         : (o.subscription_image_url ? [o.subscription_image_url] : []);
@@ -289,16 +292,16 @@ function ReviewModal({ order, onClose }: {
         if (!comment.trim())
             return toast.error(t("اكتب تعليقاً"));
         setBusy(true);
-        const { error } = await supabase.from("reviews" as any).insert({
-            order_id: order.id,
-            product_id: productId || null,
-            customer_name: order.customer_name,
-            rating,
-            comment: comment.trim(),
-        } as any);
+        const { error } = await supabase.rpc("submit_review" as any, {
+            _order_id: order.id,
+            _product_id: productId || null,
+            _rating: rating,
+            _comment: comment.trim(),
+            _guest_token: useMyOrderIds.getState().tokens?.[order.id] ?? null,
+        });
         setBusy(false);
         if (error) {
-            const msg = /duplicate|unique/i.test(error.message)
+            const msg = /duplicate|unique|already_reviewed/i.test(error.message)
                 ? "تم تقييم هذا الطلب مسبقاً"
                 : /row-level|not_allowed/i.test(error.message)
                     ? "التقييم متاح فقط للطلبات المكتملة"

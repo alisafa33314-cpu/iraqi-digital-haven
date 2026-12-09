@@ -147,7 +147,6 @@ export async function sendTelegramNotice(
   }
 
   if (photoUrl) {
-    console.log('[telegram] extracted payment proof URL:', photoUrl)
     try {
       const photo = await telegramCall(cfg, 'sendPhoto', {
         photo: photoUrl,

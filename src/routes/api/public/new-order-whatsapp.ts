@@ -14,6 +14,10 @@ export const Route = createFileRoute('/api/public/new-order-whatsapp')({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
+        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
+        if (!(await isTrustedNotifyCaller(request))) {
+          return Response.json({ error: 'unauthorized' }, { status: 401, headers: CORS })
+        }
 
         const { isChannelEnabled } = await import('@/lib/notify-settings.server')
         if (!(await isChannelEnabled('notify_admin_whatsapp'))) {
@@ -82,13 +86,6 @@ export const Route = createFileRoute('/api/public/new-order-whatsapp')({
             .select('product_name, quantity, unit_price')
             .eq('order_id', orderId)
           items = data || []
-        } else {
-          const { data } = await supabase.rpc('get_orders_by_ids' as any, { _ids: [orderId] })
-          const row = Array.isArray(data) ? (data[0] as any) : null
-          if (row) {
-            order = row
-            items = Array.isArray(row.items) ? row.items : []
-          }
         }
 
         if (!order) {
