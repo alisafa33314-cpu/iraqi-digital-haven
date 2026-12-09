@@ -9,6 +9,8 @@ import { ShieldCheck, Package, ShoppingBag, DollarSign, Users, LogOut, KeyRound,
 import { cloud as supabase } from "@/lib/cloud-client";
 import { STATUS_AR, STATUS_STYLES } from "@/lib/cart";
 import { filterOrdersByNumber } from "@/lib/order-search";
+import { canRejectOrder, rejectionReason } from "@/lib/order-rejection";
+import { Button } from "@/components/ui/button";
 import { uploadImage, resolveAssetUrl } from "@/lib/upload";
 import { HowToBuyManager } from "@/components/admin/HowToBuyManager";
 import { DiscountCodesManager } from "@/components/admin/DiscountCodesManager";
@@ -652,10 +654,11 @@ function OrderRow({ order, adminCode, onChange }: {
         onChange();
     };
     const cancel = async () => {
+        if (!canRejectOrder(order.status)) return;
         setBusy(true);
         const { error } = await supabase.rpc("admin_update_status" as any, {
             _code: adminCode, _order_id: order.id, _status: "cancelled",
-            _reason: rejectReason.trim() || null,
+            _reason: rejectionReason(rejectReason),
         });
         setBusy(false);
         if (error)
@@ -773,16 +776,16 @@ function OrderRow({ order, adminCode, onChange }: {
           <div className="flex flex-wrap gap-2">
             {!done && (<button onClick={complete} disabled={busy || uploading} className="px-4 py-2 rounded-lg bg-green-500 text-white font-bold text-sm disabled:opacity-60">{t(" \u2713 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u0637\u0644\u0628 \u0648\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A ")}</button>)}
             {!done && order.status !== "cancelled" && (<button onClick={deliverFromStock} disabled={busy || uploading} className="px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold text-sm disabled:opacity-60">{t("تأكيد الدفع وتسليم من المخزون")}</button>)}
-            {order.status === "pending" && !rejectOpen && (<button onClick={() => setRejectOpen(true)} disabled={busy} className="px-4 py-2 rounded-lg bg-destructive text-white font-bold text-sm disabled:opacity-60">{t(" \u0631\u0641\u0636 ")}</button>)}
-            {order.status === "pending" && rejectOpen && (<div className="w-full rounded-xl border-2 border-destructive/50 bg-destructive/5 p-3 space-y-2">
+            {canRejectOrder(order.status) && !rejectOpen && (<Button variant="destructive" onClick={() => setRejectOpen(true)} disabled={busy}><XCircle />{t("رفض الطلب")}</Button>)}
+            {canRejectOrder(order.status) && rejectOpen && (<div className="w-full rounded-lg border border-destructive/50 bg-destructive/5 p-3 space-y-2">
                 <label className="text-xs font-bold text-destructive flex items-center gap-1.5">
-                  <XCircle className="w-3.5 h-3.5"/>{t(" \u0633\u0628\u0628 \u0627\u0644\u0631\u0641\u0636 \u2014 \u064A\u0638\u0647\u0631 \u0644\u0644\u0632\u0628\u0648\u0646 \u0641\u064A \u0635\u0641\u062D\u0629 \u00AB\u0637\u0644\u0628\u0627\u062A\u064A\u00BB ")}</label>
-                <input value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} placeholder={t("مثال: لم يصل إثبات التحويل")} className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:border-destructive outline-none"/>
+                  <XCircle className="w-3.5 h-3.5"/>{t("سبب الرفض (اختياري)")}</label>
+                <input aria-label={t("سبب الرفض (اختياري)")} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} placeholder={t("مثال: لم يصل إثبات التحويل")} className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:border-destructive outline-none"/>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={cancel} disabled={busy} className="px-4 py-2 rounded-lg bg-destructive text-white font-bold text-sm disabled:opacity-60">
-                    {busy ? t("جاري الرفض…") : t("تأكيد الرفض")}
-                  </button>
-                  <button onClick={() => { setRejectOpen(false); setRejectReason(""); }} disabled={busy} className="px-4 py-2 rounded-lg bg-surface-2 border border-border font-bold text-sm disabled:opacity-60">{t(" \u0625\u0644\u063A\u0627\u0621 ")}</button>
+                  <Button variant="destructive" onClick={cancel} disabled={busy}>
+                    <XCircle />{busy ? t("جاري الرفض…") : rejectionReason(rejectReason) ? t("تأكيد الرفض") : t("رفض بدون سبب")}
+                  </Button>
+                  <Button variant="outline" onClick={() => { setRejectOpen(false); setRejectReason(""); }} disabled={busy}>{t("إلغاء")}</Button>
                 </div>
               </div>)}
             {done && (<div className="text-xs text-green-400 font-bold">{t("\u2713 \u062A\u0645 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u0637\u0644\u0628")}</div>)}

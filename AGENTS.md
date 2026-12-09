@@ -11,6 +11,8 @@
 
 ## Architecture rules
 
+- Order rejection controls share tested status eligibility and optional-reason normalization — why: pending and processing actions must behave consistently without requiring a reason.
+
 - Delivery emails use the stored structured accounts in both automatic and manual send paths, with plain-text fallback for legacy deliveries — why: individual credentials stay readable without guessing how customer-provided free text is formatted.
 
 - Language selection uses a shared hydrated Zustand store and bundled translation dictionary; components subscribe before rendering translated copy, while stored business records and customer inputs remain unchanged — why: switching must be immediate without mutating purchases or requiring external translation services.
