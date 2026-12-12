@@ -1,6 +1,6 @@
 import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Languages, User, LayoutDashboard, Home, Store, Receipt } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Globe, User, LayoutDashboard, Home, Store, Receipt } from "lucide-react";
 import { toast } from "sonner";
 import { useState, type ReactNode } from "react";
 import { useCart } from "@/lib/cart";
@@ -45,7 +45,7 @@ export function Layout({ children, filter, tabBar = true }: {
               <Search className="w-[19px] h-[19px]"/>
             </button>
           </div>
-          <Link to="/" aria-label="FPI STORE" dir="ltr" className="absolute inset-x-0 mx-auto w-fit rounded-md text-[17px] font-extrabold tracking-[0.04em]">
+          <Link to="/" onClick={scrollHomeToTop} resetScroll aria-label="FPI STORE" dir="ltr" className="absolute inset-x-0 mx-auto w-fit rounded-md text-[17px] font-extrabold tracking-[0.04em]">
             FPI<span className="text-primary"> STORE</span>
           </Link>
           <div className="relative flex items-center gap-0.5">
@@ -83,7 +83,7 @@ export function Layout({ children, filter, tabBar = true }: {
               </button>
             </div>
             <div className="space-y-0.5">
-              {nav.map((n) => (<Link key={n.to} to={n.to} onClick={() => setOpen(false)} className={`block px-3 py-2.5 rounded-lg text-[15px] transition-colors duration-150 hover:bg-surface-2 ${pathname === n.to ? "text-foreground font-semibold bg-surface" : "text-muted-foreground"}`}>
+              {nav.map((n) => (<Link key={n.to} to={n.to} onClick={() => { setOpen(false); if (n.to === "/") scrollHomeToTop(); }} resetScroll className={`block px-3 py-2.5 rounded-lg text-[15px] transition-colors duration-150 hover:bg-surface-2 ${pathname === n.to ? "text-foreground font-semibold bg-surface" : "text-muted-foreground"}`}>
                   {t(n.label ?? "")}
                 </Link>))}
             </div>
@@ -113,7 +113,7 @@ export function Layout({ children, filter, tabBar = true }: {
           <div>
             <div className="text-sm font-semibold mb-3">{t("\u0631\u0648\u0627\u0628\u0637 \u0633\u0631\u064A\u0639\u0629")}</div>
             <div className="space-y-2 text-sm text-muted-foreground">
-              <Link to="/" className="block hover:text-foreground transition-colors duration-150">{t("\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629")}</Link>
+              <Link to="/" onClick={scrollHomeToTop} resetScroll className="block hover:text-foreground transition-colors duration-150">{t("\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629")}</Link>
               <Link to="/categories" className="block hover:text-foreground transition-colors duration-150">{t("\u0627\u0644\u0623\u0642\u0633\u0627\u0645")}</Link>
               <Link to="/orders" className="block hover:text-foreground transition-colors duration-150">{t("\u0637\u0644\u0628\u0627\u062A\u064A")}</Link>
               <Link to="/how-to-buy" className="block hover:text-foreground transition-colors duration-150">{t("دليل الشراء")}</Link>
@@ -150,6 +150,9 @@ const badge = "price absolute -top-0.5 -end-0.5 grid h-[18px] min-w-[18px] place
 const chip = "shrink-0 h-9 px-4 rounded-full border text-sm inline-flex items-center transition-colors duration-150";
 const chipOn = "border-primary bg-primary/15 font-semibold text-foreground";
 const chipOff = "border-border text-muted-foreground hover:text-foreground";
+function scrollHomeToTop() {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+}
 function TopBar() {
     const { language, setLanguage } = useLanguage();
     const settings = useCatalog((s) => s.settings);
@@ -173,8 +176,8 @@ function TopBar() {
                 </div>))}
             </div>)}
         </div>
-        <button type="button" onClick={() => setLanguage(language === "ar" ? "en" : "ar")} aria-label={language === "ar" ? "Switch to English" : "التبديل إلى العربية"} className="shrink-0 h-8 inline-flex items-center gap-1.5 ps-3 border-s border-border hover:text-foreground transition-colors duration-150" dir="ltr">
-          <Languages className="w-3.5 h-3.5"/>{language === "ar" ? "English" : "العربية"}
+        <button type="button" onClick={() => setLanguage(language === "ar" ? "en" : "ar")} aria-label={language === "ar" ? "التبديل إلى الإنجليزية" : "التبديل إلى العربية"} title={language === "ar" ? "التبديل إلى الإنجليزية" : "التبديل إلى العربية"} className="shrink-0 h-8 w-10 inline-flex items-center justify-center border-s border-border hover:text-foreground transition-colors duration-150">
+          <Globe className="w-4 h-4" aria-hidden="true"/>
         </button>
       </div>
     </div>);
@@ -286,7 +289,7 @@ function TabBar({ count, pathname, isAdmin }: { count: number; pathname: string;
         </div>)}
       <nav aria-label={t("التنقل")} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden">
         <ul className="grid grid-cols-5 px-2 py-1.5">
-          <li><Link to="/" className={item(on("home"))}><Home className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("الرئيسية")}</Link></li>
+          <li><Link to="/" onClick={scrollHomeToTop} resetScroll className={item(on("home"))}><Home className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("الرئيسية")}</Link></li>
           <li><Link to="/categories" className={item(on("store"))}><Store className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("المتجر")}</Link></li>
           <li><Link to="/cart" className={item(on("cart"))}><ShoppingBag className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("السلة")}
               {count > 0 && <span data-testid="tab-cart-count" className="price absolute end-[22%] top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">{count}</span>}

@@ -2,16 +2,12 @@ import { create } from "zustand";
 import english from "./en.json";
 
 export type Language = "ar" | "en";
-export const LANGUAGE_KEY = "fpi-language";
+export const DEFAULT_LANGUAGE: Language = "ar";
 export const languageDirection = (language: Language) => language === "ar" ? "rtl" : "ltr";
-export const resolveLanguage = (value: string | null): Language => value === "en" ? "en" : "ar";
 
 export const useLanguage = create<{ language: Language; setLanguage: (language: Language) => void }>((set) => ({
-  language: "ar",
-  setLanguage: (language) => {
-    set({ language });
-    try { localStorage.setItem(LANGUAGE_KEY, language); } catch { /* Storage is optional. */ }
-  },
+  language: DEFAULT_LANGUAGE,
+  setLanguage: (language) => set({ language }),
 }));
 
 const dictionary: Record<string, string> = english;

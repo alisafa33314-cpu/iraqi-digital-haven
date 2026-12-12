@@ -1,14 +1,20 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { languageDirection, locale, resolveLanguage, translate } from "./index";
+import { DEFAULT_LANGUAGE, languageDirection, locale, translate } from "./index";
 import { useLanguage } from "./index";
 import { formatIQD } from "../data";
 
 test("Arabic is the default and English switches to left-to-right", () => {
-  assert.equal(resolveLanguage(null), "ar");
-  assert.equal(resolveLanguage("en"), "en");
+  assert.equal(DEFAULT_LANGUAGE, "ar");
   assert.equal(languageDirection("en"), "ltr");
   assert.equal(languageDirection("ar"), "rtl");
+});
+
+test("a fresh opening resets English to Arabic", () => {
+  useLanguage.getState().setLanguage("en");
+  assert.equal(useLanguage.getState().language, "en");
+  useLanguage.getState().setLanguage(DEFAULT_LANGUAGE);
+  assert.equal(useLanguage.getState().language, "ar");
 });
 
 test("English keeps order identifiers and numeric amounts unchanged", () => {

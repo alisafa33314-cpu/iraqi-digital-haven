@@ -1,5 +1,7 @@
 # Language
 
+- [x] Start every opening in Arabic, use an icon-only globe language switch, and scroll to the top when الرئيسية is clicked.
+
 # Discount codes
 
 - [x] Add secured discount storage, validation and atomic order redemption.

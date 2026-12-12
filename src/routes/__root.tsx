@@ -1,4 +1,4 @@
-import { LANGUAGE_KEY, languageDirection, resolveLanguage, useLanguage, t } from "@/lib/i18n";
+import { DEFAULT_LANGUAGE, languageDirection, useLanguage, t } from "@/lib/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -153,7 +153,7 @@ function RootComponent() {
   const language = useLanguage((s) => s.language);
   const [languageReady, setLanguageReady] = useState(false);
   useEffect(() => {
-    try { useLanguage.getState().setLanguage(resolveLanguage(localStorage.getItem(LANGUAGE_KEY))); } catch { /* Storage is optional. */ }
+    useLanguage.getState().setLanguage(DEFAULT_LANGUAGE);
     setLanguageReady(true);
   }, []);
   useEffect(() => {
