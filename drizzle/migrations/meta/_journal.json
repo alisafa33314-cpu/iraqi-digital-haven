@@ -155,6 +155,13 @@
       "when": 1797091076360,
       "tag": "0021_admin_push_stats_admin_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797091527868,
+      "tag": "0022_fix_new_order_notification_endpoint",
+      "breakpoints": true
     }
   ]
 }

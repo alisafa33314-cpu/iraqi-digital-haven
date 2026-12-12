@@ -11,6 +11,9 @@ self.addEventListener("push", (event) => {
     icon: "/icon-192.png",
     badge: "/icon-192.png",
     dir: "auto",
+    // Three seconds on Android and other supporting devices. iOS ignores this
+    // option because Safari does not allow web notifications to control vibration.
+    vibrate: [3000],
     data: { url: data.url || "/" },
   };
   if (data.image) options.image = data.image;
