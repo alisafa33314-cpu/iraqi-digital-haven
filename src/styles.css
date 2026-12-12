@@ -39,32 +39,32 @@
 
 :root {
   --radius: 0.75rem;
-  /* Black & red: #070708 background, #0E0E11 / #141012 surfaces, #E5484D red, hairline borders */
-  --background: oklch(0.129 0.003 286);
+  /* Deep black with clear, saturated red accents. */
+  --background: #070708;
   --foreground: oklch(0.985 0 0);
-  --surface: oklch(0.165 0.006 286);
-  --surface-2: oklch(0.179 0.008 346);
-  --card: oklch(0.165 0.006 286);
+  --surface: #0E0E11;
+  --surface-2: #141012;
+  --card: #0E0E11;
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.165 0.006 286);
+  --popover: #0E0E11;
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.626 0.193 23);
+  --primary: #FF1F2E;
   --primary-foreground: oklch(0.99 0 0);
-  --neon: oklch(0.762 0.142 19);
+  --neon: #FF1F2E;
   --secondary: oklch(0.179 0.008 346);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.21 0.008 286);
   --muted-foreground: oklch(0.705 0.015 286);
   --accent: oklch(0.7 0.15 162);
   --accent-foreground: oklch(0.99 0 0);
-  --destructive: oklch(0.626 0.193 23);
+  --destructive: #FF1F2E;
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(1 0 0 / 0.09);
   --border-strong: oklch(1 0 0 / 0.14);
   --input: oklch(0.179 0.008 346);
-  --ring: oklch(0.626 0.193 23);
+  --ring: #FF1F2E;
 
-  --gradient-brand: linear-gradient(135deg, oklch(0.626 0.193 23) 0%, oklch(0.427 0.149 24) 100%);
+  --gradient-brand: linear-gradient(135deg, #FF1F2E 0%, #A80C17 100%);
   /* Soft red glow behind cards and the banner */
   --glow-red: color-mix(in oklab, var(--primary) 22%, transparent);
   --shadow-card: 0 1px 2px oklch(0 0 0 / 0.4);
@@ -102,7 +102,7 @@
 
 @utility card-neon {
   background: var(--color-card);
-  border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
   transition: border-color 150ms ease, box-shadow 150ms ease;
   &:hover { border-color: color-mix(in oklab, var(--primary) 45%, transparent); box-shadow: 0 10px 34px -18px var(--glow-red); }
 }

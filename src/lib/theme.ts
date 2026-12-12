@@ -10,8 +10,8 @@ export type ThemeKey =
   | "accent_color";
 
 export const THEME_DEFAULTS: Record<ThemeKey, string> = {
-  primary_color: "#E5484D",
-  secondary_color: "#8F1D22",
+  primary_color: "#FF1F2E",
+  secondary_color: "#A80C17",
   bg_color: "#070708",
   card_bg: "#0E0E11",
   text_color: "#FAFAFA",
