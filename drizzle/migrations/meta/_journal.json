@@ -239,6 +239,20 @@
       "when": 1797116961315,
       "tag": "0033_split_wallet_checkout",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797117264932,
+      "tag": "0034_wallet_code_duration_start",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797117362551,
+      "tag": "0035_verify_wallet_duration_start",
+      "breakpoints": true
     }
   ]
 }

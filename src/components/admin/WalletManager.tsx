@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { cloud } from "@/lib/cloud-client";
 import { formatIQD } from "@/lib/data";
 import { t, useLanguage, locale } from "@/lib/i18n";
-import { parseValidDays } from "@/lib/wallet";
+import { parseValidDays, walletCodeExpired } from "@/lib/wallet";
 
-type Code = { id: string; code: string; amount: number; valid_days: number | null; created_at: string; redeemed_at: string | null; redeemed_email: string | null; redeemed_name: string | null };
+type Code = { id: string; code: string; amount: number; valid_days: number | null; duration_start: "creation" | "redemption"; expires_at: string | null; created_at: string; redeemed_at: string | null; redeemed_email: string | null; redeemed_name: string | null };
 type Holder = { user_id: string; email: string | null; full_name: string | null; balance: number; next_expiry: string | null };
 const field = "w-full h-11 px-3 rounded-lg border border-border bg-surface-2 text-sm";
 
@@ -20,11 +20,12 @@ export function WalletManager() {
   const [busy, setBusy] = useState(false);
   const [amount, setAmount] = useState("");
   const [days, setDays] = useState("");
+  const [durationStart, setDurationStart] = useState("redemption");
   const [count, setCount] = useState("1");
   const [withdraw, setWithdraw] = useState<Record<string, string>>({});
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale());
   const load = async () => {
-    const [c, h] = await Promise.all([cloud.rpc("admin_wallet_codes"), cloud.rpc("admin_wallet_holders")]);
+    const [c, h] = await Promise.all([cloud.rpc("admin_wallet_codes_v2"), cloud.rpc("admin_wallet_holders")]);
     setFailed(Boolean(c.error || h.error));
     if (!c.error) setCodes((c.data ?? []) as Code[]);
     if (!h.error) setHolders((h.data ?? []) as Holder[]);
@@ -35,7 +36,7 @@ export function WalletManager() {
     const value = Number(amount), validDays = parseValidDays(days), n = Number(count);
     if (!Number.isInteger(value) || value <= 0 || validDays === undefined || !Number.isInteger(n) || n < 1 || n > 50) { toast.error(t("تحقق من قيمة الرصيد والمدة وعدد الأكواد")); return; }
     setBusy(true);
-    const { error } = await cloud.rpc("admin_create_wallet_codes", { _amount: value, _valid_days: validDays as number, _count: n });
+    const { error } = await cloud.rpc("admin_create_wallet_codes_v2", { _amount: value, _valid_days: validDays as number, _count: n, _duration_start: durationStart });
     setBusy(false);
     if (error) { toast.error(t("تعذر إنشاء أكواد الرصيد")); return; }
     toast.success(t("تم إنشاء أكواد الرصيد ✅")); await load();
@@ -68,7 +69,9 @@ export function WalletManager() {
         <div className="space-y-1 text-sm"><label htmlFor="wallet-days">{t("مدة الرصيد بالأيام")}</label><input id="wallet-days" type="number" inputMode="numeric" min="1" max="3650" step="1" placeholder={t("بدون مدة")} className={field} value={days} onChange={(e) => setDays(e.target.value)}/></div>
         <div className="space-y-1 text-sm"><label htmlFor="wallet-count">{t("عدد الأكواد")}</label><input id="wallet-count" required type="number" inputMode="numeric" min="1" max="50" step="1" className={field} value={count} onChange={(e) => setCount(e.target.value)}/></div>
       </div>
-      <p className="text-xs text-muted-foreground">{t("المدة تبدأ من وقت تعبئة الزبون للكود، وبعدها ينتهي الرصيد الباقي من هذي التعبئة. كل كود يُستخدم مرة واحدة.")}</p>
+      <div className="space-y-1 text-sm"><label htmlFor="wallet-duration-start">{t("بداية المدة")}</label><select id="wallet-duration-start" className={field} value={durationStart} onChange={(e) => setDurationStart(e.target.value)}><option value="redemption">{t("من استخدام الكود")}</option><option value="creation">{t("من إنشاء الكود")}</option></select></div>
+      <p className="text-xs text-muted-foreground">{t(durationStart === "creation" ? "المدة تبدأ من إنشاء الكود. بعدها ينتهي الكود والرصيد الباقي منه، حتى لو استخدمه الزبون متأخر." : "المدة تبدأ من استخدام الزبون للكود، وبعدها ينتهي الرصيد الباقي منه.")}</p>
+      <p className="text-xs text-muted-foreground">{t("بدون مدة يعني الكود والرصيد ما ينتهون. كل كود يُستخدم مرة واحدة.")}</p>
       <Button type="submit" disabled={busy}><Plus/>{t("إنشاء")}</Button>
     </form>
     {failed && <div role="alert" className="text-sm text-destructive">{t("تعذر تحميل بيانات الرصيد")} <Button variant="outline" onClick={load}><RefreshCw/>{t("حاول مجدداً")}</Button></div>}
@@ -96,7 +99,9 @@ export function WalletManager() {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <span className="font-bold text-primary">{formatIQD(c.amount)}</span>
               <span className="text-muted-foreground">{c.valid_days ? `${t("مدة الرصيد")}: ${c.valid_days} ${t("يوم")}` : t("بدون مدة")}</span>
-              <span className={c.redeemed_at ? "text-muted-foreground" : "text-green-400"}>{c.redeemed_at ? `${t("مستخدم")} — ${c.redeemed_email ?? c.redeemed_name ?? ""} — ${date(c.redeemed_at)}` : t("غير مستخدم")}</span>
+              {c.valid_days && <span className="text-muted-foreground">{t(c.duration_start === "creation" ? "من إنشاء الكود" : "من استخدام الكود")}</span>}
+              {c.expires_at && <span className="text-muted-foreground">{t("ينتهي بتاريخ")} {date(c.expires_at)}</span>}
+              <span className={c.redeemed_at ? "text-muted-foreground" : walletCodeExpired(c.expires_at) ? "text-destructive" : "text-green-400"}>{c.redeemed_at ? `${t("مستخدم")} — ${c.redeemed_email ?? c.redeemed_name ?? ""} — ${date(c.redeemed_at)}` : t(walletCodeExpired(c.expires_at) ? "منتهي" : "غير مستخدم")}</span>
             </div>
           </div>
           <div className="flex shrink-0 gap-1">

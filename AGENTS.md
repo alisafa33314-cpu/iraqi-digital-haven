@@ -39,4 +39,4 @@
 - Root `PullToRefresh` owns refresh; native overscroll off — why: no double reloads.
 - Theme defaults mirror saved colours; a head script restores them before paint — why: no flash.
 - Customers read coupons only via `my_coupons()`; admins send with `admin_send_coupon` — why: codes stay unlisted.
-- Balance: expiring `wallet_lots`, only via `my_wallet`/`redeem_wallet_code`/`submit_checkout_wallet`/admin-checked `admin_*wallet*`; cancelling refunds once — why: no browser trust.
+- Balance: expiring `wallet_lots` via checked RPCs; code duration starts at creation or redemption, enforced by `wallet_code_expiry`; cancelling refunds once — why: no browser trust.

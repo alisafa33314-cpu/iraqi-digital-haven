@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { createClient } from "@supabase/supabase-js";
-import { normalizeWalletCode, parseValidDays, walletCovers, walletPayment, walletError } from "./wallet";
+import { normalizeWalletCode, parseValidDays, walletCovers, walletPayment, walletError, walletCodeExpired } from "./wallet";
 
 test("a full balance payment needs no external payment", () => {
   assert.equal(walletCovers(10000, 10000), true);
@@ -19,6 +19,15 @@ test("balance duration: empty never expires, otherwise whole days from 1 to 3650
 
 test("typed top-up codes ignore spaces and letter case", () => {
   assert.equal(normalizeWalletCode(" ab12-cd34 ef56-0789 "), "AB12-CD34EF56-0789");
+});
+
+test("a code expires at its deadline, not before; no duration never expires", () => {
+  const deadline = "2026-12-20T00:00:00Z";
+  assert.equal(walletCodeExpired(deadline, Date.parse(deadline) - 1), false);
+  assert.equal(walletCodeExpired(deadline, Date.parse(deadline)), true);
+  assert.equal(walletCodeExpired(deadline, Date.parse(deadline) + 1), true);
+  assert.equal(walletCodeExpired(null, Date.parse(deadline)), false);
+  assert.equal(walletError("wallet_code_expired"), "انتهت صلاحية كود التعبئة");
 });
 
 test("a used code and a short balance get their own messages", () => {
@@ -42,6 +51,8 @@ test("visitors cannot read balances, redeem or create codes, or withdraw", { ski
     }),
     visitor.rpc("redeem_wallet_code", { _code: "AAAA-AAAA-AAAA-AAAA" }),
     visitor.rpc("admin_create_wallet_codes", { _amount: 1000, _valid_days: 1, _count: 1 }),
+    visitor.rpc("admin_create_wallet_codes_v2", { _amount: 1000, _valid_days: 1, _count: 1, _duration_start: "creation" }),
+    visitor.rpc("admin_wallet_codes_v2"),
     visitor.rpc("admin_wallet_holders"),
     visitor.rpc("admin_withdraw_wallet", { _user_id: "00000000-0000-0000-0000-000000000000" }),
   ]) {

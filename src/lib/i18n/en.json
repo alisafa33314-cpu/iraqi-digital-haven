@@ -888,5 +888,13 @@
   "المتبقي للدفع": "Remaining to pay",
   "انتظر تحميل رصيدك": "Wait for your balance to load",
   "تغيّر رصيدك، راجع المبلغ المتبقي وحاول مجدداً": "Your balance changed. Review the remaining amount and try again.",
-  "ينخصم رصيدك المتاح من الطلب، وتدفع الباقي بوسيلة الدفع المختارة وترفق إيصال الباقي.": "Your available balance is deducted from the order. Pay the rest using your selected payment method and attach a receipt for the remainder."
+  "ينخصم رصيدك المتاح من الطلب، وتدفع الباقي بوسيلة الدفع المختارة وترفق إيصال الباقي.": "Your available balance is deducted from the order. Pay the rest using your selected payment method and attach a receipt for the remainder.",
+  "بداية المدة": "Duration starts",
+  "من استخدام الكود": "From code redemption",
+  "من إنشاء الكود": "From code creation",
+  "المدة تبدأ من إنشاء الكود. بعدها ينتهي الكود والرصيد الباقي منه، حتى لو استخدمه الزبون متأخر.": "The duration starts when the code is created. The code and its remaining balance expire at that deadline, even if redeemed later.",
+  "المدة تبدأ من استخدام الزبون للكود، وبعدها ينتهي الرصيد الباقي منه.": "The duration starts when the customer redeems the code. Its remaining balance expires afterwards.",
+  "بدون مدة يعني الكود والرصيد ما ينتهون. كل كود يُستخدم مرة واحدة.": "No duration means the code and balance never expire. Each code works once.",
+  "انتهت صلاحية كود التعبئة": "This top-up code has expired",
+  "منتهي": "Expired"
 }

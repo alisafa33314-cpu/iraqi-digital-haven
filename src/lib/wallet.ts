@@ -7,6 +7,11 @@ export const WALLET_METHOD_ID = "wallet";
 
 export function normalizeWalletCode(code: string) { return code.replace(/\s+/g, "").toUpperCase(); }
 
+/** The fixed deadline also prevents redeeming an unused creation-based code. */
+export function walletCodeExpired(expiresAt: string | null, now = Date.now()): boolean {
+  return expiresAt !== null && Date.parse(expiresAt) <= now;
+}
+
 /** Whether no external payment is needed. */
 export function walletCovers(balance: number | null | undefined, total: number): boolean {
   return typeof balance === "number" && Number.isFinite(total) && total >= 0 && balance >= total;
@@ -37,6 +42,7 @@ export const WALLET_KIND_LABEL: Record<WalletTransaction["kind"], string> = {
 };
 
 export function walletError(message: string) {
+  if (message.includes("wallet_code_expired")) return "انتهت صلاحية كود التعبئة";
   if (message.includes("wallet_code_used")) return "هذا الكود مستخدم من قبل";
   if (message.includes("wallet_code_invalid")) return "كود التعبئة غير صحيح";
   if (message.includes("wallet_balance_changed")) return "تغيّر رصيدك، راجع المبلغ المتبقي وحاول مجدداً";

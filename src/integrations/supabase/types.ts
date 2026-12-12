@@ -965,6 +965,7 @@ export type Database = {
           amount: number
           code: string
           created_at: string
+          duration_start: string
           id: string
           redeemed_at: string | null
           redeemed_by: string | null
@@ -975,6 +976,7 @@ export type Database = {
           amount: number
           code: string
           created_at?: string
+          duration_start?: string
           id?: string
           redeemed_at?: string | null
           redeemed_by?: string | null
@@ -984,6 +986,7 @@ export type Database = {
           amount?: number
           code?: string
           created_at?: string
+          duration_start?: string
           id?: string
           redeemed_at?: string | null
           redeemed_by?: string | null
@@ -1172,6 +1175,18 @@ export type Database = {
       }
       admin_create_wallet_codes: {
         Args: { _amount: number; _count: number; _valid_days: number }
+        Returns: {
+          code: string
+          id: string
+        }[]
+      }
+      admin_create_wallet_codes_v2: {
+        Args: {
+          _amount: number
+          _count: number
+          _duration_start: string
+          _valid_days: number
+        }
         Returns: {
           code: string
           id: string
@@ -1429,6 +1444,7 @@ export type Database = {
           valid_days: number
         }[]
       }
+      admin_wallet_codes_v2: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_wallet_holders: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1675,6 +1691,15 @@ export type Database = {
         Returns: string
       }
       wallet_balance: { Args: { _uid: string }; Returns: number }
+      wallet_code_expiry: {
+        Args: {
+          _created_at: string
+          _duration_start: string
+          _redeemed_at: string
+          _valid_days: number
+        }
+        Returns: string
+      }
       wallet_take: { Args: { _amount: number; _uid: string }; Returns: Json }
       whatsapp_notify_order: { Args: { _order_id: string }; Returns: Json }
       whatsapp_test_send: { Args: { _code: string }; Returns: Json }

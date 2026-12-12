@@ -93,10 +93,15 @@
 - [x] «رصيدي» in the account section: balance, expiry, redeem a top-up code, history.
 - [x] Admin: create top-up codes (value, balance duration in days), list who holds balance, withdraw balance.
 - [x] Pay an order from the balance at checkout; a rejected balance order returns the amount.
-- [x] Duration = life of the balance from the moment of top-up (owner's answer).
+- [x] Duration = life of the balance, starting at code creation or redemption as selected by the owner.
 - [ ] Try a real top-up and balance payment on the store (owner; checks here used simulated data and a rolled-back database run).
 
 # Split balance payments
 
 - [x] Deduct available balance and require payment proof for only the remainder, with atomic validation and rejection refund.
 - [x] Verify partial/full/zero balance payment behaviour and calculations.
+
+# Code duration start
+
+- [x] Add a per-code choice: duration starts at creation or redemption, preserving old codes.
+- [x] Verify deadlines, expired-code handling and admin creation on desktop and phone; simulated UI codes and rolled-back database checks only.
