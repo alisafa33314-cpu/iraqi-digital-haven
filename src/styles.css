@@ -149,7 +149,6 @@
   to { transform: translateX(-50%); }
 }
 @utility animate-marquee { animation: marquee 30s linear infinite; will-change: transform; }
-@media (prefers-reduced-motion: reduce) { .animate-marquee { animation: none; } }
 
 /* Skeleton shimmer (data-loading placeholders) */
 @keyframes skeleton-shimmer {

@@ -1,8 +1,8 @@
 import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Globe, User, LayoutDashboard, Home, Store, Receipt } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Globe, User, LayoutDashboard, Home, Store, Receipt, Pause, Play } from "lucide-react";
 import { toast } from "sonner";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useCart } from "@/lib/cart";
 import { useCatalog } from "@/lib/catalog";
 import { useSession, signOutCustomer, useIsAdmin } from "@/lib/auth";
@@ -156,27 +156,38 @@ function scrollHomeToTop() {
 }
 function TopBar() {
     useLanguage();
+    const [paused, setPaused] = useState(true);
+    useEffect(() => {
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const syncMotion = () => setPaused(motion.matches);
+        syncMotion();
+        motion.addEventListener("change", syncMotion);
+        return () => motion.removeEventListener("change", syncMotion);
+    }, []);
     const settings = useCatalog((s) => s.settings);
     const enabled = settings["marquee_enabled"] !== "false";
     let items: string[] = [];
     try {
         items = JSON.parse(settings["marquee_items"] || "[]");
-        if (!Array.isArray(items))
-            items = [];
+        items = Array.isArray(items) ? items.filter((item) => typeof item === "string" && item.trim().length > 0) : [];
     }
     catch {
         items = [];
     }
     const showItems = enabled && items.length > 0;
+    if (!showItems) return null;
     return (<div className="border-b border-border bg-surface text-xs text-muted-foreground">
       <div className="container mx-auto px-4 h-8 flex items-center gap-3">
         <div className="flex-1 min-w-0 overflow-hidden" dir="ltr">
-          {showItems && (<div className="flex w-max whitespace-nowrap animate-marquee">
-              {Array.from({ length: 2 }).map((_, i) => (<div key={i} className="flex gap-8 px-4 shrink-0">
-                  {items.map((item, j) => <span key={j}>{t(item)}</span>)}
+          <div data-testid="store-marquee" className="flex w-max min-w-[200%] whitespace-nowrap animate-marquee" style={{ animationPlayState: paused ? "paused" : "running" }}>
+              {Array.from({ length: 2 }).map((_, i) => (<div key={i} aria-hidden={i === 1 ? true : undefined} className="flex flex-1 items-center justify-around gap-8 px-4 shrink-0">
+                  {items.map((item, j) => <span key={j} dir="auto">{t(item)}</span>)}
                 </div>))}
-            </div>)}
+            </div>
         </div>
+        <button type="button" onClick={() => setPaused((value) => !value)} aria-label={t(paused ? "تشغيل الشريط المتحرك" : "إيقاف الشريط المتحرك")} className="grid h-8 w-8 shrink-0 place-items-center rounded-md hover:bg-surface-2">
+          {paused ? <Play className="h-3.5 w-3.5"/> : <Pause className="h-3.5 w-3.5"/>}
+        </button>
       </div>
     </div>);
 }
