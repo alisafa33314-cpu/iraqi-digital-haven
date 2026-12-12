@@ -36,4 +36,5 @@
 - The admin push server function takes the caller's access token explicitly; the `notifications` table is role-scoped (public reads `sent` rows only) — why: the admin session lives in the custom `cloud` client on Vercel, not the generated one.
 - New-order alerts: `/api/public/new-order-push` (`X-Notify-Key`) sends only to `is_admin` devices of current admins (`admin_register_order_push`); never written to `notifications` — why: admins only.
 - Customer order-stage alerts: `trg_order_status_push` → `/api/public/order-status-push` (`X-Notify-Key`) sends only to `order_push_devices` (linked via `link_push_orders`, plus the owner account) — why: owner only.
-- Pull-to-refresh is the root `PullToRefresh`; native overscroll refresh stays off — why: installed iPhone apps have none, and two would reload twice.
+- Pull-to-refresh is the root `PullToRefresh`; native overscroll stays off — why: avoids double reloads.
+- Theme defaults mirror the saved colours; a head script restores cached variables before paint — why: no colour flash.

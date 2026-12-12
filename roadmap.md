@@ -63,3 +63,4 @@
 
 - [x] «طلباتي»: completed orders show only «مكتمل», subscription info and a «عرض خطوات التفعيل» button; every order can be collapsed.
 - [x] Pull the screen down from the top of a page to refresh it (owner wants it like most websites).
+- [x] Loading and refresh show the owner's saved yellow from the first moment, never red.

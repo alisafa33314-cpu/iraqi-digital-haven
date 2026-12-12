@@ -39,32 +39,32 @@
 
 :root {
   --radius: 0.75rem;
-  /* Deep black with clear, saturated red accents. */
+  /* Opening colours: same as the colours the owner saved, so loading never shows another colour. */
   --background: #070708;
-  --foreground: oklch(0.985 0 0);
-  --surface: #0E0E11;
-  --surface-2: #141012;
-  --card: #0E0E11;
-  --card-foreground: oklch(0.985 0 0);
-  --popover: #0E0E11;
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #FF1F2E;
-  --primary-foreground: oklch(0.99 0 0);
-  --neon: #FF1F2E;
-  --secondary: oklch(0.179 0.008 346);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.21 0.008 286);
-  --muted-foreground: oklch(0.705 0.015 286);
-  --accent: oklch(0.7 0.15 162);
-  --accent-foreground: oklch(0.99 0 0);
+  --foreground: #FFEFF2;
+  --surface: #000000;
+  --surface-2: #080600;
+  --card: #000000;
+  --card-foreground: #FFEFF2;
+  --popover: #000000;
+  --popover-foreground: #FFEFF2;
+  --primary: #FFCC02;
+  --primary-foreground: #0B0F19;
+  --neon: #ffde5b;
+  --secondary: #080600;
+  --secondary-foreground: #FFEFF2;
+  --muted: #0a0a0a;
+  --muted-foreground: #a3999b;
+  --accent: #10B981;
+  --accent-foreground: #FFFFFF;
   --destructive: #FF1F2E;
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(1 0 0 / 0.09);
-  --border-strong: oklch(1 0 0 / 0.14);
-  --input: oklch(0.179 0.008 346);
-  --ring: #FF1F2E;
+  --border: rgba(255, 239, 242, 0.09);
+  --border-strong: rgba(255, 239, 242, 0.14);
+  --input: #080600;
+  --ring: #FFCC02;
 
-  --gradient-brand: linear-gradient(135deg, #FF1F2E 0%, #A80C17 100%);
+  --gradient-brand: linear-gradient(135deg, #FFCC02 0%, #A80C17 100%);
   /* Soft red glow behind cards and the banner */
   --glow-red: color-mix(in oklab, var(--primary) 22%, transparent);
   --shadow-card: 0 1px 2px oklch(0 0 0 / 0.4);

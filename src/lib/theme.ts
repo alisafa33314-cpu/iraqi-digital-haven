@@ -10,11 +10,11 @@ export type ThemeKey =
   | "accent_color";
 
 export const THEME_DEFAULTS: Record<ThemeKey, string> = {
-  primary_color: "#FF1F2E",
+  primary_color: "#FFCC02",
   secondary_color: "#A80C17",
   bg_color: "#070708",
-  card_bg: "#0E0E11",
-  text_color: "#FAFAFA",
+  card_bg: "#000000",
+  text_color: "#FFEFF2",
   accent_color: "#10B981",
 };
 
@@ -105,17 +105,28 @@ export function themeCssVars(t: Record<ThemeKey, string>): Record<string, string
   };
 }
 
-export function applyTheme(t: Record<ThemeKey, string>) {
+/** Device copy of the last colours shown, read before first paint so a reload never flashes other colours. */
+export const THEME_CACHE_KEY = "fpi-theme-vars";
+
+/** Runs in <head> before the page paints: restores the colours this device showed last. */
+export const THEME_BOOT_SCRIPT = `try{var v=JSON.parse(localStorage.getItem(${JSON.stringify(THEME_CACHE_KEY)})||"{}");for(var k in v)if(k.indexOf("--")===0&&typeof v[k]==="string")document.documentElement.style.setProperty(k,v[k])}catch(e){}`;
+
+export function applyTheme(t: Record<ThemeKey, string>, remember = false) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   const vars = themeCssVars(t);
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+  if (remember) {
+    try { localStorage.setItem(THEME_CACHE_KEY, JSON.stringify(vars)); } catch { /* private mode */ }
+  }
 }
 
 /** Fetches theme colors from the backend settings and applies them as CSS variables. */
 export function useSiteTheme() {
   const settings = useCatalog((s) => s.settings);
+  const loaded = useCatalog((s) => s.ready && !s.error);
   useEffect(() => {
-    applyTheme(readTheme(settings));
-  }, [settings]);
+    // Until the saved colours arrive, keep what the page opened with.
+    if (loaded) applyTheme(readTheme(settings), true);
+  }, [settings, loaded]);
 }

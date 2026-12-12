@@ -16,7 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { useCatalog } from "@/lib/catalog";
 import { useSession } from "@/lib/auth";
 import { useAnalytics } from "@/lib/analytics";
-import { useSiteTheme } from "@/lib/theme";
+import { useSiteTheme, THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { initInstallCapture } from "@/lib/push";
 import { PullToRefresh } from "@/components/PullToRefresh";
 
@@ -106,6 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" },
     ],
     scripts: [
+      { children: THEME_BOOT_SCRIPT },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -138,7 +139,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const language = useLanguage((s) => s.language);
   return (
-    <html lang={language} dir={languageDirection(language)}>
+    <html lang={language} dir={languageDirection(language)} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
