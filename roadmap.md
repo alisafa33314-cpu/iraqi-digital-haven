@@ -60,3 +60,6 @@
 
 - [x] Apply the owner's v4 layout: centred logo header, pill category filters, banner, square category tiles, image-led product cards (favourite, discount, real sales count, quantity stepper), bestseller and offer shelves, mobile bottom tab bar.
 - [x] "جرّب حظك" button: owner chose not to add it.
+
+- [x] «طلباتي»: completed orders show only «مكتمل», subscription info and a «عرض خطوات التفعيل» button; every order can be collapsed.
+- [ ] Stop the page reloading when the screen is pulled down from the top (applied; real-finger pull on the owner's iPhone not yet confirmed).

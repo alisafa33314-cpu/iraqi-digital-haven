@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
 import { useMyOrderIds, useReviewedOrders, STATUS_AR, STATUS_STYLES } from "@/lib/cart";
 import { formatIQD } from "@/lib/data";
-import { PackageOpen, KeyRound, Copy, Star, X, ListChecks, Check, XCircle } from "lucide-react";
+import { PackageOpen, KeyRound, Copy, Star, X, ListChecks, Check, XCircle, ChevronDown } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { cloud as supabase } from "@/lib/cloud-client";
@@ -208,6 +208,10 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
 }) {
     useLanguage();
     const reviewedIds = useReviewedOrders((s) => s.ids);
+    const [collapsed, setCollapsed] = useState(false);
+    const [showSteps, setShowSteps] = useState(false);
+    // طلب مفتوح من إشعار يظهر مفتوحاً دائماً
+    useEffect(() => { if (highlight) setCollapsed(false); }, [highlight]);
     const catalogProducts = useCatalog((s) => s.products);
     const alreadyReviewed = o.reviewed === true || reviewedIds.includes(o.id);
     const images = (o.subscription_image_urls && o.subscription_image_urls.length > 0)
@@ -232,8 +236,8 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
         imgs: string[];
     }[];
     return (<div id={`order-${o.id}`} data-highlight={highlight ? "true" : undefined} className={cn("card-neon rounded-2xl p-5 scroll-mt-24 transition-shadow duration-500", highlight && "ring-2 ring-primary shadow-lg shadow-primary/40")}>
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-        <div>
+      <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3", !collapsed && "mb-4")}>
+        <div className="min-w-0">
           <button type="button" dir="ltr" aria-label={t("نسخ رقم الطلب")} onClick={async () => {
             const number = o.id.slice(0, 8).toUpperCase();
             try {
@@ -249,14 +253,20 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
           </button>
           <div className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString(locale())}</div>
         </div>
-        <span className={`text-xs px-3 py-1.5 rounded-lg border font-bold ${STATUS_STYLES[o.status] || ""}`}>
-          {t((STATUS_AR[o.status] || o.status) ?? "")}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span data-testid="order-status" className={`text-xs px-3 py-1.5 rounded-lg border font-bold ${STATUS_STYLES[o.status] || ""}`}>
+            {t((STATUS_AR[o.status] || o.status) ?? "")}
+          </span>
+          <button type="button" aria-expanded={!collapsed} aria-controls={`order-body-${o.id}`} aria-label={collapsed ? t("عرض تفاصيل الطلب") : t("طي الطلب")} onClick={() => setCollapsed((v) => !v)} className="w-9 h-9 rounded-lg border border-border bg-surface-2 inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+            <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", !collapsed && "rotate-180")}/>
+          </button>
+        </div>
       </div>
 
+      {!collapsed && (<div id={`order-body-${o.id}`}>
       {o.status === "cancelled"
             ? <RejectedBanner reason={o.rejection_reason}/>
-            : <OrderStepper status={o.status}/>}
+            : o.status !== "completed" && <OrderStepper status={o.status}/>}
 
       <div className="space-y-2 mb-4">
         {o.items.map((i, idx) => (<div key={idx} className="flex items-center gap-3 text-sm">
@@ -302,9 +312,13 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
           {alreadyReviewed && (<div className="text-xs text-green-400">{t("\u2713 \u0634\u0643\u0631\u0627\u064B \u0644\u062A\u0642\u064A\u064A\u0645\u0643")}</div>)}
         </div>)}
 
-      {o.status === "completed" && activations.length > 0 && (<div className="mb-4 p-4 rounded-xl border border-primary/40 bg-primary/5 space-y-4">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
-            <ListChecks className="w-4 h-4"/>{t(" \u062E\u0637\u0648\u0627\u062A \u0627\u0644\u062A\u0641\u0639\u064A\u0644 \u0648\u0627\u0644\u0635\u0648\u0631 ")}</div>
+      {o.status === "completed" && activations.length > 0 && (<div className="mb-4">
+          <button type="button" aria-expanded={showSteps} aria-controls={`order-steps-${o.id}`} onClick={() => setShowSteps((v) => !v)} className="w-full min-h-11 px-4 rounded-xl border border-primary/40 bg-primary/5 text-primary font-bold text-sm grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-start">
+            <ListChecks className="w-4 h-4"/>
+            <span>{showSteps ? t("إخفاء خطوات التفعيل") : t("عرض خطوات التفعيل")}</span>
+            <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", showSteps && "rotate-180")}/>
+          </button>
+          {showSteps && (<div id={`order-steps-${o.id}`} className="mt-2 p-4 rounded-xl border border-primary/40 bg-primary/5 space-y-4">
           {activations.map((a, idx) => (<div key={idx} className="space-y-2">
               <div className="font-bold text-sm">{t(a.name ?? "")}</div>
               {a.steps && (<div className="text-xs leading-6 whitespace-pre-wrap bg-surface-2 rounded-lg p-3">{t(a.steps ?? "")}</div>)}
@@ -314,8 +328,8 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
                     </a>))}
                 </div>)}
             </div>))}
+          </div>)}
         </div>)}
-
 
       {o.status === "pending" && (<div className="mb-4 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-xs text-yellow-300">{t(" \u23F3 \u0637\u0644\u0628\u0643 \u0642\u064A\u062F \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629. \u0633\u064A\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0647\u0646\u0627 \u0641\u0648\u0631 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u0637\u0644\u0628. ")}</div>)}
 
@@ -323,6 +337,7 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
         <div className="text-muted-foreground">{t("\u0627\u0644\u0627\u0633\u0645: ")}<span className="text-foreground font-bold">{o.customer_name}</span></div>
         <div className="font-black text-lg text-primary">{formatIQD(o.total)}</div>
       </div>
+      </div>)}
     </div>);
 });
 function ReviewModal({ order, onClose }: {
