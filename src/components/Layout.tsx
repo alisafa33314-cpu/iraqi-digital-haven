@@ -31,7 +31,7 @@ export function Layout({ children, filter, tabBar = true }: {
         ...(isAdmin ? [{ to: "/admin", label: "الإدارة" }] : []),
     ];
     return (<div className={`min-h-screen flex flex-col ${tabBar ? "pb-[calc(4.25rem+env(safe-area-inset-bottom))] sm:pb-0" : ""}`}>
-      {/* Utility bar: announcements + language */}
+      {/* Utility bar: announcements */}
       <TopBar />
 
       {/* Header: menu + search, centred logo, notifications + cart + account */}
@@ -55,6 +55,7 @@ export function Layout({ children, filter, tabBar = true }: {
             </Link>
             <span className={tabBar ? "hidden sm:block" : ""}><AuthMenu isAdmin={isAdmin}/></span>
             <NotificationBell />
+            <LanguageSwitch />
           </div>
         </div>
         {searching && <HeaderSearch onDone={() => setSearching(false)}/>}
@@ -154,7 +155,7 @@ function scrollHomeToTop() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 }
 function TopBar() {
-    const { language, setLanguage } = useLanguage();
+    useLanguage();
     const settings = useCatalog((s) => s.settings);
     const enabled = settings["marquee_enabled"] !== "false";
     let items: string[] = [];
@@ -176,11 +177,15 @@ function TopBar() {
                 </div>))}
             </div>)}
         </div>
-        <button type="button" onClick={() => setLanguage(language === "ar" ? "en" : "ar")} aria-label={language === "ar" ? "التبديل إلى الإنجليزية" : "التبديل إلى العربية"} title={language === "ar" ? "التبديل إلى الإنجليزية" : "التبديل إلى العربية"} className="shrink-0 h-8 w-10 inline-flex items-center justify-center border-s border-border hover:text-foreground transition-colors duration-150">
-          <Globe className="w-4 h-4" aria-hidden="true"/>
-        </button>
       </div>
     </div>);
+}
+function LanguageSwitch() {
+    const { language, setLanguage } = useLanguage();
+    const label = language === "ar" ? "التبديل إلى الإنجليزية" : "التبديل إلى العربية";
+    return (<button type="button" onClick={() => setLanguage(language === "ar" ? "en" : "ar")} aria-label={label} title={label} className={iconBtn}>
+      <Globe className="w-[19px] h-[19px]" aria-hidden="true"/>
+    </button>);
 }
 function SocialsFooter() {
     useLanguage();
