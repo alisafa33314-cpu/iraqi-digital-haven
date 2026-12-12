@@ -1,9 +1,11 @@
 import { t, useLanguage } from "@/lib/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ChevronLeft, LayoutDashboard, LogOut, Receipt, TicketPercent, UserRound, type LucideIcon } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, LogOut, Receipt, TicketPercent, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import { Layout, Container } from "@/components/Layout";
 import { signOutCustomer, useIsAdmin, useSession } from "@/lib/auth";
+import { useWallet } from "@/lib/use-wallet";
+import { formatIQD } from "@/lib/data";
 import { AccountDevices } from "@/components/AccountDevices";
 
 export const Route = createFileRoute("/account")({
@@ -23,10 +25,10 @@ export const Route = createFileRoute("/account")({
 
 const row = "grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 text-start text-[15px] font-semibold transition-colors duration-150 hover:bg-surface-2";
 
-function Row({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+function Row({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value?: string }) {
   return (<>
     <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/15 text-primary"><Icon className="h-[18px] w-[18px]" /></span>
-    <span className="truncate">{label}</span>
+    <span className="flex min-w-0 items-center justify-between gap-2"><span className="truncate">{label}</span>{value && <span data-testid="account-balance" className="shrink-0 rounded-lg bg-primary/15 px-2 py-1 text-sm font-bold text-primary">{value}</span>}</span>
     <ChevronLeft className="h-4 w-4 text-muted-foreground rtl:rotate-0 ltr:rotate-180" />
   </>);
 }
@@ -36,6 +38,7 @@ function AccountHub() {
   const user = useSession((s) => s.user);
   const ready = useSession((s) => s.ready);
   const isAdmin = useIsAdmin();
+  const wallet = useWallet(user?.id);
   const navigate = useNavigate();
   const logout = async () => {
     await signOutCustomer();
@@ -67,6 +70,7 @@ function AccountHub() {
       <nav aria-label={t("حسابي")} className="card-neon divide-y divide-border overflow-hidden rounded-2xl">
         <Link to="/account/info" className={row}><Row icon={UserRound} label={t("معلوماتي")} /></Link>
         <Link to="/orders" className={row}><Row icon={Receipt} label={t("طلباتي")} /></Link>
+        <Link to="/account/wallet" className={row}><Row icon={Wallet} label={t("رصيدي")} {...(wallet.data ? { value: formatIQD(wallet.data.balance) } : {})} /></Link>
         <Link to="/account/coupons" className={row}><Row icon={TicketPercent} label={t("قسائمي")} /></Link>
         {isAdmin && <Link to="/admin" className={row}><Row icon={LayoutDashboard} label={t("لوحة الإدارة")} /></Link>}
       </nav>

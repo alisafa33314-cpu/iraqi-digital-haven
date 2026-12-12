@@ -24,6 +24,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AccountCouponsRouteImport } from './routes/account_.coupons'
 import { Route as AccountInfoRouteImport } from './routes/account_.info'
+import { Route as AccountWalletRouteImport } from './routes/account_.wallet'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
@@ -115,6 +116,11 @@ const AccountCouponsRoute = AccountCouponsRouteImport.update({
 const AccountInfoRoute = AccountInfoRouteImport.update({
   id: '/account_/info',
   path: '/account/info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountWalletRoute = AccountWalletRouteImport.update({
+  id: '/account_/wallet',
+  path: '/account/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -226,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/account/coupons': typeof AccountCouponsRoute
   '/account/info': typeof AccountInfoRoute
+  '/account/wallet': typeof AccountWalletRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -260,6 +267,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/account/coupons': typeof AccountCouponsRoute
   '/account/info': typeof AccountInfoRoute
+  '/account/wallet': typeof AccountWalletRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -295,6 +303,7 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/account_/coupons': typeof AccountCouponsRoute
   '/account_/info': typeof AccountInfoRoute
+  '/account_/wallet': typeof AccountWalletRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/account/coupons'
     | '/account/info'
+    | '/account/wallet'
     | '/auth/callback'
     | '/category/$slug'
     | '/email/unsubscribe'
@@ -365,6 +375,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/account/coupons'
     | '/account/info'
+    | '/account/wallet'
     | '/auth/callback'
     | '/category/$slug'
     | '/email/unsubscribe'
@@ -399,6 +410,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/account_/coupons'
     | '/account_/info'
+    | '/account_/wallet'
     | '/auth/callback'
     | '/category/$slug'
     | '/email/unsubscribe'
@@ -434,6 +446,7 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   AccountCouponsRoute: typeof AccountCouponsRoute
   AccountInfoRoute: typeof AccountInfoRoute
+  AccountWalletRoute: typeof AccountWalletRoute
   CategorySlugRoute: typeof CategorySlugRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   ProductIdRoute: typeof ProductIdRoute
@@ -557,6 +570,13 @@ declare module '@tanstack/react-router' {
       path: '/account/info'
       fullPath: '/account/info'
       preLoaderRoute: typeof AccountInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/wallet': {
+      id: '/account_/wallet'
+      path: '/account/wallet'
+      fullPath: '/account/wallet'
+      preLoaderRoute: typeof AccountWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
@@ -707,6 +727,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   AccountCouponsRoute: AccountCouponsRoute,
   AccountInfoRoute: AccountInfoRoute,
+  AccountWalletRoute: AccountWalletRoute,
   CategorySlugRoute: CategorySlugRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   ProductIdRoute: ProductIdRoute,

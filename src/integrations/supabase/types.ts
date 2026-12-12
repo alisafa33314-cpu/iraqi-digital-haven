@@ -960,6 +960,107 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_codes: {
+        Row: {
+          amount: number
+          code: string
+          created_at: string
+          id: string
+          redeemed_at: string | null
+          redeemed_by: string | null
+          valid_days: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          code: string
+          created_at?: string
+          id?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          valid_days?: number | null
+        }
+        Update: {
+          amount?: number
+          code?: string
+          created_at?: string
+          id?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          valid_days?: number | null
+        }
+        Relationships: []
+      }
+      wallet_lots: {
+        Row: {
+          amount: number
+          code_id: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          remaining: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          code_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          remaining: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          code_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          remaining?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_lots_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          kind: string
+          lots: NonNullable<Json>
+          order_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          kind: string
+          lots?: NonNullable<Json>
+          order_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          lots?: NonNullable<Json>
+          order_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       whatsapp_log: {
         Row: {
           chat_id: string | null
@@ -1069,6 +1170,13 @@ export type Database = {
           sent_at: string
         }[]
       }
+      admin_create_wallet_codes: {
+        Args: { _amount: number; _count: number; _valid_days: number }
+        Returns: {
+          code: string
+          id: string
+        }[]
+      }
       admin_delete_category: {
         Args: { _code: string; _slug: string }
         Returns: undefined
@@ -1101,6 +1209,7 @@ export type Database = {
         Args: { _code: string; _id: string }
         Returns: undefined
       }
+      admin_delete_wallet_code: { Args: { _id: string }; Returns: undefined }
       admin_deliver_from_stock: {
         Args: { _code: string; _order_id: string }
         Returns: boolean
@@ -1307,6 +1416,33 @@ export type Database = {
         }
         Returns: string
       }
+      admin_wallet_codes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          code: string
+          created_at: string
+          id: string
+          redeemed_at: string
+          redeemed_email: string
+          redeemed_name: string
+          valid_days: number
+        }[]
+      }
+      admin_wallet_holders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          balance: number
+          email: string
+          full_name: string
+          next_expiry: string
+          user_id: string
+        }[]
+      }
+      admin_withdraw_wallet: {
+        Args: { _amount?: number; _user_id: string }
+        Returns: number
+      }
       auto_advance_pending_orders: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1411,6 +1547,7 @@ export type Database = {
           usable: boolean
         }[]
       }
+      my_wallet: { Args: Record<PropertyKey, never>; Returns: Json }
       norm_phone: { Args: { _p: string }; Returns: string }
       normalize_discount_code: { Args: { _code: string }; Returns: string }
       notify_enabled: { Args: { _key: string }; Returns: boolean }
@@ -1440,6 +1577,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      redeem_wallet_code: { Args: { _code: string }; Returns: Json }
       register_push_subscription: {
         Args: {
           _auth: string
@@ -1480,6 +1618,20 @@ export type Database = {
         }
         Returns: string
       }
+      submit_checkout_wallet: {
+        Args: {
+          _customer_email: string
+          _customer_ip: string
+          _customer_name: string
+          _customer_phone: string
+          _discount_code: string
+          _expected_total: number
+          _guest_token: string
+          _items: Json
+          _order_id: string
+        }
+        Returns: string
+      }
       submit_review: {
         Args: {
           _comment: string
@@ -1505,6 +1657,8 @@ export type Database = {
         }
         Returns: string
       }
+      wallet_balance: { Args: { _uid: string }; Returns: number }
+      wallet_take: { Args: { _amount: number; _uid: string }; Returns: Json }
       whatsapp_notify_order: { Args: { _order_id: string }; Returns: Json }
       whatsapp_test_send: { Args: { _code: string }; Returns: Json }
     }

@@ -87,3 +87,11 @@
 - [x] Add a confirmed action to sign out all other devices while preserving the current session.
 - [x] Verify account privacy and simulated device count, confirmation, failed/successful sign-out on phone and desktop.
 - [ ] Confirm remote sign-out on a second real device (waits on the owner’s devices; tests did not revoke real sessions).
+
+# Account balance (رصيدي)
+
+- [x] «رصيدي» in the account section: balance, expiry, redeem a top-up code, history.
+- [x] Admin: create top-up codes (value, balance duration in days), list who holds balance, withdraw balance.
+- [x] Pay an order from the balance at checkout; a rejected balance order returns the amount.
+- [x] Duration = life of the balance from the moment of top-up (owner's answer).
+- [ ] Try a real top-up and balance payment on the store (owner; checks here used simulated data and a rolled-back database run).

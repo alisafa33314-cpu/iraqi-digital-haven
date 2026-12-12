@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { uploadImage, resolveAssetUrl } from "@/lib/upload";
 import { HowToBuyManager } from "@/components/admin/HowToBuyManager";
 import { DiscountCodesManager } from "@/components/admin/DiscountCodesManager";
+import { WalletManager } from "@/components/admin/WalletManager";
 import { syncAdminOrderPush } from "@/lib/push";
 import { NotificationsManager as PushNotificationsManager } from "@/components/admin/NotificationsManager";
 import type { SocialLink, StoreImage, ReviewRow } from "@/lib/catalog";
@@ -335,6 +336,10 @@ function AdminDashboard({ adminCode, onLogout }: {
 
         <AdminSection title={t("أكواد الخصم")}>
           <DiscountCodesManager products={products}/>
+        </AdminSection>
+
+        <AdminSection title={t("رصيد الزبائن وأكواد التعبئة")}>
+          <WalletManager/>
         </AdminSection>
 
         <AdminSection title={t("🔔 إدارة الإشعارات")}>

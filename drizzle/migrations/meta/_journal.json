@@ -225,6 +225,13 @@
       "when": 1797114796725,
       "tag": "0031_private_account_device_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797115556605,
+      "tag": "0032_account_wallet_balance",
+      "breakpoints": true
     }
   ]
 }
