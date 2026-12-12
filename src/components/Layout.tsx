@@ -176,7 +176,7 @@ function TopBar() {
     }
     const showItems = enabled && items.length > 0;
     if (!showItems) return null;
-    return (<div className="border-b border-border bg-surface text-xs text-muted-foreground">
+    return (<div className="border-b border-primary/20 bg-primary/10 text-xs font-semibold text-primary">
       <div className="container mx-auto px-4 h-8 flex items-center gap-3">
         <div className="flex-1 min-w-0 overflow-hidden" dir="ltr">
           <div data-testid="store-marquee" className="flex w-max min-w-[200%] whitespace-nowrap animate-marquee" style={{ animationPlayState: paused ? "paused" : "running" }}>
