@@ -62,4 +62,4 @@
 - [x] "جرّب حظك" button: owner chose not to add it.
 
 - [x] «طلباتي»: completed orders show only «مكتمل», subscription info and a «عرض خطوات التفعيل» button; every order can be collapsed.
-- [ ] Stop the page reloading when the screen is pulled down from the top (applied; real-finger pull on the owner's iPhone not yet confirmed).
+- [x] Pull the screen down from the top of a page to refresh it (owner wants it like most websites).

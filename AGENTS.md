@@ -15,7 +15,7 @@
 
 - Delivery emails use the stored structured accounts in both automatic and manual send paths, with plain-text fallback for legacy deliveries — why: individual credentials stay readable without guessing how customer-provided free text is formatted.
 
-- Language selection uses a shared hydrated Zustand store reset to Arabic on each document opening, without persisted preferences; components subscribe to the bundled dictionary — why: globe switching stays immediate during navigation, while every new opening starts in Arabic without mutating business records.
+- Language lives in a shared non-persisted Zustand store reset to Arabic on each document opening — why: the globe switches instantly, and every opening starts in Arabic.
 
 - Vercel public backend settings are declared in vercel.json for build and runtime, but the Vercel project's own dashboard environment variables win at build time — keep both pointing at the same store backend and never mix a URL from one project with a key from another; deployment environment variables also take precedence over managed .env defaults in vite.config.ts. Custom clients resolve their URL and public key from environment together, never hardcoded old-project fallbacks — why: external deployments must not mix backend identities with Lovable Cloud.
 - Vercel privileged server operations require a server-only service-role credential belonging to the external project; never reuse the managed Cloud credential or expose it through VITE variables — why: public connection settings do not migrate privileged access.
@@ -36,3 +36,4 @@
 - The admin push server function takes the caller's access token explicitly; the `notifications` table is role-scoped (public reads `sent` rows only) — why: the admin session lives in the custom `cloud` client on Vercel, not the generated one.
 - New-order alerts: `/api/public/new-order-push` (`X-Notify-Key`) sends only to `is_admin` devices of current admins (`admin_register_order_push`); never written to `notifications` — why: admins only.
 - Customer order-stage alerts: `trg_order_status_push` → `/api/public/order-status-push` (`X-Notify-Key`) sends only to `order_push_devices` (linked via `link_push_orders`, plus the owner account) — why: owner only.
+- Pull-to-refresh is the root `PullToRefresh`; native overscroll refresh stays off — why: installed iPhone apps have none, and two would reload twice.

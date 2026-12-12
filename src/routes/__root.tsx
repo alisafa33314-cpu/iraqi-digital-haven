@@ -18,6 +18,7 @@ import { useSession } from "@/lib/auth";
 import { useAnalytics } from "@/lib/analytics";
 import { useSiteTheme } from "@/lib/theme";
 import { initInstallCapture } from "@/lib/push";
+import { PullToRefresh } from "@/components/PullToRefresh";
 
 function NotFoundComponent() {
   return (
@@ -170,6 +171,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {languageReady ? <Outlet /> : <div className="min-h-screen bg-background" />}
+      <PullToRefresh />
       <Toaster position="top-center" theme="dark" richColors dir={languageDirection(language)} duration={3000} />
     </QueryClientProvider>
   );
