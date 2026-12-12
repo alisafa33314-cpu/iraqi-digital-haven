@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ChevronLeft, LayoutDashboard, LogOut, Receipt, TicketPercent, UserRound, type LucideIcon } from "lucide-react";
 import { Layout, Container } from "@/components/Layout";
 import { signOutCustomer, useIsAdmin, useSession } from "@/lib/auth";
+import { AccountDevices } from "@/components/AccountDevices";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -69,6 +70,7 @@ function AccountHub() {
         <Link to="/account/coupons" className={row}><Row icon={TicketPercent} label={t("قسائمي")} /></Link>
         {isAdmin && <Link to="/admin" className={row}><Row icon={LayoutDashboard} label={t("لوحة الإدارة")} /></Link>}
       </nav>
+      <AccountDevices key={user.id} userId={user.id} />
       <button type="button" onClick={logout} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 font-bold text-destructive">
         <LogOut className="h-4 w-4" />{t("تسجيل الخروج")}
       </button>

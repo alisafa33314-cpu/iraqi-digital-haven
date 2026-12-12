@@ -218,6 +218,13 @@
       "when": 1797112532984,
       "tag": "0030_enforce_account_block_on_order_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797114796725,
+      "tag": "0031_private_account_device_sessions",
+      "breakpoints": true
     }
   ]
 }

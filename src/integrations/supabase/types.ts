@@ -1386,6 +1386,16 @@ export type Database = {
         }
         Returns: number
       }
+      my_account_devices: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          is_current: boolean
+          last_active_at: string
+          session_id: string
+          signed_in_at: string
+          user_agent: string
+        }[]
+      }
       my_checkout_blocked: {
         Args: { _ids?: string[]; _ip?: string; _tokens?: string[] }
         Returns: boolean

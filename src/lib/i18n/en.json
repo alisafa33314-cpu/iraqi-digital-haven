@@ -816,5 +816,19 @@
   "تشغيل الشريط المتحرك": "Play announcements",
   "إيقاف الشريط المتحرك": "Pause announcements",
   "جاري التحقق من إمكانية الدفع…": "Checking checkout eligibility…",
-  "تعذر التحقق من إمكانية الدفع. حاول مرة ثانية": "Unable to check checkout eligibility. Please try again"
+  "تعذر التحقق من إمكانية الدفع. حاول مرة ثانية": "Unable to check checkout eligibility. Please try again",
+  "الأجهزة المسجّلة": "Signed-in devices",
+  "تم تسجيل خروج الأجهزة الأخرى": "Other devices signed out",
+  "تعذر تسجيل خروج الأجهزة الأخرى، حاول مجدداً": "Unable to sign out other devices. Try again",
+  "كل متصفح أو جلسة دخول مستقلة تُحسب ضمن الأجهزة المسجّلة.": "Each browser or independent sign-in session is counted separately.",
+  "تعذر تحميل الأجهزة، حاول مجدداً": "Unable to load devices. Try again",
+  "جهاز غير معروف": "Unknown device",
+  "هذا الجهاز": "This device",
+  "تاريخ تسجيل الدخول": "Signed in",
+  "آخر تحديث للجلسة": "Session last refreshed",
+  "تحديث الأجهزة": "Refresh devices",
+  "تسجيل خروج كل الأجهزة الأخرى؟ يبقى هذا الجهاز مسجّلاً.": "Sign out all other devices? This device will stay signed in.",
+  "جاري تسجيل الخروج…": "Signing out…",
+  "تسجيل خروج الأجهزة الأخرى": "Sign out other devices",
+  "يبقى هذا الجهاز مسجّلاً. قد يستمر وصول الأجهزة الأخرى حتى انتهاء صلاحية جلستها الحالية.": "This device stays signed in. Other devices may retain access until their current access token expires."
 }

@@ -80,3 +80,10 @@
 
 - [x] Recover transient order-fetch failures without clearing existing orders; update delivered information without reloading.
 - [x] Open completed subscription details automatically and collapse after ten minutes; verify recovery and timing.
+
+# Account devices
+
+- [x] Show the real signed-in session count and device list privately in «حسابي».
+- [x] Add a confirmed action to sign out all other devices while preserving the current session.
+- [x] Verify account privacy and simulated device count, confirmation, failed/successful sign-out on phone and desktop.
+- [ ] Confirm remote sign-out on a second real device (waits on the owner’s devices; tests did not revoke real sessions).
