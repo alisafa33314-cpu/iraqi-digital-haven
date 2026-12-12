@@ -34,7 +34,8 @@ export function translate(text: string, language: Language): string {
 }
 
 export const t = (text: string) => translate(text, useLanguage.getState().language);
-export const locale = () => useLanguage.getState().language === "en" ? "en-IQ" : "ar-IQ";
+// Keep Arabic labels and dates, but always render Western digits (0–9).
+export const locale = () => useLanguage.getState().language === "en" ? "en-IQ-u-nu-latn" : "ar-IQ-u-nu-latn";
 
 export function pageMeta(title: string, description: string) {
   return [
