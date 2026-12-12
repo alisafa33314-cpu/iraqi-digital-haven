@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { cloud as supabase } from "./cloud-client";
 import { googleOAuthRedirect } from "./backend-config";
@@ -70,4 +71,18 @@ export async function signInWithGoogle(): Promise<{ redirected: boolean }> {
 export async function signOutCustomer() {
   await supabase.auth.signOut();
   useSession.getState().setUser(null);
+}
+
+/** True only for a signed-in account that holds the admin role; drives admin-only links. */
+export function useIsAdmin(): boolean {
+  const uid = useSession((s) => s.user?.id ?? null);
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (!uid) { setAdmin(false); return; }
+    let alive = true;
+    void supabase.from("user_roles").select("role").eq("user_id", uid).eq("role", "admin").maybeSingle()
+      .then(({ data }) => { if (alive) setAdmin(!!data); });
+    return () => { alive = false; };
+  }, [uid]);
+  return admin;
 }

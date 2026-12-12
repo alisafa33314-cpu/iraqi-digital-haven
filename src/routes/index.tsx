@@ -1,13 +1,13 @@
-import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
+import { t, useLanguage } from "@/lib/i18n";
 import { useState, useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
-import { SkeletonGrid, SkeletonCards } from "@/components/Skeleton";
+import { SkeletonGrid, SkeletonCards, productGrid } from "@/components/Skeleton";
 import { reviews as staticReviews, listableProducts } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog";
-import { ArrowLeft, Star, Shield, Clock, Zap } from "lucide-react";
+import { Star, ShieldCheck, BadgeCheck, Zap } from "lucide-react";
 export const Route = createFileRoute("/")({
     head: () => ({
         meta: [
@@ -20,82 +20,78 @@ export const Route = createFileRoute("/")({
         {property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}],
         links: [{ rel: "canonical", href: "https://fpistor.com/" }],
     }),
+    validateSearch: (s: Record<string, unknown>): { cat?: string } => (typeof s["cat"] === "string" && s["cat"] ? { cat: s["cat"] } : {}),
     component: Home,
 });
 function Home() {
     useLanguage();
     const [showAllReviews, setShowAllReviews] = useState(false);
+    const search = Route.useSearch();
+    const navigate = Route.useNavigate();
     const ready = useCatalog((s) => s.ready);
     const catalogError = useCatalog((s) => s.error);
     const refreshCatalog = useCatalog((s) => s.refresh);
     const products = useCatalog((s) => s.products);
     const categories = useCatalog((s) => s.categories);
-    const storeImages = useCatalog((s) => s.storeImages);
     const dbReviews = useCatalog((s) => s.reviews);
     const settings = useCatalog((s) => s.settings);
-    const featured = useMemo(() => listableProducts(products).filter((p) => p.isFeatured), [products]);
-    const bestsellers = useMemo(() => featured.slice(0, 8), [featured]);
-    const newArrivals = useMemo(() => featured.slice(0, 8), [featured]);
+    const category = search.cat && categories.some((c) => c.slug === search.cat) ? search.cat : "all";
+    const list = useMemo(() => listableProducts(products).filter((p) => category === "all" || p.categorySlug === category), [products, category]);
+    const title = category === "all" ? "كل المنتجات" : categories.find((c) => c.slug === category)?.name ?? "";
+    // Category filter lives in the URL; choosing one scrolls to the product list.
+    const jump = (slug: string) => {
+        void navigate({ to: ".", search: slug === "all" ? {} : { cat: slug }, replace: true, resetScroll: false });
+        document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
     const allReviews = useMemo(() => [
         ...dbReviews.map((r) => ({ name: r.customer_name, text: r.comment || "", rating: r.rating, product: r.product_name })),
         ...(dbReviews.length === 0 ? staticReviews.map((r) => ({ ...r, product: null as string | null })) : []),
     ].slice(0, 8), [dbReviews]);
     const displayedReviews = useMemo(() => (showAllReviews ? allReviews : allReviews.slice(0, 3)), [allReviews, showAllReviews]);
-    return (<Layout>
+    return (<Layout filter={{ active: category, onChange: jump }}>
       {/* Hero */}
-      <section className="pt-4 md:pt-6">
-        <Container>
-          <div className="hero-panel relative overflow-hidden rounded-3xl border border-border-strong px-5 py-8 md:px-12 md:py-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] items-center">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 h-8 px-3 rounded-full bg-background/60 border border-border-strong text-xs font-semibold mb-5">
-                <Zap className="w-3.5 h-3.5 text-primary"/>{t(" \u062A\u0633\u0644\u064A\u0645 \u0641\u0648\u0631\u064A \u2022 \u062E\u062F\u0645\u0629 24/7 ")}</div>
-              <h1 className="text-4xl md:text-6xl leading-[1.25] mb-4">{t(" \u0645\u062A\u062C\u0631\u0643 \u0627\u0644\u0631\u0642\u0645\u064A ")}<br />
-                <span className="text-primary">{t("\u0641\u064A \u0627\u0644\u0639\u0631\u0627\u0642")}</span>
-              </h1>
-              <p className="text-muted-foreground text-base md:text-lg mb-7 max-w-xl">{t(" \u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A\u060C \u062D\u0633\u0627\u0628\u0627\u062A\u060C \u0623\u0644\u0639\u0627\u0628\u060C \u0643\u0641\u062A \u0643\u0627\u0631\u062F \u0648\u062E\u062F\u0645\u0627\u062A \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u2014 \u0628\u0627\u0644\u062F\u064A\u0646\u0627\u0631 \u0627\u0644\u0639\u0631\u0627\u0642\u064A \u0648\u0628\u0623\u0641\u0636\u0644 \u0627\u0644\u0623\u0633\u0639\u0627\u0631. ")}</p>
-              <div className="flex flex-wrap gap-3">
-                <Link to="/categories" className="h-12 px-6 rounded-xl bg-primary text-primary-foreground font-bold btn-glow inline-flex items-center gap-2">{t(" \u062A\u0635\u0641\u062D \u0627\u0644\u0645\u062A\u062C\u0631 ")}<ArrowLeft className="w-4 h-4 ltr:rotate-180"/>
-                </Link>
-                <Link to="/how-to-buy" className="h-12 px-6 rounded-xl bg-background/60 border border-border-strong font-bold inline-flex items-center hover:border-primary/60 transition-colors duration-150">{t(" \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0627\u0621 ")}</Link>
-              </div>
-              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-                {[
-            { icon: Clock, label: t("تسليم فوري") },
-            { icon: Shield, label: t("دفع آمن") },
-            { icon: Star, label: t("خدمة موثوقة") },
-        ].map(({ icon: Icon, label }) => (<li key={label} className="inline-flex items-center gap-1.5">
-                    <Icon className="w-4 h-4 text-primary shrink-0"/>{label}
-                  </li>))}
-              </ul>
-            </div>
-
-            {/* Featured products fan */}
-            <div className="flex items-center justify-center px-2 pb-3" dir="ltr">
-              {(ready ? featured.slice(0, 3) : []).map((p, i) => (<Link key={p.id} to="/product/$id" params={{ id: p.id }} aria-label={t(p.name ?? "")} className={`block w-[36%] max-w-52 aspect-square rounded-2xl overflow-hidden border border-border-strong bg-surface-2 shadow-2xl transition-transform duration-200 hover:-translate-y-1 ${i === 1 ? "relative z-10 scale-115 -mx-[5%]" : i === 0 ? "-rotate-6 translate-y-3" : "rotate-6 translate-y-3"}`}>
-                  <img src={p.image} alt="" fetchPriority={i === 1 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover"/>
-                </Link>))}
-              {!ready && Array.from({ length: 3 }).map((_, i) => (<div key={i} className={`w-[36%] max-w-52 aspect-square rounded-2xl skeleton ${i === 1 ? "relative z-10 scale-115 -mx-[5%]" : i === 0 ? "-rotate-6 translate-y-3" : "rotate-6 translate-y-3"}`}/>))}
-            </div>
+      <section>
+        <Container className="sm:px-6 pb-10 pt-14 sm:pb-14 sm:pt-24">
+          <h1 className="max-w-2xl text-[34px] leading-[1.25] tracking-tight sm:text-5xl sm:leading-[1.2]">{t("اشتراكاتك الرقمية، تصلك خلال دقائق.")}</h1>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">{t("منصات بث وألعاب وحسابات بأسعار واضحة بالدينار العراقي.")}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => jump("all")} className="h-12 rounded-xl bg-primary px-7 text-[15px] font-semibold text-primary-foreground transition duration-150 hover:brightness-110">{t("تصفح المتجر")}</button>
+            <Link to="/how-to-buy" className="inline-flex h-12 items-center rounded-xl border border-border px-6 text-[15px] text-muted-foreground transition-colors duration-150 hover:bg-foreground/5 hover:text-foreground">{t("دليل الشراء")}</Link>
           </div>
         </Container>
       </section>
 
+      {/* Value strip */}
+      <div className="border-y border-border">
+        <Container className="sm:px-6">
+          <ul className="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar py-4 text-sm sm:justify-start sm:gap-12">
+            {[
+            { icon: Zap, label: t("تسليم فوري") },
+            { icon: ShieldCheck, label: t("دفع آمن") },
+            { icon: BadgeCheck, label: t("خدمة موثوقة") },
+        ].map(({ icon: Icon, label }) => (<li key={label} className="flex shrink-0 items-center gap-2 text-muted-foreground">
+                <Icon className="h-4 w-4 text-primary" strokeWidth={1.75}/>{label}
+              </li>))}
+          </ul>
+        </Container>
+      </div>
+
       {/* Categories */}
-      <section className="py-10 md:py-14">
-        <Container>
+      <section className="pt-12">
+        <Container className="sm:px-6">
           {catalogError && (<div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
               <span>{t(catalogError ?? "")}</span>
               <button type="button" onClick={() => refreshCatalog()} className="font-semibold text-primary hover:underline">{t(" \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 ")}</button>
             </div>)}
-          <SectionHeader title={t("أقسام المتجر")} subtitle={t("اختر ما يناسبك من فئات متنوعة")} allTo="/categories"/>
-          {!ready ? (<SkeletonCards />) : (<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {categories.map((c) => (<CategoryCard key={c.slug} category={c}/>))}
+          <SectionHeader title={t("أقسام المتجر")}/>
+          {!ready ? (<SkeletonCards count={4} className={categoryGrid}/>) : (<div className={categoryGrid}>
+              {categories.map((c) => (<CategoryCard key={c.slug} category={c} onSelect={jump}/>))}
             </div>)}
         </Container>
       </section>
 
       {/* Promo banner */}
-      {settings["promo_enabled"] !== "false" && (settings["promo_title"] || settings["promo_subtitle"]) && (<section className="pb-4">
+      {settings["promo_enabled"] !== "false" && (settings["promo_title"] || settings["promo_subtitle"]) && (<section className="pt-12">
           <Container>
             <div className="bg-brand text-primary-foreground rounded-3xl p-7 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div className="min-w-0">
@@ -111,31 +107,20 @@ function Home() {
           </Container>
         </section>)}
 
-      {/* Bestsellers */}
-      <section className="py-8 md:py-10">
-        <Container>
-          <SectionHeader title={t("الأكثر مبيعاً")} subtitle={t("المنتجات المفضلة لدى عملائنا")}/>
-          {!ready ? (<SkeletonGrid count={8}/>) : (<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {bestsellers.map((p) => (<ProductCard key={p.id} product={p}/>))}
+      {/* Products */}
+      <section id="products" className="scroll-mt-20 py-12 sm:py-16">
+        <Container className="sm:px-6">
+          <SectionHeader title={t(title)} hint={ready ? `${list.length}${t(" \u0645\u0646\u062A\u062C")}` : undefined}/>
+          {!ready ? (<SkeletonGrid count={8}/>) : list.length === 0 ? (<p className="rounded-2xl border border-border bg-surface p-10 text-center text-muted-foreground">{t("لا توجد منتجات مطابقة. جرّب قسماً آخر.")}</p>) : (<div className={productGrid}>
+              {list.map((p) => (<ProductCard key={p.id} product={p}/>))}
             </div>)}
         </Container>
       </section>
-
-      {/* New arrivals */}
-      <section className="py-8 md:py-10">
-        <Container>
-          <SectionHeader title={t("وصل حديثاً")} subtitle={t("أحدث المنتجات في المتجر")}/>
-          {!ready ? (<SkeletonGrid count={8}/>) : (<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {newArrivals.map((p) => (<ProductCard key={p.id} product={p}/>))}
-            </div>)}
-        </Container>
-      </section>
-
 
       {/* Reviews */}
-      <section className="py-12 mt-6 border-t border-border">
+      <section className="py-12 border-t border-border">
         <Container>
-          <SectionHeader title={t("آراء عملائنا")} subtitle={t("ثقتك شرفنا")}/>
+          <SectionHeader title={t("آراء عملائنا")} hint={t("ثقتك شرفنا")}/>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {displayedReviews.map((r, i) => (<div key={i} className="card-neon rounded-xl p-5">
                 <div className="flex gap-1 mb-3">
@@ -165,19 +150,13 @@ function Home() {
       </section>
     </Layout>);
 }
-function SectionHeader({ title, subtitle, allTo }: {
+const categoryGrid = "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4";
+function SectionHeader({ title, hint }: {
     title: string;
-    subtitle?: string;
-    allTo?: "/categories";
+    hint?: string | undefined;
 }) {
-    useLanguage();
     return (<div className="mb-5 flex items-end justify-between gap-4">
-      <div className="min-w-0 border-s-4 border-primary ps-3">
-        <h2 className="text-xl md:text-3xl">{t(title ?? "")}</h2>
-        {subtitle && <p className="text-sm text-muted-foreground mt-0.5">{t(subtitle ?? "")}</p>}
-      </div>
-      {allTo && (<Link to={allTo} className="shrink-0 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors duration-150">
-          {t("عرض الكل")}<ArrowLeft className="w-3.5 h-3.5 ltr:rotate-180"/>
-        </Link>)}
+      <h2 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
+      {hint && <span className="price shrink-0 text-sm text-muted-foreground">{hint}</span>}
     </div>);
 }

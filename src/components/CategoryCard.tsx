@@ -1,18 +1,24 @@
 import { Link } from "@tanstack/react-router";
 import { t, useLanguage } from "@/lib/i18n";
 
-// One tile size everywhere: fixed logo box, single-line name, product count.
-export function CategoryCard({ category: c }: {
-    category: { slug: string; name: string; icon?: string | null; image_url?: string | null; count: number };
-}) {
+type CardCategory = { slug: string; name: string; icon?: string | null; image_url?: string | null; count: number };
+const tile = "card-neon group flex w-full flex-col items-start gap-6 rounded-2xl p-4 text-start sm:p-5";
+
+function Body({ c }: { c: CardCategory }) {
+    return (<>
+      <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-surface-2 text-xl">
+        {c.image_url ? (<img src={c.image_url} alt="" loading="lazy" decoding="async" width={40} height={40} className="h-full w-full object-cover"/>) : c.icon}
+      </span>
+      <span className="w-full min-w-0">
+        <span className="block truncate text-[15px] font-medium">{t(c.name ?? "")}</span>
+        <span className="price mt-0.5 block text-sm text-muted-foreground">{c.count}{t(" \u0645\u0646\u062A\u062C")}</span>
+      </span>
+    </>);
+}
+
+// One tile size everywhere. With onSelect it filters the page it sits on; otherwise it opens the category page.
+export function CategoryCard({ category: c, onSelect }: { category: CardCategory; onSelect?: (slug: string) => void }) {
     useLanguage();
-    return (<Link to="/category/$slug" params={{ slug: c.slug }} className="card-neon card-lift rounded-2xl p-4 flex flex-col items-center text-center gap-3">
-      <div className="w-16 h-16 rounded-2xl bg-surface-2 overflow-hidden flex items-center justify-center text-3xl">
-        {c.image_url ? (<img src={c.image_url} alt="" loading="lazy" decoding="async" width={64} height={64} className="w-full h-full object-cover"/>) : c.icon}
-      </div>
-      <div className="w-full min-w-0">
-        <div className="font-semibold text-sm truncate">{t(c.name ?? "")}</div>
-        <div className="price text-xs text-muted-foreground mt-0.5">{c.count}{t(" \u0645\u0646\u062A\u062C")}</div>
-      </div>
-    </Link>);
+    if (onSelect) return (<button type="button" onClick={() => onSelect(c.slug)} className={tile}><Body c={c}/></button>);
+    return (<Link to="/category/$slug" params={{ slug: c.slug }} className={tile}><Body c={c}/></Link>);
 }

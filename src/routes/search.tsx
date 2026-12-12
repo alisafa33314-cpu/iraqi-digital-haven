@@ -2,7 +2,7 @@ import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
-import { SkeletonGrid } from "@/components/Skeleton";
+import { SkeletonGrid, productGrid } from "@/components/Skeleton";
 import { useCatalog } from "@/lib/catalog";
 import { listableProducts } from "@/lib/data";
 import { Search as SearchIcon } from "lucide-react";
@@ -46,7 +46,7 @@ function SearchPage() {
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ابحث عن منتج، لعبة، اشتراك...")} className="w-full bg-surface border border-border rounded-2xl pr-12 pl-4 py-4 focus:border-primary outline-none text-base"/>
         </div>
         <div className="text-sm text-muted-foreground mb-4">{results.length}{t(" \u0646\u062A\u064A\u062C\u0629")}</div>
-        {!ready ? (<SkeletonGrid count={8}/>) : (<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        {!ready ? (<SkeletonGrid count={8}/>) : (<div className={productGrid}>
             {results.map((p) => (<ProductCard key={p.id} product={p}/>))}
           </div>)}
       </Container>

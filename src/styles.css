@@ -33,8 +33,8 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-border-strong: var(--border-strong);
-  --font-display: "Cairo", "Tajawal", system-ui, sans-serif;
-  --font-sans: "Tajawal", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
 :root {
@@ -83,7 +83,7 @@
   }
   html { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; line-height: 1.3; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
 }
 
 @utility text-glow {
@@ -101,8 +101,8 @@
 @utility card-neon {
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  transition: border-color 180ms ease, transform 180ms ease;
-  &:hover { border-color: color-mix(in oklab, var(--primary) 55%, transparent); }
+  transition: border-color 150ms ease, background-color 150ms ease;
+  &:hover { border-color: var(--color-border-strong); background: var(--color-surface-2); }
 }
 
 @utility card-lift {
@@ -110,14 +110,6 @@
 }
 
 @utility bg-brand { background-image: var(--gradient-brand); }
-
-/* Home opening panel: static colour wash, no blur */
-@utility hero-panel {
-  background-image:
-    radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, var(--primary) 38%, transparent), transparent 62%),
-    radial-gradient(70% 90% at 0% 100%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 60%),
-    linear-gradient(180deg, var(--surface-2), var(--surface));
-}
 
 @utility price {
   font-variant-numeric: tabular-nums;
