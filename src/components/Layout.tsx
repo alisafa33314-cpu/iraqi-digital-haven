@@ -1,6 +1,6 @@
 import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Globe, User, LayoutDashboard, Home, Store, Receipt, Pause, Play } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Globe, User, LayoutDashboard, Home, Store, Receipt, Pause, Play, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState, type ReactNode } from "react";
 import { useCart } from "@/lib/cart";
@@ -270,6 +270,8 @@ function AccountPanel({ isAdmin, onClose, onLogout }: { isAdmin: boolean; onClos
         <div className="font-bold text-sm truncate">{user.name || t("مستخدم")}</div>
         <div className="text-[11px] text-muted-foreground truncate" dir="ltr">{user.email}</div>
       </div>
+      <Link to="/account" onClick={onClose} className="flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 font-medium">
+        <UserRound className="w-4 h-4"/>{t("معلوماتي")}</Link>
       <Link to="/orders" onClick={onClose} className="flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 font-medium">
         <Package className="w-4 h-4"/>{t(" \u0637\u0644\u0628\u0627\u062A\u064A ")}</Link>
       {isAdmin && (<Link to="/admin" onClick={onClose} className="flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 font-medium">

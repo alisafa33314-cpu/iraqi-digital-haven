@@ -7,7 +7,8 @@ import { formatIQD } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Upload, Check, Copy } from "lucide-react";
+import { Upload, Check, Copy, Pencil } from "lucide-react";
+import { hasSavedContact, useProfile } from "@/lib/profile";
 import { cloud as supabase } from "@/lib/cloud-client";
 import { uploadPaymentProof } from "@/lib/upload";
 import { checkBlocked } from "@/lib/blocked.functions";
@@ -37,6 +38,10 @@ function CheckoutPage() {
     const [email, setEmail] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [autofilled, setAutofilled] = useState(false);
+    // معلومات محفوظة بالحساب: تظهر كملخص بدل الحقول
+    const [fromAccount, setFromAccount] = useState(false);
+    const [editContact, setEditContact] = useState(false);
+    const loadProfile = useProfile((s) => s.load);
     const [googleBusy, setGoogleBusy] = useState(false);
     const discountCode = useDiscount((s) => s.code);
     const [quote, setQuote] = useState<DiscountQuote | null>(null);
@@ -81,6 +86,20 @@ function CheckoutPage() {
         setEmail((e) => e || user.email || "");
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user?.id]);
+    // معلومات التواصل المحفوظة بالحساب تغني عن كتابتها بكل طلب
+    useEffect(() => {
+        if (!user) { setFromAccount(false); return; }
+        let alive = true;
+        loadProfile(user.id).then((c) => {
+            if (!alive || !c) return;
+            if (c.name) setName(c.name);
+            if (c.phone) setPhone(c.phone);
+            setFromAccount(hasSavedContact(c));
+        }, () => { });
+        return () => { alive = false; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user?.id]);
+    const contactSummary = fromAccount && !editContact;
     const subtotal = items.reduce((a, i) => a + i.qty * i.product.price, 0);
     const selected = paymentMethods.find((m) => m.id === methodId);
     const discount = quote?.code === discountCode ? quote?.discount_amount ?? 0 : 0;
@@ -221,7 +240,16 @@ function CheckoutPage() {
                     {googleBusy ? t("جاري الاتصال…") : (<><GoogleIcon className="w-3.5 h-3.5"/>{t(" \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 \u062C\u0648\u062C\u0644")}</>)}
                   </button>)}
               </div>
-              <div className="grid sm:grid-cols-2 gap-3">
+              {contactSummary && (<div data-testid="saved-contact" className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/5 p-3">
+                  <div className="min-w-0 text-sm">
+                    <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-green-400"><Check className="w-3.5 h-3.5 shrink-0"/>{t("معلوماتك محفوظة بحسابك")}</div>
+                    <div className="font-bold break-words">{name}</div>
+                    <div dir="ltr" className="text-start text-muted-foreground">{phone}</div>
+                    {email && <div dir="ltr" className="text-start text-muted-foreground break-all">{email}</div>}
+                  </div>
+                  <button type="button" onClick={() => setEditContact(true)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-xs font-bold hover:border-primary/50"><Pencil className="w-3 h-3"/>{t("تعديل")}</button>
+                </div>)}
+              <div className={contactSummary ? "hidden" : "grid sm:grid-cols-2 gap-3"}>
                 <div>
                   <label className="text-xs text-muted-foreground mb-1 block">{t("\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644")}</label>
                   <input value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-surface-2 border border-border rounded-lg px-3 h-12 text-base focus:border-primary outline-none" placeholder={t("اسمك الكامل")}/>
@@ -236,7 +264,7 @@ function CheckoutPage() {
                   <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-surface-2 border border-border rounded-lg px-3 h-12 text-base focus:border-primary outline-none" placeholder="you@example.com" dir="ltr"/>
                 </div>
               </div>
-              {autofilled && (<div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-green-400">
+              {autofilled && !contactSummary && (<div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-green-400">
                   <Check className="w-3.5 h-3.5"/>
                   <span>{t("\u062A\u0645 \u062A\u0639\u0628\u0626\u0629 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u062A\u0644\u0642\u0627\u0626\u064A\u0627\u064B \u0644\u062A\u0633\u0647\u064A\u0644 \u0637\u0644\u0628\u0643")}</span>
                   <button type="button" onClick={() => { clearInfo(); setName(""); setPhone(""); setEmail(""); setAutofilled(false); }} className="text-[11px] px-2 py-1 rounded-md bg-surface-2 border border-border text-muted-foreground font-bold hover:border-primary/50">{t(" \u0645\u0633\u062D \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 ")}</button>
