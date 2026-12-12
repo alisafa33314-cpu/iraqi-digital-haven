@@ -1,32 +1,41 @@
 import { useEffect, useState } from "react";
-import { BellRing } from "lucide-react";
+import { BellRing, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { t, useLanguage } from "@/lib/i18n";
 import { enablePush, linkPushOrders, pushEnabled, pushMessage } from "@/lib/push";
 
 /**
- * Asks the customer to turn on order alerts. Hidden once this device is registered;
- * a registered device is linked to the customer's orders so it gets their stage alerts.
+ * Asks the customer to turn on order alerts; once this device is registered it shows a
+ * short "enabled" confirmation instead.
+ * A registered device is linked to the customer's orders so it gets their stage alerts.
  */
 export function OrderPushBanner({ orderIds = [] }: { orderIds?: string[] }) {
   useLanguage();
-  const [show, setShow] = useState(false);
+  const [state, setState] = useState<"unknown" | "off" | "on">("unknown");
   const [busy, setBusy] = useState(false);
   const key = orderIds.join(",");
   useEffect(() => {
     if (pushEnabled()) {
-      setShow(false);
+      setState("on");
       void linkPushOrders(key ? key.split(",") : []);
-    } else setShow(true);
+    } else setState("off");
   }, [key]);
-  if (!show) return null;
+  if (state === "unknown") return null;
+  if (state === "on") {
+    return (
+      <div role="status" data-testid="order-push-enabled" className="mb-5 flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 sm:p-4">
+        <CheckCircle2 className="w-5 h-5 shrink-0 text-primary" />
+        <p className="min-w-0 text-sm font-bold leading-6">{t("تم تفعيل الإشعارات ✅ يوصلك تنبيه فوري عند تحديث طلبك")}</p>
+      </div>
+    );
+  }
   const enable = async () => {
     setBusy(true);
     const result = await enablePush();
     setBusy(false);
     if (result !== "enabled") return toast.error(t(pushMessage[result]));
     await linkPushOrders(orderIds);
-    setShow(false);
+    setState("on");
     toast.success(t("تم تفعيل الإشعارات بنجاح ✅"));
   };
   return (

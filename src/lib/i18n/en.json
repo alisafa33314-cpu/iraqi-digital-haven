@@ -750,5 +750,6 @@
   "فعّل الإشعارات حتى يوصلك تنبيه فوري من يتم إكمال طلبك 🔔": "Turn on notifications to get an instant alert when your order is completed 🔔",
   "تفعيل الآن": "Enable now",
   "جاري التفعيل…": "Enabling…",
-  "تم تفعيل الإشعارات بنجاح ✅": "Notifications enabled successfully ✅"
+  "تم تفعيل الإشعارات بنجاح ✅": "Notifications enabled successfully ✅",
+  "تم تفعيل الإشعارات ✅ يوصلك تنبيه فوري عند تحديث طلبك": "Notifications are on ✅ You'll get an instant alert when your order updates"
 }
