@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { CHECKOUT_ACCESS_STALE_MS, canProceedToPayment } from "./checkout-access";
 
 test("a blocked customer cannot proceed to payment", () => {
@@ -33,5 +33,24 @@ test("expired eligibility is checked again and a newly blocked customer is stopp
     queryFn: async () => { checks++; return { blocked: true }; } });
   assert.equal(checks, 1);
   assert.equal(canProceedToPayment(result.blocked ? "blocked" : "allowed"), false);
+  client.clear();
+});
+
+test("rechecking eligibility keeps the existing successful result until the new result arrives", async () => {
+  const client = new QueryClient();
+  const queryKey = ["checkout-access", "scroll-stability"];
+  client.setQueryData(queryKey, { blocked: false });
+  let finish!: (value: { blocked: boolean }) => void;
+  const observer = new QueryObserver(client, { queryKey, staleTime: CHECKOUT_ACCESS_STALE_MS,
+    queryFn: () => new Promise<{ blocked: boolean }>((resolve) => { finish = resolve; }) });
+  const unsubscribe = observer.subscribe(() => {});
+  const refresh = observer.refetch();
+  const during = observer.getCurrentResult();
+  assert.equal(during.isFetching, true);
+  assert.equal(during.isPending, false);
+  assert.equal(during.data?.blocked, false);
+  finish({ blocked: true });
+  assert.equal((await refresh).data?.blocked, true);
+  unsubscribe();
   client.clear();
 });

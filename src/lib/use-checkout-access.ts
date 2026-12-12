@@ -33,7 +33,9 @@ export function useCheckoutAccess() {
     },
   };
   const query = useQuery(options);
-  const state: CheckoutAccess = !ready || query.isPending || query.isFetching ? "checking"
+  // Keep the existing form mounted during a recheck to preserve scroll and inputs.
+  // A failed or blocked result still removes access, and submission awaits refresh.
+  const state: CheckoutAccess = !ready || query.isPending ? "checking"
     : query.isError ? "error" : query.data?.blocked ? "blocked" : "allowed";
   return { state, refresh: query.refetch, verify: () => queryClient.fetchQuery(options) };
 }
