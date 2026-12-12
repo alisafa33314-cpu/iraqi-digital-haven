@@ -1,5 +1,5 @@
 import { t, useLanguage, locale } from "@/lib/i18n";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus, Minus, Heart, Flame, ChevronLeft } from "lucide-react";
 import { memo } from "react";
 import { useCart } from "@/lib/cart";
@@ -15,6 +15,7 @@ const hueOf = (s: string) => Array.from(s).reduce((h, c) => (h * 31 + c.charCode
 // Storefront card: cover image, favourite, discount, name, category, price, add/stepper and real sales count.
 function ProductCardBase({ product, badge }: { product: Product; badge?: string | undefined }) {
     const language = useLanguage((s) => s.language);
+    const navigate = useNavigate();
     const add = useCart((s) => s.add);
     const setQty = useCart((s) => s.setQty);
     const remove = useCart((s) => s.remove);
@@ -32,6 +33,14 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
         else toast.error(t("لا يمكن إضافة أكثر من الكمية المتوفرة"));
     };
     const minus = () => (qty <= 1 ? remove(product.id) : setQty(product.id, qty - 1));
+    const buyNow = () => {
+        if (soldOut) return;
+        if (!add(product)) {
+            toast.error(t("لا يمكن إضافة أكثر من الكمية المتوفرة"));
+            return;
+        }
+        void navigate({ to: "/cart" });
+    };
     return (<article className="card-neon flex h-full flex-col overflow-hidden rounded-3xl">
       <div className="relative">
         <Link to="/product/$id" params={{ id: product.id }} aria-label={t(name)} className="block">
@@ -59,9 +68,9 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
             {off ? (<div className="text-xs text-muted-foreground"><span dir="ltr" className="line-through">{num(product.oldPrice ?? 0)}</span></div>) : null}
           </div>
           <div className="mt-3 space-y-2">
-            {soldOut ? (<button type="button" disabled className={`${action} cursor-not-allowed bg-foreground/5 text-muted-foreground`}>{t("شراء الآن")}</button>) : (<Link to="/product/$id" params={{ id: product.id }} aria-label={`${t("شراء الآن")}: ${t(name)}`} className={`${action} btn-glow bg-primary text-primary-foreground hover:brightness-110`}>
+            {soldOut ? (<button type="button" disabled className={`${action} cursor-not-allowed bg-foreground/5 text-muted-foreground`}>{t("شراء الآن")}</button>) : (<button type="button" onClick={buyNow} aria-label={`${t("شراء الآن")}: ${t(name)}`} className={`${action} btn-glow bg-primary text-primary-foreground hover:brightness-110`}>
               {t("شراء الآن")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
-            </Link>)}
+            </button>)}
             {product.variantGroup ? (<Link to="/product/$id" params={{ id: product.id }} className={`${action} border border-primary/30 bg-surface-2 text-foreground hover:border-primary`}>
                 {t("الخيارات")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
               </Link>) : qty > 0 ? (<div className="flex h-10 items-center justify-between rounded-full border border-primary/30 bg-surface-2">
