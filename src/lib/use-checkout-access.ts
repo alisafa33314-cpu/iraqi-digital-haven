@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { cloud } from "./cloud-client";
 import { useSession } from "./auth";
 import { useMyOrderIds } from "./cart";
 import { checkBlocked } from "./blocked.functions";
-import type { CheckoutAccess } from "./checkout-access";
+import { CHECKOUT_ACCESS_STALE_MS, type CheckoutAccess } from "./checkout-access";
 
 /** Check only contacts belonging to the signed-in user or key-proven guest orders. */
 export function useCheckoutAccess() {
@@ -13,21 +13,27 @@ export function useCheckoutAccess() {
   const ids = useMyOrderIds((s) => s.ids).slice(0, 100);
   const tokens = useMyOrderIds((s) => s.tokens);
   const checkNetwork = useServerFn(checkBlocked);
-  const query = useQuery({
+  const queryClient = useQueryClient();
+  const options = {
     queryKey: ["checkout-access", uid, ids, ids.map((id) => tokens[id] ?? "")],
     enabled: ready,
-    staleTime: 0,
+    staleTime: CHECKOUT_ACCESS_STALE_MS,
     retry: 1,
     queryFn: async () => {
-      const network = await checkNetwork();
-      const { data, error } = await cloud.rpc("my_checkout_blocked", {
-        _ids: ids, _tokens: ids.map((id) => tokens[id] ?? ""), _ip: network.ip ?? "",
-      });
+      // The server checks the real network IP; the browser checks account and
+      // key-proven order contacts independently, so neither must wait on the other.
+      const [network, { data, error }] = await Promise.all([
+        checkNetwork(),
+        cloud.rpc("my_checkout_blocked", {
+          _ids: ids, _tokens: ids.map((id) => tokens[id] ?? ""), _ip: "",
+        }),
+      ]);
       if (error) throw error;
       return { blocked: network.blocked === true || data === true, ip: network.ip };
     },
-  });
+  };
+  const query = useQuery(options);
   const state: CheckoutAccess = !ready || query.isPending || query.isFetching ? "checking"
     : query.isError ? "error" : query.data?.blocked ? "blocked" : "allowed";
-  return { state, refresh: query.refetch };
+  return { state, refresh: query.refetch, verify: () => queryClient.fetchQuery(options) };
 }

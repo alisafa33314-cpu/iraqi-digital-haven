@@ -32,10 +32,11 @@ function CartPage() {
         if (!canProceedToPayment(access.state, continuing)) return;
         setContinuing(true);
         try {
-            const result = await access.refresh();
-            if (result.error || !result.data) return;
-            if (result.data.blocked) return;
+            const result = await access.verify();
+            if (result.blocked) return;
             await navigate({ to: "/checkout" });
+        } catch {
+            toast.error(t("تعذر التحقق من إمكانية الدفع. حاول مرة ثانية"));
         } finally { setContinuing(false); }
     };
     const subtotal = items.reduce((a, i) => a + i.qty * i.product.price, 0);

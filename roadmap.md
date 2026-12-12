@@ -2,6 +2,8 @@
 
 # Blocked customer checkout
 
+- [x] Reduce repeated eligibility waits during cart-to-checkout navigation and verify allowed/blocked behaviour.
+
 - [x] Disable «متابعة الدفع» for a blocked customer, with rechecking before navigation.
 - [x] Hide payment instructions on direct checkout access for blocked customers; retain final blocking in both checkout functions.
 - [x] Verify blocked/allowed/check-failure states and retry in the browser, without modifying existing orders or blocks.
