@@ -3,12 +3,11 @@ import { useState, useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
+import { CategoryCard } from "@/components/CategoryCard";
 import { SkeletonGrid, SkeletonCards } from "@/components/Skeleton";
 import { reviews as staticReviews, listableProducts } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog";
-import { ArrowLeft, Star, Zap, Shield, Clock, Search } from "lucide-react";
-import { ListChecks } from "lucide-react";
-import heroImg from "@/assets/hero-gaming.jpg";
+import { ArrowLeft, Star, Shield, Clock } from "lucide-react";
 export const Route = createFileRoute("/")({
     head: () => ({
         meta: [
@@ -44,85 +43,72 @@ function Home() {
     const displayedReviews = useMemo(() => (showAllReviews ? allReviews : allReviews.slice(0, 3)), [allReviews, showAllReviews]);
     return (<Layout>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-                <div className="absolute inset-0 opacity-20 bg-cover bg-center" style={{ backgroundImage: `url(${heroImg})` }}/>
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background"/>
-        <Container className="relative py-10 md:py-16">
+      <section>
+        <Container className="pt-12 pb-10 md:pt-20 md:pb-16">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/15 border border-primary/30 text-xs text-primary font-bold mb-5">
-              <Zap className="w-3.5 h-3.5"/>{t(" \u062A\u0633\u0644\u064A\u0645 \u0641\u0648\u0631\u064A \u2022 \u062E\u062F\u0645\u0629 24/7 ")}</div>
-            <h1 className="text-3xl md:text-5xl font-black leading-tight mb-3">{t(" \u0645\u062A\u062C\u0631\u0643 \u0627\u0644\u0631\u0642\u0645\u064A ")}<br />
-              <span className="text-primary text-glow">{t("\u0641\u064A \u0627\u0644\u0639\u0631\u0627\u0642")}</span>
+            <div className="text-xs font-medium text-muted-foreground mb-4 flex items-center gap-2">
+              <span className="w-6 h-px bg-primary"/>{t("متجر رقمي عراقي")}</div>
+            <h1 className="text-4xl md:text-6xl font-bold leading-[1.2] mb-4">{t(" \u0645\u062A\u062C\u0631\u0643 \u0627\u0644\u0631\u0642\u0645\u064A ")}<span className="text-primary">{t("\u0641\u064A \u0627\u0644\u0639\u0631\u0627\u0642")}</span>
             </h1>
-            <p className="text-muted-foreground text-base md:text-lg mb-6 leading-relaxed">{t(" \u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A\u060C \u062D\u0633\u0627\u0628\u0627\u062A\u060C \u0623\u0644\u0639\u0627\u0628\u060C \u0643\u0641\u062A \u0643\u0627\u0631\u062F \u0648\u062E\u062F\u0645\u0627\u062A \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u2014 \u0628\u0627\u0644\u062F\u064A\u0646\u0627\u0631 \u0627\u0644\u0639\u0631\u0627\u0642\u064A \u0648\u0628\u0623\u0641\u0636\u0644 \u0627\u0644\u0623\u0633\u0639\u0627\u0631. ")}</p>
+            <p className="text-muted-foreground text-base md:text-lg mb-7">{t("اشتراكات وألعاب وبطاقات رقمية بالدينار العراقي.")}</p>
             <div className="flex flex-wrap gap-3">
-              <Link to="/categories" className="min-h-12 px-5 rounded-xl bg-primary text-primary-foreground font-bold btn-glow inline-flex items-center gap-2">{t(" \u062A\u0635\u0641\u062D \u0627\u0644\u0645\u062A\u062C\u0631 ")}<ArrowLeft className="w-4 h-4"/>
+              <Link to="/categories" className="h-12 px-6 rounded-lg bg-primary text-primary-foreground font-semibold btn-glow inline-flex items-center gap-2">{t(" \u062A\u0635\u0641\u062D \u0627\u0644\u0645\u062A\u062C\u0631 ")}<ArrowLeft className="w-4 h-4 ltr:rotate-180"/>
               </Link>
-              <Link to="/search" className="min-h-12 px-5 rounded-xl bg-surface border border-border font-bold inline-flex items-center gap-2 hover:border-primary/50 transition">
-                <Search className="w-4 h-4"/>{t(" \u0628\u062D\u062B ")}</Link>
-              <Link to="/how-to-buy" className="min-h-12 px-5 rounded-xl bg-surface border border-border font-bold inline-flex items-center gap-2 hover:border-primary/50 transition">
-                <ListChecks className="w-4 h-4"/>{t(" \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0627\u0621 ")}</Link>
+              <Link to="/how-to-buy" className="h-12 px-6 rounded-lg border border-border-strong font-semibold inline-flex items-center hover:bg-surface-2 transition-colors duration-150">{t(" \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0627\u0621 ")}</Link>
             </div>
+          </div>
+        </Container>
 
-            {/* Trust badges */}
-            <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-3 max-w-lg">
+        {/* Trust strip */}
+        <div className="border-y border-border">
+          <Container>
+            <ul className="grid grid-cols-3">
               {[
             { icon: Clock, label: t("تسليم فوري") },
             { icon: Shield, label: t("دفع آمن") },
             { icon: Star, label: t("خدمة موثوقة") },
-        ].map(({ icon: Icon, label }) => (<div key={label} className="card-neon rounded-xl p-3 text-center">
-                  <Icon className="w-5 h-5 text-primary mx-auto mb-1"/>
-                  <div className="text-xs font-medium">{label}</div>
-                </div>))}
-            </div>
-          </div>
-        </Container>
+        ].map(({ icon: Icon, label }) => (<li key={label} className="h-12 flex items-center justify-center gap-2 text-xs sm:text-sm text-muted-foreground border-s border-border first:border-s-0">
+                  <Icon className="w-4 h-4 text-primary shrink-0"/>
+                  <span className="truncate">{label}</span>
+                </li>))}
+            </ul>
+          </Container>
+        </div>
       </section>
 
       {/* Categories */}
-      <section className="py-8 md:py-12">
+      <section className="py-10 md:py-14">
         <Container>
           {catalogError && (<div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
               <span>{t(catalogError ?? "")}</span>
-              <button type="button" onClick={() => refreshCatalog()} className="font-bold text-primary hover:underline">{t(" \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 ")}</button>
+              <button type="button" onClick={() => refreshCatalog()} className="font-semibold text-primary hover:underline">{t(" \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 ")}</button>
             </div>)}
-          <SectionHeader title={t("أقسام المتجر")} subtitle={t("اختر ما يناسبك من فئات متنوعة")}/>
-          {!ready ? (<SkeletonCards />) : (<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-              {categories.map((c) => (<Link key={c.slug} to="/category/$slug" params={{ slug: c.slug }} className="card-neon rounded-2xl p-5 text-center flex flex-col items-center gap-2">
-                  {c.image_url ? (<img src={c.image_url} alt={t(c.name ?? "")} loading="lazy" decoding="async" className="w-14 h-14 rounded-xl object-cover"/>) : (<div className="text-4xl">{c.icon}</div>)}
-                  <div className="font-bold text-sm">{t(c.name ?? "")}</div>
-                  <div className="text-[11px] text-muted-foreground">{c.count}{t(" \u0645\u0646\u062A\u062C")}</div>
-                </Link>))}
+          <SectionHeader title={t("أقسام المتجر")} subtitle={t("اختر ما يناسبك من فئات متنوعة")} allTo="/categories"/>
+          {!ready ? (<SkeletonCards />) : (<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {categories.map((c) => (<CategoryCard key={c.slug} category={c}/>))}
             </div>)}
         </Container>
       </section>
 
       {/* Promo banner */}
-      {settings["promo_enabled"] !== "false" && (settings["promo_title"] || settings["promo_subtitle"]) && (<section className="py-6">
+      {settings["promo_enabled"] !== "false" && (settings["promo_title"] || settings["promo_subtitle"]) && (<section className="pb-4">
           <Container>
-            <div className="relative overflow-hidden rounded-3xl p-8 md:p-12 bg-gradient-to-l from-primary via-red-700 to-red-900">
-              <div className="absolute inset-0 bg-grid opacity-20"/>
-              <div className="relative flex flex-col md:flex-row items-center justify-between gap-4">
-                <div>
-                  {settings["promo_subtitle"] && (<div className="text-white/80 text-sm mb-2">{t(settings["promo_subtitle"])}</div>)}
-                  <div className="text-3xl md:text-4xl font-black text-white">
-                    {t(settings["promo_title"] || "")}
-                  </div>
+            <div className="rounded-xl border border-border bg-surface p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="min-w-0">
+                {settings["promo_subtitle"] && (<div className="text-primary text-xs font-semibold mb-2">{t(settings["promo_subtitle"])}</div>)}
+                <div className="text-2xl md:text-3xl font-bold leading-snug">
+                  {t(settings["promo_title"] || "")}
                 </div>
-                {settings["promo_cta_slug"] && (<Link to="/category/$slug" params={{ slug: settings["promo_cta_slug"] }} className="min-h-12 px-5 rounded-xl bg-white text-primary font-black shrink-0 inline-flex items-center">
-                    {t(settings["promo_cta_label"] || "اطلب الآن")}
-                  </Link>)}
               </div>
+              {settings["promo_cta_slug"] && (<Link to="/category/$slug" params={{ slug: settings["promo_cta_slug"] }} className="h-11 px-6 rounded-lg bg-primary text-primary-foreground font-semibold btn-glow shrink-0 inline-flex items-center justify-center">
+                  {t(settings["promo_cta_label"] || "اطلب الآن")}
+                </Link>)}
             </div>
           </Container>
         </section>)}
 
-
-
-
-
       {/* Bestsellers */}
-      <section className="py-6 md:py-10">
+      <section className="py-8 md:py-10">
         <Container>
           <SectionHeader title={t("الأكثر مبيعاً")} subtitle={t("المنتجات المفضلة لدى عملائنا")}/>
           {!ready ? (<SkeletonGrid count={8}/>) : (<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -132,7 +118,7 @@ function Home() {
       </section>
 
       {/* New arrivals */}
-      <section className="py-6 md:py-10">
+      <section className="py-8 md:py-10">
         <Container>
           <SectionHeader title={t("وصل حديثاً")} subtitle={t("أحدث المنتجات في المتجر")}/>
           {!ready ? (<SkeletonGrid count={8}/>) : (<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -143,31 +129,31 @@ function Home() {
 
 
       {/* Reviews */}
-      <section className="py-14 border-t border-border bg-surface/40">
+      <section className="py-12 mt-6 border-t border-border">
         <Container>
           <SectionHeader title={t("آراء عملائنا")} subtitle={t("ثقتك شرفنا")}/>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {displayedReviews.map((r, i) => (<div key={i} className="card-neon rounded-2xl p-5">
+            {displayedReviews.map((r, i) => (<div key={i} className="card-neon rounded-xl p-5">
                 <div className="flex gap-1 mb-3">
-                  {Array.from({ length: r.rating }).map((_, j) => (<Star key={j} className="w-4 h-4 fill-yellow-500 text-yellow-500"/>))}
+                  {Array.from({ length: r.rating }).map((_, j) => (<Star key={j} className="w-3.5 h-3.5 fill-primary text-primary"/>))}
                 </div>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   "{t(r.text ?? "")}"
                 </p>
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-primary font-bold text-sm">
+                  <div className="w-9 h-9 shrink-0 rounded-full bg-surface-2 border border-border-strong flex items-center justify-center font-semibold text-sm">
                     {r.name.charAt(0)}
                   </div>
-                  <div className="text-sm font-bold">
+                  <div className="text-sm font-semibold min-w-0">
                     {t(r.name ?? "")}
-                    {r.product && (<span className="block text-[11px] font-medium text-muted-foreground">{t(" \u0642\u0627\u0645 \u0628\u0634\u0631\u0627\u0621: ")}<span className="text-primary">{t(r.product)}</span>
+                    {r.product && (<span className="block text-[11px] font-normal text-muted-foreground">{t(" \u0642\u0627\u0645 \u0628\u0634\u0631\u0627\u0621: ")}<span className="text-foreground">{t(r.product)}</span>
                       </span>)}
                   </div>
                 </div>
               </div>))}
           </div>
           <div className="text-center mt-6">
-            <button type="button" onClick={() => setShowAllReviews(!showAllReviews)} className="px-6 py-2.5 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 rounded-xl font-medium transition-all duration-200">
+            <button type="button" onClick={() => setShowAllReviews(!showAllReviews)} className="h-10 px-5 border border-border-strong hover:bg-surface-2 rounded-lg text-sm font-medium transition-colors duration-150">
               {showAllReviews ? t("طي التقييمات 🔼") : t("عرض باقي التقييمات 🔽")}
             </button>
           </div>
@@ -175,18 +161,19 @@ function Home() {
       </section>
     </Layout>);
 }
-function SectionHeader({ title, subtitle }: {
+function SectionHeader({ title, subtitle, allTo }: {
     title: string;
     subtitle?: string;
+    allTo?: "/categories";
 }) {
     useLanguage();
-    return (<div className="mb-6">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl md:text-3xl font-black">{t(title ?? "")}</h2>
-          {subtitle && <p className="text-sm text-muted-foreground mt-1">{t(subtitle ?? "")}</p>}
-        </div>
-        
+    return (<div className="mb-5 flex items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h2 className="text-xl md:text-2xl font-bold">{t(title ?? "")}</h2>
+        {subtitle && <p className="text-sm text-muted-foreground mt-0.5">{t(subtitle ?? "")}</p>}
       </div>
+      {allTo && (<Link to={allTo} className="shrink-0 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors duration-150">
+          {t("عرض الكل")}<ArrowLeft className="w-3.5 h-3.5 ltr:rotate-180"/>
+        </Link>)}
     </div>);
 }

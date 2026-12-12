@@ -98,8 +98,8 @@ function ProductPage() {
         <div className="pl-14 md:pl-0">
         <div className="grid md:grid-cols-2 gap-8">
           <div className="relative rounded-3xl overflow-hidden bg-surface aspect-square card-neon">
-            <img src={product.image} alt={t(product.name ?? "")} className="w-full h-full object-cover"/>
-            <Button variant="outline" size="icon" type="button" onClick={copyLink} aria-label={t("نسخ رابط المنتج")} title={t("نسخ رابط المنتج")} className="absolute top-3 left-3 z-10 w-10 h-10 rounded-full bg-background/80 backdrop-blur border border-border flex items-center justify-center hover:border-primary hover:text-primary transition">
+            <img src={product.image} alt={t(product.name ?? "")} className="w-full h-full object-contain"/>
+            <Button variant="outline" size="icon" type="button" onClick={copyLink} aria-label={t("نسخ رابط المنتج")} title={t("نسخ رابط المنتج")} className="absolute top-3 left-3 z-10 w-10 h-10 rounded-full bg-background/90 border border-border flex items-center justify-center hover:border-primary hover:text-primary transition">
               <Link2 className="w-5 h-5"/>
             </Button>
             <div className="absolute top-3 right-3">
@@ -214,7 +214,7 @@ function ProductPage() {
       </Container>
 
       {/* Mobile sticky purchase bar; left padding keeps clear of floating contact buttons */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-background/95 backdrop-blur border-t border-border pr-3 pl-20 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-background border-t border-border pr-3 pl-20 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           {product.variantLabel && <div className="text-xs text-muted-foreground break-words">{t(product.variantLabel ?? "")}</div>}
           <div className="font-black text-primary text-base">{formatIQD(product.price)}</div>

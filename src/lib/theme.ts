@@ -10,11 +10,11 @@ export type ThemeKey =
   | "accent_color";
 
 export const THEME_DEFAULTS: Record<ThemeKey, string> = {
-  primary_color: "#6366F1",
-  secondary_color: "#4F46E5",
-  bg_color: "#0F172A",
-  card_bg: "#1E293B",
-  text_color: "#F8FAFC",
+  primary_color: "#E5252A",
+  secondary_color: "#B81D22",
+  bg_color: "#09090B",
+  card_bg: "#111115",
+  text_color: "#FAFAFA",
   accent_color: "#10B981",
 };
 
@@ -85,23 +85,22 @@ export function themeCssVars(t: Record<ThemeKey, string>): Record<string, string
     "--popover": t.card_bg,
     "--popover-foreground": t.text_color,
     "--surface": t.card_bg,
-    "--surface-2": mix(t.card_bg, light ? "#000000" : "#ffffff", 0.08),
+    "--surface-2": mix(t.card_bg, light ? "#000000" : "#ffffff", light ? 0.05 : 0.022),
     "--primary": t.primary_color,
     "--primary-foreground": readableOn(t.primary_color),
     "--neon": mix(t.primary_color, "#ffffff", 0.15),
-    "--secondary": t.secondary_color,
-    "--secondary-foreground": readableOn(t.secondary_color),
+    // Neutral fill for quiet chips and buttons; the secondary colour only tints the brand gradient.
+    "--secondary": mix(t.card_bg, light ? "#000000" : "#ffffff", light ? 0.05 : 0.022),
+    "--secondary-foreground": t.text_color,
     "--accent": t.accent_color,
     "--accent-foreground": readableOn(t.accent_color),
     "--muted": mix(t.card_bg, light ? "#000000" : "#ffffff", 0.04),
-    "--muted-foreground": mix(t.text_color, t.bg_color, 0.45),
-    "--border": rgba(t.text_color, 0.16),
-    "--input": mix(t.card_bg, light ? "#000000" : "#ffffff", 0.06),
+    "--muted-foreground": mix(t.text_color, t.bg_color, 0.37),
+    "--border": rgba(t.text_color, 0.07),
+    "--border-strong": rgba(t.text_color, 0.14),
+    "--input": mix(t.card_bg, light ? "#000000" : "#ffffff", light ? 0.05 : 0.022),
     "--ring": t.primary_color,
     "--gradient-brand": `linear-gradient(135deg, ${t.primary_color} 0%, ${t.secondary_color} 100%)`,
-    "--gradient-radial-red": `radial-gradient(circle at 50% 0%, ${rgba(t.primary_color, 0.35)}, transparent 60%)`,
-    "--shadow-glow": `0 0 40px -8px ${rgba(t.primary_color, 0.6)}`,
-    "--shadow-glow-lg": `0 0 80px -10px ${rgba(t.primary_color, 0.55)}`,
   };
 }
 
