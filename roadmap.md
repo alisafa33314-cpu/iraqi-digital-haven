@@ -42,3 +42,5 @@
 - [x] Header bell with unread counter and latest notifications.
 - [x] Admin "إدارة الإشعارات": counters, compose, send now / draft, resend / edit / delete.
 - [ ] Confirm a real notification arrives on a phone after publishing (needs a real device; not testable in the sandbox browser).
+- [x] Admin-only instant alert on every new order, with an enable/disable button per admin device.
+- [ ] Confirm a new-order alert arrives on the admin's phone after publishing (needs the admin's real device and a published site).

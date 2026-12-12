@@ -737,5 +737,14 @@
   "تعذر تحميل الإشعارات": "Could not load notifications",
   "لا توجد إشعارات بعد": "No notifications yet",
   "إعادة إرسال": "Resend",
-  "إرسال": "Send"
+  "إرسال": "Send",
+  "تم إيقاف إشعارات الطلبات الجديدة على هذا الجهاز": "New-order alerts turned off on this device",
+  "تعذر إيقاف إشعارات الطلبات، حاول مرة ثانية": "Could not turn off order alerts, try again",
+  "تم تفعيل إشعارات الطلبات الجديدة على هذا الجهاز": "New-order alerts enabled on this device",
+  "إشعارات الطلبات الجديدة (للأدمن فقط)": "New-order alerts (admin only)",
+  "يوصلك إشعار فوري على هذا الجهاز عند كل طلب جديد. لا يظهر للزبائن ولا في جرس الإشعارات.": "Get an instant alert on this device for every new order. Customers never see it, and it is not in the notification bell.",
+  "مفعّلة على هذا الجهاز ✓": "Enabled on this device ✓",
+  "إيقاف إشعارات الطلبات على هذا الجهاز": "Turn off order alerts on this device",
+  "تفعيل إشعارات الطلبات الجديدة على هذا الجهاز": "Enable new-order alerts on this device",
+  "أجهزة الأدمن المسجلة": "Registered admin devices"
 }

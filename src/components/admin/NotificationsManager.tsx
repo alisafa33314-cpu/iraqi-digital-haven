@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Edit, Plus, Save, Send, Trash2, X } from "lucide-react";
+import { BellOff, BellRing, Edit, Plus, Save, Send, Trash2, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cloud } from "@/lib/cloud-client";
 import { locale, t, useLanguage } from "@/lib/i18n";
 import type { StoreNotification } from "@/lib/notifications";
+import { adminOrderPushEnabled, disableAdminOrderPush, enablePush, pushMessage } from "@/lib/push";
 import { adminSendNotification } from "@/lib/push.functions";
 import { uploadImage } from "@/lib/upload";
 
@@ -22,7 +23,8 @@ export function NotificationsManager() {
   useLanguage();
   const send = useServerFn(adminSendNotification);
   const [rows, setRows] = useState<StoreNotification[]>([]);
-  const [counts, setCounts] = useState<{ subscribers: number; sent: number } | null>(null);
+  const [counts, setCounts] = useState<{ subscribers: number; sent: number; admin_devices?: number } | null>(null);
+  const [orderAlerts, setOrderAlerts] = useState<boolean | null>(null);
   const [form, setForm] = useState<typeof empty | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -34,9 +36,25 @@ export function NotificationsManager() {
     setLoadError(Boolean(error)); setLoading(false);
     if (!error) setRows(data ?? []);
     const stats = await cloud.rpc("admin_push_stats");
-    setCounts(stats.error ? null : (stats.data as { subscribers: number; sent: number }));
+    setCounts(stats.error ? null : (stats.data as { subscribers: number; sent: number; admin_devices?: number }));
+    setOrderAlerts(await adminOrderPushEnabled());
   };
   useEffect(() => { void load(); }, []);
+
+  const toggleOrderAlerts = async () => {
+    setBusy(true);
+    try {
+      if (orderAlerts) {
+        if (await disableAdminOrderPush()) toast.success(t("تم إيقاف إشعارات الطلبات الجديدة على هذا الجهاز"));
+        else toast.error(t("تعذر إيقاف إشعارات الطلبات، حاول مرة ثانية"));
+      } else {
+        const result = await enablePush("admin-orders");
+        if (result === "enabled") toast.success(t("تم تفعيل إشعارات الطلبات الجديدة على هذا الجهاز"));
+        else toast.error(t(pushMessage[result]));
+      }
+      await load();
+    } finally { setBusy(false); }
+  };
 
   const deliver = async (id: string) => {
     const result = await send({ data: { accessToken: await accessToken(), id } });
@@ -84,6 +102,19 @@ export function NotificationsManager() {
   };
 
   return <div className="py-5 space-y-4">
+    <div className="rounded-xl border border-border bg-surface-2 p-4 space-y-3">
+      <div className="space-y-1">
+        <div className="font-bold">{t("إشعارات الطلبات الجديدة (للأدمن فقط)")}</div>
+        <p className="text-sm text-muted-foreground">{t("يوصلك إشعار فوري على هذا الجهاز عند كل طلب جديد. لا يظهر للزبائن ولا في جرس الإشعارات.")}</p>
+      </div>
+      {orderAlerts && <p className="text-sm font-bold text-primary" role="status">{t("مفعّلة على هذا الجهاز ✓")}</p>}
+      <Button type="button" variant={orderAlerts ? "outline" : "default"} disabled={busy || orderAlerts === null} onClick={() => void toggleOrderAlerts()}>
+        {orderAlerts ? <BellOff/> : <BellRing/>}
+        {t(orderAlerts ? "إيقاف إشعارات الطلبات على هذا الجهاز" : "تفعيل إشعارات الطلبات الجديدة على هذا الجهاز")}
+      </Button>
+      <p className="text-xs text-muted-foreground">{t("أجهزة الأدمن المسجلة")}: {counts?.admin_devices ?? "—"}</p>
+    </div>
+
     <div className="grid grid-cols-2 gap-3">
       <div className="rounded-xl border border-border bg-surface-2 p-4"><div className="text-xs text-muted-foreground">{t("المشتركون بالإشعارات")}</div><div className="text-2xl font-black mt-1">{counts ? counts.subscribers : "—"}</div></div>
       <div className="rounded-xl border border-border bg-surface-2 p-4"><div className="text-xs text-muted-foreground">{t("الإشعارات المُرسلة")}</div><div className="text-2xl font-black mt-1">{counts ? counts.sent : "—"}</div></div>

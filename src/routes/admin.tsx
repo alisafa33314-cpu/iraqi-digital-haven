@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { uploadImage, resolveAssetUrl } from "@/lib/upload";
 import { HowToBuyManager } from "@/components/admin/HowToBuyManager";
 import { DiscountCodesManager } from "@/components/admin/DiscountCodesManager";
+import { syncAdminOrderPush } from "@/lib/push";
 import { NotificationsManager as PushNotificationsManager } from "@/components/admin/NotificationsManager";
 import type { SocialLink, StoreImage, ReviewRow } from "@/lib/catalog";
 import { readTheme, applyTheme, THEME_KEYS, THEME_LABELS, THEME_DEFAULTS, themeSettingKey } from "@/lib/theme";
@@ -121,6 +122,8 @@ function AdminPage() {
         });
         return () => { alive = false; sub.subscription.unsubscribe(); };
     }, []);
+    // An admin's device that already allows notifications also receives new-order alerts.
+    useEffect(() => { if (isAdmin) void syncAdminOrderPush(); }, [isAdmin]);
     const signOut = async () => {
         await supabase.auth.signOut();
         setUserId(null);

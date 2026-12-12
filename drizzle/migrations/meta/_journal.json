@@ -141,6 +141,20 @@
       "when": 1796847711404,
       "tag": "0019_push_register_fix_key_check",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797090993319,
+      "tag": "0020_admin_order_push",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797091076360,
+      "tag": "0021_admin_push_stats_admin_devices",
+      "breakpoints": true
     }
   ]
 }

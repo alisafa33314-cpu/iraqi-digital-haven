@@ -48,8 +48,19 @@ export const pushEnabled = () => {
   try { return localStorage.getItem(PUSH_ON_KEY) === "1"; } catch { return false; }
 };
 
-/** Call from a click: browsers only show the permission question after a user action. */
-export async function enablePush(): Promise<PushResult> {
+const ADMIN_PUSH_OFF_KEY = "fpi-admin-push-off";
+const deviceKeys = (sub: PushSubscription) => {
+  const json = sub.toJSON();
+  const p256dh = json.keys?.["p256dh"];
+  const auth = json.keys?.["auth"];
+  return json.endpoint && p256dh && auth ? { endpoint: json.endpoint, p256dh, auth } : null;
+};
+
+/**
+ * Call from a click: browsers only show the permission question after a user action.
+ * "admin-orders" also marks this device for new-order alerts; the database accepts that from admins only.
+ */
+export async function enablePush(kind: "store" | "admin-orders" = "store"): Promise<PushResult> {
   if (window.top !== window.self) return "open-in-new-tab";
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined") {
     return isIos() && !isStandalone() ? "ios-install-first" : "unsupported";
@@ -65,20 +76,67 @@ export async function enablePush(): Promise<PushResult> {
     const sub =
       (await registration.pushManager.getSubscription()) ??
       (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(publicKey) }));
-    const json = sub.toJSON();
-    const p256dh = json.keys?.["p256dh"];
-    const auth = json.keys?.["auth"];
-    if (!json.endpoint || !p256dh || !auth) return "failed";
-    const { data: saved, error } = await cloud.rpc("register_push_subscription", {
-      _endpoint: json.endpoint, _p256dh: p256dh, _auth: auth, _device: navigator.userAgent.slice(0, 300),
+    const keys = deviceKeys(sub);
+    if (!keys) return "failed";
+    const { data: saved, error } = await cloud.rpc(kind === "admin-orders" ? "admin_register_order_push" : "register_push_subscription", {
+      _endpoint: keys.endpoint, _p256dh: keys.p256dh, _auth: keys.auth, _device: navigator.userAgent.slice(0, 300),
     });
     if (error || !saved) { console.error("[push] save failed", error?.message); return "failed"; }
-    try { localStorage.setItem(PUSH_ON_KEY, "1"); } catch { /* Storage is optional. */ }
+    try {
+      localStorage.setItem(PUSH_ON_KEY, "1");
+      if (kind === "admin-orders") localStorage.removeItem(ADMIN_PUSH_OFF_KEY);
+    } catch { /* Storage is optional. */ }
     return "enabled";
   } catch (e) {
     console.error("[push] enable failed", e);
     return "failed";
   }
+}
+
+/** This device's existing notification registration, without asking the browser for anything. */
+async function currentDevice() {
+  if (!("serviceWorker" in navigator) || typeof Notification === "undefined" || Notification.permission !== "granted") return null;
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  const sub = await registration?.pushManager.getSubscription();
+  return sub ? deviceKeys(sub) : null;
+}
+
+/** Whether this device is registered for the admin's new-order alerts. */
+export async function adminOrderPushEnabled(): Promise<boolean> {
+  try {
+    const device = await currentDevice();
+    if (!device) return false;
+    const { data } = await cloud.rpc("admin_order_push_enabled", { _endpoint: device.endpoint });
+    return data === true;
+  } catch { return false; }
+}
+
+/**
+ * Called when an admin opens the admin panel: a device that already allows store
+ * notifications is registered for new-order alerts, unless the admin turned them off here.
+ */
+export async function syncAdminOrderPush(): Promise<void> {
+  try {
+    if (window.top !== window.self || localStorage.getItem(ADMIN_PUSH_OFF_KEY) === "1") return;
+    const device = await currentDevice();
+    if (!device) return;
+    await cloud.rpc("admin_register_order_push", {
+      _endpoint: device.endpoint, _p256dh: device.p256dh, _auth: device.auth, _device: navigator.userAgent.slice(0, 300),
+    });
+  } catch { /* Best effort; the button in the admin panel reports failures. */ }
+}
+
+/** Stops new-order alerts on this device only; store notifications stay on. */
+export async function disableAdminOrderPush(): Promise<boolean> {
+  try {
+    const device = await currentDevice();
+    if (device) {
+      const { error } = await cloud.rpc("admin_unregister_order_push", { _endpoint: device.endpoint });
+      if (error) return false;
+    }
+    localStorage.setItem(ADMIN_PUSH_OFF_KEY, "1");
+    return true;
+  } catch { return false; }
 }
 
 export const pushMessage: Record<Exclude<PushResult, "enabled">, string> = {

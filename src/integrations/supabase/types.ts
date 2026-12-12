@@ -672,6 +672,7 @@ export type Database = {
           device_info: string | null
           endpoint: string
           id: string
+          is_admin: boolean
           p256dh: string
           user_id: string | null
         }
@@ -682,6 +683,7 @@ export type Database = {
           device_info?: string | null
           endpoint: string
           id?: string
+          is_admin?: boolean
           p256dh: string
           user_id?: string | null
         }
@@ -691,6 +693,7 @@ export type Database = {
           device_info?: string | null
           endpoint?: string
           id?: string
+          is_admin?: boolean
           p256dh?: string
           user_id?: string | null
         }
@@ -1106,9 +1109,22 @@ export type Database = {
           profile: string
         }[]
       }
+      admin_order_push_enabled: {
+        Args: { _endpoint: string }
+        Returns: boolean
+      }
       admin_push_material: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_push_remove: { Args: { _ids: string[] }; Returns: undefined }
       admin_push_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_register_order_push: {
+        Args: {
+          _auth: string
+          _device?: string
+          _endpoint: string
+          _p256dh: string
+        }
+        Returns: boolean
+      }
       admin_reorder_category: {
         Args: { _code: string; _slug: string; _sort_order: number }
         Returns: undefined
@@ -1127,6 +1143,10 @@ export type Database = {
       }
       admin_unblock_entity: {
         Args: { _code: string; _id: string }
+        Returns: undefined
+      }
+      admin_unregister_order_push: {
+        Args: { _endpoint: string }
         Returns: undefined
       }
       admin_update_status: {
