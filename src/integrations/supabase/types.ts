@@ -665,6 +665,40 @@ export type Database = {
         }
         Relationships: []
       }
+      push_order_links: {
+        Row: {
+          created_at: string
+          order_id: string
+          subscription_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          order_id: string
+          subscription_id: string
+        }
+        Update: {
+          created_at?: string
+          order_id?: string
+          subscription_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_order_links_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_order_links_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "push_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       push_subscriptions: {
         Row: {
           auth: string
@@ -1296,6 +1330,10 @@ export type Database = {
         Args: { _email: string; _ip: string; _phone: string }
         Returns: boolean
       }
+      link_push_orders: {
+        Args: { _endpoint: string; _ids: string[]; _tokens?: string[] }
+        Returns: number
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -1309,6 +1347,15 @@ export type Database = {
       normalize_discount_code: { Args: { _code: string }; Returns: string }
       notify_enabled: { Args: { _key: string }; Returns: boolean }
       order_guest_hash: { Args: { _token: string }; Returns: string }
+      order_push_devices: {
+        Args: { _order_id: string }
+        Returns: {
+          auth: string
+          endpoint: string
+          id: string
+          p256dh: string
+        }[]
+      }
       push_public_key: { Args: Record<PropertyKey, never>; Returns: string }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }

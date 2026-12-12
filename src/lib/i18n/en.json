@@ -746,5 +746,9 @@
   "مفعّلة على هذا الجهاز ✓": "Enabled on this device ✓",
   "إيقاف إشعارات الطلبات على هذا الجهاز": "Turn off order alerts on this device",
   "تفعيل إشعارات الطلبات الجديدة على هذا الجهاز": "Enable new-order alerts on this device",
-  "أجهزة الأدمن المسجلة": "Registered admin devices"
+  "أجهزة الأدمن المسجلة": "Registered admin devices",
+  "فعّل الإشعارات حتى يوصلك تنبيه فوري من يتم إكمال طلبك 🔔": "Turn on notifications to get an instant alert when your order is completed 🔔",
+  "تفعيل الآن": "Enable now",
+  "جاري التفعيل…": "Enabling…",
+  "تم تفعيل الإشعارات بنجاح ✅": "Notifications enabled successfully ✅"
 }

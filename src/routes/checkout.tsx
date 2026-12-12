@@ -2,6 +2,7 @@ import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
 import { useCart, useMyOrderIds, useCustomerInfo } from "@/lib/cart";
+import { OrderPushBanner } from "@/components/OrderPushBanner";
 import { formatIQD } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog";
 import { useEffect, useState } from "react";
@@ -208,6 +209,7 @@ function CheckoutPage() {
     return (<Layout>
       <Container className="py-6 md:py-10 pb-28 md:pb-10">
         <h1 className="text-2xl md:text-3xl font-black mb-5">{t("\u0625\u062A\u0645\u0627\u0645 \u0627\u0644\u0637\u0644\u0628")}</h1>
+        <OrderPushBanner/>
         <form onSubmit={submit} className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-5">
             <div className="card-neon rounded-2xl p-5">

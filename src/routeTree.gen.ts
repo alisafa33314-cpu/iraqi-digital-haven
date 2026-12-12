@@ -16,6 +16,7 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as HowToBuyRouteImport } from './routes/how-to-buy'
+import { Route as MyOrdersRouteImport } from './routes/my-orders'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -30,6 +31,7 @@ import { Route as ApiPublicNewOrderTelegramRouteImport } from './routes/api/publ
 import { Route as ApiPublicNewOrderWhatsappRouteImport } from './routes/api/public/new-order-whatsapp'
 import { Route as ApiPublicOrderEmailRouteImport } from './routes/api/public/order-email'
 import { Route as ApiPublicOrderStatusEmailRouteImport } from './routes/api/public/order-status-email'
+import { Route as ApiPublicOrderStatusPushRouteImport } from './routes/api/public/order-status-push'
 import { Route as ApiPublicTelegramTestRouteImport } from './routes/api/public/telegram-test'
 import { Route as ApiPublicWhatsappTestRouteImport } from './routes/api/public/whatsapp-test'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -70,6 +72,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const HowToBuyRoute = HowToBuyRouteImport.update({
   id: '/how-to-buy',
   path: '/how-to-buy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyOrdersRoute = MyOrdersRouteImport.update({
+  id: '/my-orders',
+  path: '/my-orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersRoute = OrdersRouteImport.update({
@@ -145,6 +152,12 @@ const ApiPublicOrderStatusEmailRoute =
     path: '/api/public/order-status-email',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicOrderStatusPushRoute =
+  ApiPublicOrderStatusPushRouteImport.update({
+    id: '/api/public/order-status-push',
+    path: '/api/public/order-status-push',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTelegramTestRoute = ApiPublicTelegramTestRouteImport.update({
   id: '/api/public/telegram-test',
   path: '/api/public/telegram-test',
@@ -187,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
   '/how-to-buy': typeof HowToBuyRoute
+  '/my-orders': typeof MyOrdersRoute
   '/orders': typeof OrdersRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -201,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/api/public/new-order-whatsapp': typeof ApiPublicNewOrderWhatsappRoute
   '/api/public/order-email': typeof ApiPublicOrderEmailRoute
   '/api/public/order-status-email': typeof ApiPublicOrderStatusEmailRoute
+  '/api/public/order-status-push': typeof ApiPublicOrderStatusPushRoute
   '/api/public/telegram-test': typeof ApiPublicTelegramTestRoute
   '/api/public/whatsapp-test': typeof ApiPublicWhatsappTestRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -216,6 +231,7 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
   '/how-to-buy': typeof HowToBuyRoute
+  '/my-orders': typeof MyOrdersRoute
   '/orders': typeof OrdersRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -230,6 +246,7 @@ export interface FileRoutesByTo {
   '/api/public/new-order-whatsapp': typeof ApiPublicNewOrderWhatsappRoute
   '/api/public/order-email': typeof ApiPublicOrderEmailRoute
   '/api/public/order-status-email': typeof ApiPublicOrderStatusEmailRoute
+  '/api/public/order-status-push': typeof ApiPublicOrderStatusPushRoute
   '/api/public/telegram-test': typeof ApiPublicTelegramTestRoute
   '/api/public/whatsapp-test': typeof ApiPublicWhatsappTestRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -246,6 +263,7 @@ export interface FileRoutesById {
   '/categories': typeof CategoriesRoute
   '/checkout': typeof CheckoutRoute
   '/how-to-buy': typeof HowToBuyRoute
+  '/my-orders': typeof MyOrdersRoute
   '/orders': typeof OrdersRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -260,6 +278,7 @@ export interface FileRoutesById {
   '/api/public/new-order-whatsapp': typeof ApiPublicNewOrderWhatsappRoute
   '/api/public/order-email': typeof ApiPublicOrderEmailRoute
   '/api/public/order-status-email': typeof ApiPublicOrderStatusEmailRoute
+  '/api/public/order-status-push': typeof ApiPublicOrderStatusPushRoute
   '/api/public/telegram-test': typeof ApiPublicTelegramTestRoute
   '/api/public/whatsapp-test': typeof ApiPublicWhatsappTestRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -277,6 +296,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/checkout'
     | '/how-to-buy'
+    | '/my-orders'
     | '/orders'
     | '/search'
     | '/sitemap.xml'
@@ -291,6 +311,7 @@ export interface FileRouteTypes {
     | '/api/public/new-order-whatsapp'
     | '/api/public/order-email'
     | '/api/public/order-status-email'
+    | '/api/public/order-status-push'
     | '/api/public/telegram-test'
     | '/api/public/whatsapp-test'
     | '/lovable/email/suppression'
@@ -306,6 +327,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/checkout'
     | '/how-to-buy'
+    | '/my-orders'
     | '/orders'
     | '/search'
     | '/sitemap.xml'
@@ -320,6 +342,7 @@ export interface FileRouteTypes {
     | '/api/public/new-order-whatsapp'
     | '/api/public/order-email'
     | '/api/public/order-status-email'
+    | '/api/public/order-status-push'
     | '/api/public/telegram-test'
     | '/api/public/whatsapp-test'
     | '/lovable/email/suppression'
@@ -335,6 +358,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/checkout'
     | '/how-to-buy'
+    | '/my-orders'
     | '/orders'
     | '/search'
     | '/sitemap.xml'
@@ -349,6 +373,7 @@ export interface FileRouteTypes {
     | '/api/public/new-order-whatsapp'
     | '/api/public/order-email'
     | '/api/public/order-status-email'
+    | '/api/public/order-status-push'
     | '/api/public/telegram-test'
     | '/api/public/whatsapp-test'
     | '/lovable/email/suppression'
@@ -365,6 +390,7 @@ export interface RootRouteChildren {
   CategoriesRoute: typeof CategoriesRoute
   CheckoutRoute: typeof CheckoutRoute
   HowToBuyRoute: typeof HowToBuyRoute
+  MyOrdersRoute: typeof MyOrdersRoute
   OrdersRoute: typeof OrdersRoute
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -378,6 +404,7 @@ export interface RootRouteChildren {
   ApiPublicNewOrderWhatsappRoute: typeof ApiPublicNewOrderWhatsappRoute
   ApiPublicOrderEmailRoute: typeof ApiPublicOrderEmailRoute
   ApiPublicOrderStatusEmailRoute: typeof ApiPublicOrderStatusEmailRoute
+  ApiPublicOrderStatusPushRoute: typeof ApiPublicOrderStatusPushRoute
   ApiPublicTelegramTestRoute: typeof ApiPublicTelegramTestRoute
   ApiPublicWhatsappTestRoute: typeof ApiPublicWhatsappTestRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -435,6 +462,13 @@ declare module '@tanstack/react-router' {
       path: '/how-to-buy'
       fullPath: '/how-to-buy'
       preLoaderRoute: typeof HowToBuyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-orders': {
+      id: '/my-orders'
+      path: '/my-orders'
+      fullPath: '/my-orders'
+      preLoaderRoute: typeof MyOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders': {
@@ -535,6 +569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOrderStatusEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/order-status-push': {
+      id: '/api/public/order-status-push'
+      path: '/api/public/order-status-push'
+      fullPath: '/api/public/order-status-push'
+      preLoaderRoute: typeof ApiPublicOrderStatusPushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telegram-test': {
       id: '/api/public/telegram-test'
       path: '/api/public/telegram-test'
@@ -598,6 +639,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriesRoute: CategoriesRoute,
   CheckoutRoute: CheckoutRoute,
   HowToBuyRoute: HowToBuyRoute,
+  MyOrdersRoute: MyOrdersRoute,
   OrdersRoute: OrdersRoute,
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -611,6 +653,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicNewOrderWhatsappRoute: ApiPublicNewOrderWhatsappRoute,
   ApiPublicOrderEmailRoute: ApiPublicOrderEmailRoute,
   ApiPublicOrderStatusEmailRoute: ApiPublicOrderStatusEmailRoute,
+  ApiPublicOrderStatusPushRoute: ApiPublicOrderStatusPushRoute,
   ApiPublicTelegramTestRoute: ApiPublicTelegramTestRoute,
   ApiPublicWhatsappTestRoute: ApiPublicWhatsappTestRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,

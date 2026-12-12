@@ -114,3 +114,41 @@ export async function sendOrderPushToAdmins(orderId: string): Promise<OrderPushR
   if (gone.length) await supabaseAdmin.from("push_subscriptions").delete().in("id", gone);
   return { ok: true, recipients: delivered };
 }
+
+export type OrderStatusPushResult =
+  | { ok: true; recipients: number }
+  | { ok: false; reason: "order_not_found" | "status_changed" | "not_notifiable" | "keys_unavailable" };
+
+/**
+ * Tells the order's own customer about its current stage. Runs only behind the
+ * database-trigger key check; devices come from the owner-only device list.
+ */
+export async function sendOrderStatusPush(orderId: string, status: string): Promise<OrderStatusPushResult> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { orderStatusPushContent } = await import("./order-status-push");
+  const { data: order } = await supabaseAdmin.from("orders").select("id,status").eq("id", orderId).maybeSingle();
+  if (!order) return { ok: false, reason: "order_not_found" };
+  if (String(order.status) !== status) return { ok: false, reason: "status_changed" };
+
+  const [items, keys] = await Promise.all([
+    supabaseAdmin.from("order_items").select("product_name").eq("order_id", orderId),
+    supabaseAdmin.from("internal_keys").select("name,value").in("name", ["push_public", "push_private"]),
+  ]);
+  const content = orderStatusPushContent(orderId, status, (items.data ?? []).map((i) => i.product_name));
+  if (!content) return { ok: false, reason: "not_notifiable" };
+  const publicKey = keys.data?.find((k) => k.name === "push_public")?.value;
+  const privateKey = keys.data?.find((k) => k.name === "push_private")?.value;
+  if (!publicKey || !privateKey) return { ok: false, reason: "keys_unavailable" };
+
+  const loadDevices = async () => (await supabaseAdmin.rpc("order_push_devices", { _order_id: orderId })).data ?? [];
+  let devices = await loadDevices();
+  if (!devices.length && status === "pending") {
+    // A guest's device is linked to the order moments after it is created.
+    await new Promise((resolve) => setTimeout(resolve, 6000));
+    devices = await loadDevices();
+  }
+  if (!devices.length) return { ok: true, recipients: 0 };
+  const { delivered, gone } = await deliverPush({ subject: SUBJECT, publicKey, privateKey }, devices, content);
+  if (gone.length) await supabaseAdmin.from("push_subscriptions").delete().in("id", gone);
+  return { ok: true, recipients: delivered };
+}

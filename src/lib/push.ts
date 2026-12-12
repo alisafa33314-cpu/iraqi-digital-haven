@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { cloud } from "@/lib/cloud-client";
+import { useMyOrderIds } from "@/lib/cart";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
@@ -99,6 +100,21 @@ async function currentDevice() {
   const registration = await navigator.serviceWorker.getRegistration("/");
   const sub = await registration?.pushManager.getSubscription();
   return sub ? deviceKeys(sub) : null;
+}
+
+/**
+ * Links this device to the customer's orders so it gets their stage alerts.
+ * The database links only orders the caller owns (account, or the key saved on this device).
+ */
+export async function linkPushOrders(extraIds: string[] = []): Promise<void> {
+  try {
+    const device = await currentDevice();
+    if (!device) return;
+    const { ids, tokens } = useMyOrderIds.getState();
+    const all = Array.from(new Set([...ids, ...extraIds])).slice(0, 200);
+    if (!all.length) return;
+    await cloud.rpc("link_push_orders", { _endpoint: device.endpoint, _ids: all, _tokens: Object.values(tokens || {}) });
+  } catch { /* Best effort; alerts for signed-in customers also follow their account. */ }
 }
 
 /** Whether this device is registered for the admin's new-order alerts. */

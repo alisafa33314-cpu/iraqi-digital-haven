@@ -10,8 +10,11 @@ import { cloud as supabase } from "@/lib/cloud-client";
 import { useSession } from "@/lib/auth";
 import { useCatalog } from "@/lib/catalog";
 import { toast } from "sonner";
+import { OrderPushBanner } from "@/components/OrderPushBanner";
+import { orderLinkSearch } from "@/lib/order-status-push";
 export const Route = createFileRoute("/orders")({
     head: () => ({ meta: [{ title: "طلباتي — FPI STOR" },{name:"description", content:"Manage your FPI STOR orders and account."},{property:"og:title", content:"طلباتي — FPI STOR"},{property:"og:description", content:"Manage your FPI STOR orders and account."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}] }),
+    validateSearch: orderLinkSearch,
     component: OrdersPage,
 });
 type DeliveredAccount = {
@@ -61,6 +64,19 @@ function OrdersPage() {
     const [reviewOrder, setReviewOrder] = useState<OrderRow | null>(null);
     const inAppEnabled = useCatalog((s) => s.settings["notify_customer_inapp"] !== "false");
     const prevStatuses = useRef<Record<string, string>>({});
+    const { orderId } = Route.useSearch();
+    const [highlight, setHighlight] = useState<string | null>(null);
+    const focused = useRef<string | null>(null);
+    const hasTarget = !!orderId && orders.some((o) => o.id === orderId);
+    // فتح الصفحة من إشعار: انتقل لبطاقة الطلب وميّزها لحظات
+    useEffect(() => {
+        if (!orderId || !hasTarget || focused.current === orderId) return;
+        focused.current = orderId;
+        setHighlight(orderId);
+        document.getElementById(`order-${orderId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const timer = setTimeout(() => setHighlight(null), 6000);
+        return () => clearTimeout(timer);
+    }, [orderId, hasTarget]);
     const fetchOrders = async () => {
         // اجمع طلبات هذا الحساب (إن كان مسجّلاً) مع الطلبات المحفوظة محلياً
         let allIds = [...ids];
@@ -128,8 +144,9 @@ function OrdersPage() {
     return (<Layout>
       <Container className="py-10">
         <h1 className="text-3xl font-black mb-6">{t("\u0637\u0644\u0628\u0627\u062A\u064A")}</h1>
+        <OrderPushBanner orderIds={orders.map((o) => o.id)}/>
         <div className="space-y-4">
-          {orders.map((o) => (<OrderCard key={o.id} o={o} onReview={() => setReviewOrder(o)}/>))}
+          {orders.map((o) => (<OrderCard key={o.id} o={o} highlight={highlight === o.id} onReview={() => setReviewOrder(o)}/>))}
         </div>
       </Container>
       {reviewOrder && (<ReviewModal order={reviewOrder} onClose={() => setReviewOrder(null)}/>)}
@@ -184,8 +201,9 @@ function RejectedBanner({ reason }: {
       </div>
     </div>);
 }
-const OrderCard = memo(function OrderCard({ o, onReview }: {
+const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
     o: OrderRow;
+    highlight?: boolean;
     onReview: () => void;
 }) {
     useLanguage();
@@ -213,7 +231,7 @@ const OrderCard = memo(function OrderCard({ o, onReview }: {
         steps: string;
         imgs: string[];
     }[];
-    return (<div className="card-neon rounded-2xl p-5">
+    return (<div id={`order-${o.id}`} data-highlight={highlight ? "true" : undefined} className={cn("card-neon rounded-2xl p-5 scroll-mt-24 transition-shadow duration-500", highlight && "ring-2 ring-primary shadow-lg shadow-primary/40")}>
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
           <button type="button" dir="ltr" aria-label={t("نسخ رقم الطلب")} onClick={async () => {

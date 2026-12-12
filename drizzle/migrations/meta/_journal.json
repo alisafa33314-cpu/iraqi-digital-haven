@@ -162,6 +162,13 @@
       "when": 1797091527868,
       "tag": "0022_fix_new_order_notification_endpoint",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797092633960,
+      "tag": "0023_customer_order_status_push",
+      "breakpoints": true
     }
   ]
 }
