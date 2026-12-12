@@ -12,6 +12,8 @@ import { useCatalog } from "@/lib/catalog";
 import { toast } from "sonner";
 import { OrderPushBanner } from "@/components/OrderPushBanner";
 import { orderLinkSearch } from "@/lib/order-status-push";
+import { useQuery } from "@tanstack/react-query";
+import { completedOrderCollapseDelay } from "@/lib/order-display";
 export const Route = createFileRoute("/orders")({
     head: () => ({ meta: [{ title: "طلباتي — FPI STOR" },{name:"description", content:"Manage your FPI STOR orders and account."},{property:"og:title", content:"طلباتي — FPI STOR"},{property:"og:description", content:"Manage your FPI STOR orders and account."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}] }),
     validateSearch: orderLinkSearch,
@@ -59,25 +61,16 @@ function OrdersPage() {
     useLanguage();
     const ids = useMyOrderIds((s) => s.ids);
     const tokens = useMyOrderIds((s) => s.tokens);
-    const [orders, setOrders] = useState<OrderRow[]>([]);
-    const [loading, setLoading] = useState(true);
+    const uid = useSession((s) => s.user?.id ?? null);
+    const sessionReady = useSession((s) => s.ready);
     const [reviewOrder, setReviewOrder] = useState<OrderRow | null>(null);
     const inAppEnabled = useCatalog((s) => s.settings["notify_customer_inapp"] !== "false");
     const prevStatuses = useRef<Record<string, string>>({});
     const { orderId } = Route.useSearch();
     const [highlight, setHighlight] = useState<string | null>(null);
     const focused = useRef<string | null>(null);
-    const hasTarget = !!orderId && orders.some((o) => o.id === orderId);
     // فتح الصفحة من إشعار: انتقل لبطاقة الطلب وميّزها لحظات
-    useEffect(() => {
-        if (!orderId || !hasTarget || focused.current === orderId) return;
-        focused.current = orderId;
-        setHighlight(orderId);
-        document.getElementById(`order-${orderId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-        const timer = setTimeout(() => setHighlight(null), 6000);
-        return () => clearTimeout(timer);
-    }, [orderId, hasTarget]);
-    const fetchOrders = async () => {
+    const fetchOrders = async (): Promise<OrderRow[]> => {
         // اجمع طلبات هذا الحساب (إن كان مسجّلاً) مع الطلبات المحفوظة محلياً
         let allIds = [...ids];
         const myTokens = Object.values(tokens || {});
@@ -91,27 +84,46 @@ function OrdersPage() {
                 }
                 // ربط طلبات الضيف المطابقة لإيميل/هاتف الحساب — حتى تظهر الطلبات من أي جهاز
                 await supabase.rpc("claim_my_orders_by_contact" as any).then(() => { }, () => { });
-                const { data: owned } = await (supabase.from as any)("orders").select("id").eq("user_id", uid);
+                const { data: owned, error: ownedError } = await (supabase.from as any)("orders").select("id").eq("user_id", uid);
+                if (ownedError) throw ownedError;
                 const ownedIds = ((owned as any[]) || []).map((r) => r.id as string);
                 allIds = Array.from(new Set([...ownedIds, ...ids]));
             }
         }
-        catch {
-            /* تجاهل ومتابعة بالطلبات المحلية */
+        catch (error) {
+            if (ids.length === 0) throw error;
         }
         if (allIds.length === 0) {
-            setOrders([]);
-            setLoading(false);
-            return;
+            return [];
         }
         await supabase.rpc("auto_advance_pending_orders" as any).then(() => { }, () => { });
         const { data, error } = await supabase.rpc("get_orders_by_ids" as any, { _ids: allIds, _tokens: myTokens });
-        if (error)
-            toast.error(t("فشل جلب الطلبات"));
-        const rows = ((data as any[]) || []) as OrderRow[];
+        if (error) throw error;
+        return ((data as any[]) || []) as OrderRow[];
+    };
+    const { data: orders = [], isPending: loading, isError, refetch } = useQuery({
+        queryKey: ["customer-orders", uid, ids, tokens],
+        queryFn: fetchOrders,
+        enabled: sessionReady,
+        retry: 2,
+        retryDelay: (attempt) => Math.min(500 * 2 ** attempt, 2000),
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
+    });
+    const hasTarget = !!orderId && orders.some((o) => o.id === orderId);
+    useEffect(() => {
+        if (!orderId || !hasTarget || focused.current === orderId) return;
+        focused.current = orderId;
+        setHighlight(orderId);
+        document.getElementById(`order-${orderId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const timer = setTimeout(() => setHighlight(null), 6000);
+        return () => clearTimeout(timer);
+    }, [orderId, hasTarget]);
+    useEffect(() => {
         // إشعارات داخل الموقع عند تغيّر حالة الطلب (تُفعَّل من لوحة التحكم)
         if (inAppEnabled) {
-            for (const o of rows) {
+            for (const o of orders) {
                 const prev = prevStatuses.current[o.id];
                 if (prev && prev !== o.status) {
                     toast.info(t(o.status === "completed"
@@ -120,18 +132,12 @@ function OrdersPage() {
                 }
             }
         }
-        prevStatuses.current = Object.fromEntries(rows.map((o) => [o.id, o.status]));
-        setOrders(rows);
-        setLoading(false);
-    };
-    useEffect(() => {
-        fetchOrders();
-        const t = setInterval(fetchOrders, 15000);
-        return () => clearInterval(t);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ids.join(",")]);
+        prevStatuses.current = Object.fromEntries(orders.map((o) => [o.id, o.status]));
+    }, [orders, inAppEnabled]);
     if (loading)
         return <Layout><Container className="py-20 text-center text-muted-foreground">{t("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026")}</Container></Layout>;
+    if (isError && orders.length === 0)
+        return <Layout><Container className="py-20 text-center"><p className="mb-4">{t("فشل جلب الطلبات")}</p><button type="button" onClick={() => refetch()} className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold">{t("إعادة المحاولة")}</button></Container></Layout>;
     if (orders.length === 0)
         return (<Layout>
         <Container className="py-20 text-center">
@@ -208,9 +214,15 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
 }) {
     useLanguage();
     const reviewedIds = useReviewedOrders((s) => s.ids);
-    // الطلب المكتمل يبدأ مطوياً ويفتح بالضغط عليه
-    const [collapsed, setCollapsed] = useState(o.status === "completed");
+    const [collapsed, setCollapsed] = useState(false);
     const [showSteps, setShowSteps] = useState(false);
+    useEffect(() => {
+        const delay = completedOrderCollapseDelay(o.status);
+        if (delay === null) return;
+        setCollapsed(false);
+        const timer = setTimeout(() => { setCollapsed(true); setShowSteps(false); }, delay);
+        return () => clearTimeout(timer);
+    }, [o.status]);
     // طلب مفتوح من إشعار يظهر مفتوحاً دائماً
     useEffect(() => { if (highlight) setCollapsed(false); }, [highlight]);
     const catalogProducts = useCatalog((s) => s.products);

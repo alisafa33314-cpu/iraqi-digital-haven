@@ -75,3 +75,8 @@
 - [x] «معلوماتي» in the account section: saved name and phone, editable; checkout uses them so a signed-in customer does not retype.
 - [x] «حسابي» opens its own section: معلوماتي، طلباتي، قسائمي، لوحة الإدارة (admins), تسجيل الخروج.
 - [x] «قسائمي»: coupons the owner sends to a specific customer from the admin panel, visible to that customer only.
+
+# Delivery visibility
+
+- [x] Recover transient order-fetch failures without clearing existing orders; update delivered information without reloading.
+- [x] Open completed subscription details automatically and collapse after ten minutes; verify recovery and timing.
