@@ -232,6 +232,13 @@
       "when": 1797115556605,
       "tag": "0032_account_wallet_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797116961315,
+      "tag": "0033_split_wallet_checkout",
+      "breakpoints": true
     }
   ]
 }

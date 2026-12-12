@@ -883,5 +883,10 @@
   "ماكو أكواد رصيد بعد": "No balance codes yet",
   "مدة الرصيد": "Balance duration",
   "يوم": "days",
-  "غير مستخدم": "Unused"
+  "غير مستخدم": "Unused",
+  "المدفوع من الرصيد": "Paid from balance",
+  "المتبقي للدفع": "Remaining to pay",
+  "انتظر تحميل رصيدك": "Wait for your balance to load",
+  "تغيّر رصيدك، راجع المبلغ المتبقي وحاول مجدداً": "Your balance changed. Review the remaining amount and try again.",
+  "ينخصم رصيدك المتاح من الطلب، وتدفع الباقي بوسيلة الدفع المختارة وترفق إيصال الباقي.": "Your available balance is deducted from the order. Pay the rest using your selected payment method and attach a receipt for the remainder."
 }

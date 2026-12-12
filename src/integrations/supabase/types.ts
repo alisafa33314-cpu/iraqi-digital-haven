@@ -1632,6 +1632,23 @@ export type Database = {
         }
         Returns: string
       }
+      submit_checkout_wallet_split: {
+        Args: {
+          _customer_email: string
+          _customer_ip: string
+          _customer_name: string
+          _customer_phone: string
+          _discount_code: string
+          _expected_total: number
+          _expected_wallet_amount: number
+          _guest_token: string
+          _items: Json
+          _order_id: string
+          _payment_method_id: string
+          _payment_proof_url: string
+        }
+        Returns: string
+      }
       submit_review: {
         Args: {
           _comment: string

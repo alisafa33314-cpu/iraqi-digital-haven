@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { createClient } from "@supabase/supabase-js";
-import { normalizeWalletCode, parseValidDays, walletCovers, walletError } from "./wallet";
+import { normalizeWalletCode, parseValidDays, walletCovers, walletPayment, walletError } from "./wallet";
 
-test("the balance pays only when it covers the whole order total", () => {
+test("a full balance payment needs no external payment", () => {
   assert.equal(walletCovers(10000, 10000), true);
   assert.equal(walletCovers(9999, 10000), false);
   assert.equal(walletCovers(undefined, 0), false);
@@ -33,6 +33,13 @@ test("visitors cannot read balances, redeem or create codes, or withdraw", { ski
   const visitor = createClient(url, key, { auth: { persistSession: false } });
   for (const call of [
     visitor.rpc("my_wallet"),
+    visitor.rpc("submit_checkout_wallet_split", {
+      _order_id: "33333333-3333-4333-8333-333333333333", _items: [],
+      _payment_method_id: "22222222-2222-4222-8222-222222222222",
+      _customer_name: "Test", _customer_phone: "07700000000", _customer_email: "",
+      _payment_proof_url: "", _customer_ip: "", _discount_code: "",
+      _expected_total: 10000, _guest_token: "a".repeat(64), _expected_wallet_amount: 4000,
+    }),
     visitor.rpc("redeem_wallet_code", { _code: "AAAA-AAAA-AAAA-AAAA" }),
     visitor.rpc("admin_create_wallet_codes", { _amount: 1000, _valid_days: 1, _count: 1 }),
     visitor.rpc("admin_wallet_holders"),
@@ -47,3 +54,18 @@ test("visitors cannot read balances, redeem or create codes, or withdraw", { ski
     assert.deepEqual(data ?? [], []);
   }
 });
+
+ test("partial balance deducts from the total and the rest is paid externally", () => {
+  assert.deepEqual(walletPayment(4000, 10000), { applied: 4000, remaining: 6000 });
+ });
+ test("full or excess balance pays only the total", () => {
+  assert.deepEqual(walletPayment(15000, 10000), { applied: 10000, remaining: 0 });
+ });
+ test("zero or unavailable balance leaves the full amount to pay", () => {
+  assert.deepEqual(walletPayment(0, 10000), { applied: 0, remaining: 10000 });
+  assert.deepEqual(walletPayment(undefined, 10000), { applied: 0, remaining: 10000 });
+ });
+
+ test("changed balance asks the customer to review the remainder before retrying", () => {
+  assert.equal(walletError("wallet_balance_changed"), "تغيّر رصيدك، راجع المبلغ المتبقي وحاول مجدداً");
+ });

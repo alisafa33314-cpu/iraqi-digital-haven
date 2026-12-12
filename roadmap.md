@@ -95,3 +95,8 @@
 - [x] Pay an order from the balance at checkout; a rejected balance order returns the amount.
 - [x] Duration = life of the balance from the moment of top-up (owner's answer).
 - [ ] Try a real top-up and balance payment on the store (owner; checks here used simulated data and a rolled-back database run).
+
+# Split balance payments
+
+- [x] Deduct available balance and require payment proof for only the remainder, with atomic validation and rejection refund.
+- [x] Verify partial/full/zero balance payment behaviour and calculations.
