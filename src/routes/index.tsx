@@ -62,7 +62,7 @@ function Home() {
         <Container className="sm:px-6 pt-5 sm:pt-8">
           <div className="hero-panel overflow-hidden rounded-3xl">
             <div className="relative isolate px-6 pb-7 pt-10 sm:px-14 sm:py-20">
-              <img src={entertainmentAsset.url} alt="" aria-hidden="true" width={1536} height={1024} fetchPriority="high" className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover opacity-30" data-testid="welcome-background"/>
+              <img src={`https://iraqi-digital-haven.lovable.app${entertainmentAsset.url}`} alt="" aria-hidden="true" width={1536} height={1024} fetchPriority="high" className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover opacity-30" data-testid="welcome-background"/>
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-l from-background/60 via-background/35 to-background/15"/>
               <h1 className="max-w-md text-[30px] leading-[1.3] tracking-tight sm:text-5xl sm:leading-[1.25]">{t("اشتراكاتك الرقمية بين إيديك")}</h1>
               <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-foreground/80">{t("منصات بث وألعاب وحسابات بأسعار واضحة بالدينار العراقي.")}</p>
