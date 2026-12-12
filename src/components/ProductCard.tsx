@@ -58,14 +58,17 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
             </span>
             {off ? (<div className="text-xs text-muted-foreground"><span dir="ltr" className="line-through">{num(product.oldPrice ?? 0)}</span></div>) : null}
           </div>
-          <div className="mt-3">
-            {product.variantGroup ? (<Link to="/product/$id" params={{ id: product.id }} className={`${action} bg-primary text-primary-foreground hover:brightness-110`}>
+          <div className="mt-3 space-y-2">
+            {soldOut ? (<button type="button" disabled className={`${action} cursor-not-allowed bg-foreground/5 text-muted-foreground`}>{t("شراء الآن")}</button>) : (<Link to="/product/$id" params={{ id: product.id }} aria-label={`${t("شراء الآن")}: ${t(name)}`} className={`${action} btn-glow bg-primary text-primary-foreground hover:brightness-110`}>
+              {t("شراء الآن")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
+            </Link>)}
+            {product.variantGroup ? (<Link to="/product/$id" params={{ id: product.id }} className={`${action} border border-primary/30 bg-surface-2 text-foreground hover:border-primary`}>
                 {t("الخيارات")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
               </Link>) : qty > 0 ? (<div className="flex h-10 items-center justify-between rounded-full border border-primary/30 bg-surface-2">
                 <button type="button" aria-label={`${t("إنقاص")}: ${t(name)}`} onClick={minus} className={stepBtn}><Minus className="h-3.5 w-3.5"/></button>
                 <span className="price text-sm font-semibold" data-testid="card-qty">{num(qty)}</span>
                 <button type="button" aria-label={`${t("زيادة")}: ${t(name)}`} onClick={plus} className={stepBtn}><Plus className="h-3.5 w-3.5"/></button>
-              </div>) : (<button type="button" onClick={plus} disabled={soldOut} aria-label={`${t("أضف للسلة")}: ${t(name)}`} className={`${action} ${soldOut ? "cursor-not-allowed bg-foreground/5 text-muted-foreground" : "bg-primary text-primary-foreground hover:brightness-110"}`}>
+              </div>) : (<button type="button" onClick={plus} disabled={soldOut} aria-label={`${t("أضف للسلة")}: ${t(name)}`} className={`${action} ${soldOut ? "cursor-not-allowed bg-foreground/5 text-muted-foreground" : "border border-primary/30 bg-surface-2 text-foreground hover:border-primary"}`}>
                 {soldOut ? t("نفدت") : t("أضف")}
               </button>)}
           </div>
