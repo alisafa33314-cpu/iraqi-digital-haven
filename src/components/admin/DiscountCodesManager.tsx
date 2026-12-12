@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Edit, Trash2, Power, Plus, Save, X } from "lucide-react";
+import { Edit, Trash2, Power, Plus, Save, X, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cloud } from "@/lib/cloud-client";
 import { type DiscountCode, normalizeDiscountCode } from "@/lib/discounts";
@@ -16,6 +16,7 @@ export function DiscountCodesManager({ products }: { products: Product[] }) {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [sendFor, setSendFor] = useState<string | null>(null);
   const load = async () => {
     setLoading(true);
     const { data, error } = await cloud.from("discount_codes").select("*").order("created_at", { ascending: false });
@@ -69,10 +70,61 @@ export function DiscountCodesManager({ products }: { products: Product[] }) {
         <p className="text-sm">{t("الاستخدام")}: <span dir="ltr">{row.used_count} / {row.max_uses ?? t("غير محدود")}</span></p>
       </div>
       <div className="flex shrink-0 gap-1">
+        <Button variant={sendFor === row.id ? "default" : "outline"} size="icon" className="h-11 w-11" disabled={busy} title={t("إرسال لزبون")} aria-label={`${t("إرسال لزبون")} ${row.code}`} aria-expanded={sendFor === row.id} onClick={() => setSendFor(sendFor === row.id ? null : row.id)}><Send/></Button>
         <Button variant="outline" size="icon" className="h-11 w-11" disabled={busy} title={t("تعديل")} aria-label={`${t("تعديل")} ${row.code}`} onClick={() => setForm({ ...row, discount_value: String(row.discount_value), max_uses: row.max_uses === null ? "" : String(row.max_uses) })}><Edit/></Button>
         <Button variant="outline" size="icon" className="h-11 w-11" disabled={busy} title={t(row.is_active ? "إيقاف" : "تفعيل")} aria-label={`${t(row.is_active ? "إيقاف" : "تفعيل")} ${row.code}`} onClick={() => change(row)}><Power/></Button>
         <Button variant="destructive" size="icon" className="h-11 w-11" disabled={busy} title={t("حذف")} aria-label={`${t("حذف")} ${row.code}`} onClick={() => change(row, true)}><Trash2/></Button>
       </div>
+      {sendFor === row.id && <CouponRecipients codeId={row.id}/>}
     </div>)}</div>}
+  </div>;
+}
+
+type Recipient = { id: string; email: string | null; full_name: string | null; sent_at: string };
+
+/** Sends one code to a registered customer so it shows under their «قسائمي», and lists who has it. */
+function CouponRecipients({ codeId }: { codeId: string }) {
+  useLanguage();
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [rows, setRows] = useState<Recipient[] | null>(null);
+  const load = async () => {
+    const { data, error } = await cloud.rpc("admin_coupon_customers", { _code_id: codeId });
+    if (error) toast.error(t("تعذر تحميل الزبائن"));
+    setRows(error ? [] : (data ?? []));
+  };
+  useEffect(() => { void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codeId]);
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 255) { toast.error(t("ما لكينا زبون مسجّل بهذا البريد")); return; }
+    setBusy(true);
+    const { error } = await cloud.rpc("admin_send_coupon", { _code_id: codeId, _email: value });
+    setBusy(false);
+    if (error) {
+      toast.error(t(error.message.includes("customer_not_found") ? "ما لكينا زبون مسجّل بهذا البريد" : error.message.includes("coupon_already_sent") ? "هذي القسيمة مرسلة لهذا الزبون من قبل" : "تعذر إرسال القسيمة"));
+      return;
+    }
+    setEmail(""); toast.success(t("تم إرسال القسيمة للزبون ✅")); await load();
+  };
+  const remove = async (id: string) => {
+    setBusy(true);
+    const { error } = await cloud.from("customer_coupons").delete().eq("id", id);
+    setBusy(false);
+    if (error) toast.error(t("تعذر سحب القسيمة")); else await load();
+  };
+  return <div className="basis-full space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+    <form onSubmit={send} className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+      <div className="min-w-0 space-y-1 text-sm"><label htmlFor={`coupon-email-${codeId}`}>{t("بريد الزبون")}</label><input id={`coupon-email-${codeId}`} type="email" required maxLength={255} dir="ltr" placeholder="customer@gmail.com" className={field} value={email} onChange={(e) => setEmail(e.target.value)}/></div>
+      <Button type="submit" disabled={busy} className="h-11"><Send/>{t("إرسال")}</Button>
+    </form>
+    <div className="text-sm">
+      <p className="mb-1 font-bold">{t("الزبائن اللي عندهم هذي القسيمة")}</p>
+      {rows === null ? <p className="text-muted-foreground">{t("جاري التحميل…")}</p> : rows.length === 0 ? <p className="text-muted-foreground">{t("ما مرسلة لأي زبون بعد")}</p> : <ul className="divide-y divide-border">{rows.map((r) => <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-1.5">
+        <span className="min-w-0"><span className="block truncate font-bold">{r.full_name || "—"}</span><span dir="ltr" className="block truncate text-start text-xs text-muted-foreground">{r.email || "—"}</span></span>
+        <Button type="button" variant="ghost" size="icon" className="h-11 w-11" disabled={busy} title={t("سحب القسيمة")} aria-label={`${t("سحب القسيمة")} ${r.email ?? ""}`} onClick={() => remove(r.id)}><X/></Button>
+      </li>)}</ul>}
+    </div>
   </div>;
 }

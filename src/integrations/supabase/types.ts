@@ -73,6 +73,36 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_coupons: {
+        Row: {
+          created_at: string
+          discount_code_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          discount_code_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          discount_code_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_coupons_discount_code_id_fkey"
+            columns: ["discount_code_id"]
+            isOneToOne: false
+            referencedRelation: "discount_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       discount_codes: {
         Row: {
           applies_to_all: boolean
@@ -1030,6 +1060,15 @@ export type Database = {
         Args: { _code: string; _search: string }
         Returns: number
       }
+      admin_coupon_customers: {
+        Args: { _code_id: string }
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+          sent_at: string
+        }[]
+      }
       admin_delete_category: {
         Args: { _code: string; _slug: string }
         Returns: undefined
@@ -1162,6 +1201,10 @@ export type Database = {
       admin_reorder_category: {
         Args: { _code: string; _slug: string; _sort_order: number }
         Returns: undefined
+      }
+      admin_send_coupon: {
+        Args: { _code_id: string; _email: string }
+        Returns: string
       }
       admin_set_setting: {
         Args: { _code: string; _key: string; _value: string }
@@ -1342,6 +1385,17 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      my_coupons: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          discount_type: string
+          discount_value: number
+          id: string
+          sent_at: string
+          usable: boolean
+        }[]
       }
       norm_phone: { Args: { _p: string }; Returns: string }
       normalize_discount_code: { Args: { _code: string }; Returns: string }

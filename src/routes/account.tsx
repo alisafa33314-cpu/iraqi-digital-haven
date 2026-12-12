@@ -1,101 +1,77 @@
 import { t, useLanguage } from "@/lib/i18n";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2, UserRound } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, LogOut, Receipt, TicketPercent, UserRound, type LucideIcon } from "lucide-react";
 import { Layout, Container } from "@/components/Layout";
-import { useSession } from "@/lib/auth";
-import { parseContact, useProfile } from "@/lib/profile";
+import { signOutCustomer, useIsAdmin, useSession } from "@/lib/auth";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "معلوماتي — FPI STOR" },
-      { name: "description", content: "احفظ اسمك ورقم هاتفك في حسابك حتى تنملي تلقائياً عند كل طلب من FPI STOR." },
+      { title: "حسابي — FPI STOR" },
+      { name: "description", content: "قسم حسابك في FPI STOR: معلوماتك، طلباتك وقسائمك." },
       { name: "robots", content: "noindex, follow" },
-      { property: "og:title", content: "معلوماتي — FPI STOR" },
-      { property: "og:description", content: "احفظ معلومات التواصل في حسابك لطلب أسرع." },
+      { property: "og:title", content: "حسابي — FPI STOR" },
+      { property: "og:description", content: "معلوماتك، طلباتك وقسائمك في مكان واحد." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: AccountPage,
+  component: AccountHub,
 });
 
-const field = "w-full bg-surface-2 border border-border rounded-lg px-3 h-12 text-base focus:border-primary outline-none";
+const row = "grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 text-start text-[15px] font-semibold transition-colors duration-150 hover:bg-surface-2";
 
-function AccountPage() {
+function Row({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  return (<>
+    <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/15 text-primary"><Icon className="h-[18px] w-[18px]" /></span>
+    <span className="truncate">{label}</span>
+    <ChevronLeft className="h-4 w-4 text-muted-foreground rtl:rotate-0 ltr:rotate-180" />
+  </>);
+}
+
+function AccountHub() {
   useLanguage();
   const user = useSession((s) => s.user);
   const ready = useSession((s) => s.ready);
-  const load = useProfile((s) => s.load);
-  const save = useProfile((s) => s.save);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const uid = user?.id ?? null;
-  const fallbackName = user?.name ?? "";
-  useEffect(() => {
-    if (!uid) return;
-    let alive = true;
-    setLoading(true);
-    load(uid)
-      .then((c) => { if (alive && c) { setName(c.name || fallbackName); setPhone(c.phone); } })
-      .catch(() => { if (alive) toast.error(t("تعذر تحميل معلوماتك")); })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid]);
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!uid || busy) return;
-    const parsed = parseContact({ name, phone });
-    if (!parsed.ok) return void toast.error(t(parsed.error));
-    setBusy(true);
-    try {
-      const saved = await save(uid, parsed.value);
-      setName(saved.name);
-      setPhone(saved.phone);
-      toast.success(t("تم حفظ معلوماتك ✅"));
-    } catch {
-      toast.error(t("تعذر حفظ معلوماتك، حاول مرة ثانية"));
-    } finally {
-      setBusy(false);
-    }
+  const isAdmin = useIsAdmin();
+  const navigate = useNavigate();
+  const logout = async () => {
+    await signOutCustomer();
+    toast.success(t("تم تسجيل الخروج"));
+    navigate({ to: "/" });
   };
   if (!ready) return <Layout><Container className="py-20 text-center text-muted-foreground">{t("جاري التحميل…")}</Container></Layout>;
   if (!user)
     return (<Layout>
       <Container className="py-20 text-center">
-        <UserRound className="w-14 h-14 mx-auto text-muted-foreground mb-4" />
-        <h1 className="text-2xl font-black mb-2">{t("معلوماتي")}</h1>
-        <p className="text-muted-foreground mb-6">{t("سجّل الدخول حتى تحفظ معلوماتك وتنملي تلقائياً عند الطلب")}</p>
-        <Link to="/auth" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold btn-glow">{t("تسجيل الدخول")}</Link>
+        <UserRound className="mx-auto mb-4 h-14 w-14 text-muted-foreground" />
+        <h1 className="mb-2 text-2xl font-black">{t("حسابي")}</h1>
+        <p className="mb-6 text-muted-foreground">{t("سجّل الدخول حتى تشوف معلوماتك وطلباتك وقسائمك")}</p>
+        <Link to="/auth" className="btn-glow inline-block rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">{t("تسجيل الدخول")}</Link>
       </Container>
     </Layout>);
   return (<Layout>
-    <Container className="py-10 max-w-xl">
-      <h1 className="text-3xl font-black mb-2">{t("معلوماتي")}</h1>
-      <p className="text-sm text-muted-foreground mb-6">{t("هذي المعلومات تنملي تلقائياً من تطلب، وما تحتاج تكتبها كل مرة.")}</p>
-      <form onSubmit={submit} className="card-neon rounded-2xl p-5 space-y-4" aria-busy={loading}>
-        <div>
-          <label htmlFor="account-name" className="text-xs text-muted-foreground mb-1 block">{t("الاسم الكامل")}</label>
-          <input id="account-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoComplete="name" disabled={loading} className={field} placeholder={t("اسمك الكامل")} />
+    <Container className="max-w-xl py-8">
+      <h1 className="mb-5 text-3xl font-black">{t("حسابي")}</h1>
+      <div className="card-neon mb-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl p-4">
+        {user.avatarUrl
+          ? <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-14 w-14 rounded-full object-cover" />
+          : <span className="grid h-14 w-14 place-items-center rounded-full bg-primary/15 text-xl font-bold text-primary">{(user.name || user.email || "؟").charAt(0)}</span>}
+        <div className="min-w-0">
+          <div className="truncate text-lg font-bold">{user.name || t("مستخدم")}</div>
+          <div dir="ltr" className="truncate text-start text-xs text-muted-foreground">{user.email}</div>
         </div>
-        <div>
-          <label htmlFor="account-phone" className="text-xs text-muted-foreground mb-1 block">{t("رقم الهاتف")}</label>
-          <input id="account-phone" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ""))} maxLength={16} inputMode="numeric" type="tel" autoComplete="tel" disabled={loading} className={field} placeholder="07XXXXXXXXX" dir="ltr" />
-        </div>
-        <div>
-          <label htmlFor="account-email" className="text-xs text-muted-foreground mb-1 block">{t("البريد الإلكتروني")}</label>
-          <input id="account-email" value={user.email ?? ""} readOnly dir="ltr" className={`${field} text-muted-foreground`} />
-          <p className="mt-1 text-[11px] text-muted-foreground">{t("هذا بريد تسجيل الدخول وما يتغير من هنا.")}</p>
-        </div>
-        <button type="submit" disabled={busy || loading} className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold btn-glow disabled:opacity-60 inline-flex items-center justify-center gap-2">
-          {busy && <Loader2 className="w-4 h-4 animate-spin" />}{busy ? t("جاري الحفظ…") : t("حفظ")}
-        </button>
-      </form>
+      </div>
+      <nav aria-label={t("حسابي")} className="card-neon divide-y divide-border overflow-hidden rounded-2xl">
+        <Link to="/account/info" className={row}><Row icon={UserRound} label={t("معلوماتي")} /></Link>
+        <Link to="/orders" className={row}><Row icon={Receipt} label={t("طلباتي")} /></Link>
+        <Link to="/account/coupons" className={row}><Row icon={TicketPercent} label={t("قسائمي")} /></Link>
+        {isAdmin && <Link to="/admin" className={row}><Row icon={LayoutDashboard} label={t("لوحة الإدارة")} /></Link>}
+      </nav>
+      <button type="button" onClick={logout} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 font-bold text-destructive">
+        <LogOut className="h-4 w-4" />{t("تسجيل الخروج")}
+      </button>
     </Container>
   </Layout>);
 }

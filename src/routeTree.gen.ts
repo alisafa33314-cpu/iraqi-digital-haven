@@ -22,6 +22,8 @@ import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as AccountCouponsRouteImport } from './routes/account_.coupons'
+import { Route as AccountInfoRouteImport } from './routes/account_.info'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
@@ -103,6 +105,16 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountCouponsRoute = AccountCouponsRouteImport.update({
+  id: '/account_/coupons',
+  path: '/account/coupons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountInfoRoute = AccountInfoRouteImport.update({
+  id: '/account_/info',
+  path: '/account/info',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -212,6 +224,8 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/account/coupons': typeof AccountCouponsRoute
+  '/account/info': typeof AccountInfoRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -244,6 +258,8 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/account/coupons': typeof AccountCouponsRoute
+  '/account/info': typeof AccountInfoRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -277,6 +293,8 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/account_/coupons': typeof AccountCouponsRoute
+  '/account_/info': typeof AccountInfoRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -311,6 +329,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/unsubscribe'
+    | '/account/coupons'
+    | '/account/info'
     | '/auth/callback'
     | '/category/$slug'
     | '/email/unsubscribe'
@@ -343,6 +363,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/unsubscribe'
+    | '/account/coupons'
+    | '/account/info'
     | '/auth/callback'
     | '/category/$slug'
     | '/email/unsubscribe'
@@ -375,6 +397,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/unsubscribe'
+    | '/account_/coupons'
+    | '/account_/info'
     | '/auth/callback'
     | '/category/$slug'
     | '/email/unsubscribe'
@@ -408,6 +432,8 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  AccountCouponsRoute: typeof AccountCouponsRoute
+  AccountInfoRoute: typeof AccountInfoRoute
   CategorySlugRoute: typeof CategorySlugRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   ProductIdRoute: typeof ProductIdRoute
@@ -517,6 +543,20 @@ declare module '@tanstack/react-router' {
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/coupons': {
+      id: '/account_/coupons'
+      path: '/account/coupons'
+      fullPath: '/account/coupons'
+      preLoaderRoute: typeof AccountCouponsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/info': {
+      id: '/account_/info'
+      path: '/account/info'
+      fullPath: '/account/info'
+      preLoaderRoute: typeof AccountInfoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
@@ -665,6 +705,8 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  AccountCouponsRoute: AccountCouponsRoute,
+  AccountInfoRoute: AccountInfoRoute,
   CategorySlugRoute: CategorySlugRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   ProductIdRoute: ProductIdRoute,

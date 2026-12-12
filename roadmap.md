@@ -65,3 +65,5 @@
 - [x] Pull the screen down from the top of a page to refresh it (owner wants it like most websites).
 - [x] Loading and refresh show the owner's saved yellow from the first moment, never red.
 - [x] «معلوماتي» in the account section: saved name and phone, editable; checkout uses them so a signed-in customer does not retype.
+- [x] «حسابي» opens its own section: معلوماتي، طلباتي، قسائمي، لوحة الإدارة (admins), تسجيل الخروج.
+- [x] «قسائمي»: coupons the owner sends to a specific customer from the admin panel, visible to that customer only.

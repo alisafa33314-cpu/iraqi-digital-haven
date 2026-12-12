@@ -1,11 +1,10 @@
 import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Globe, User, LayoutDashboard, Home, Store, Receipt, Pause, Play, UserRound } from "lucide-react";
-import { toast } from "sonner";
+import { ShoppingBag, Search, Menu, X, MessageCircle, Send, Globe, User, Home, Store, Receipt, Pause, Play } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useCart } from "@/lib/cart";
 import { useCatalog } from "@/lib/catalog";
-import { useSession, signOutCustomer, useIsAdmin } from "@/lib/auth";
+import { useSession, useIsAdmin } from "@/lib/auth";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import { NotificationBell } from "@/components/NotificationBell";
 import { WelcomeSheet } from "@/components/WelcomeSheet";
@@ -53,7 +52,7 @@ export function Layout({ children, filter, tabBar = true }: {
               <ShoppingBag className="w-[19px] h-[19px]"/>
               {count > 0 && <span className={badge}>{count}</span>}
             </Link>
-            <span className={tabBar ? "hidden sm:block" : ""}><AuthMenu isAdmin={isAdmin}/></span>
+            <span className={tabBar ? "hidden sm:block" : ""}><AuthMenu/></span>
             <NotificationBell />
             <LanguageSwitch />
           </div>
@@ -142,7 +141,7 @@ export function Layout({ children, filter, tabBar = true }: {
       {/* Floating action buttons: dynamic socials */}
       <SocialsFloating raised={tabBar}/>
 
-      {tabBar && <TabBar count={count} pathname={pathname} isAdmin={isAdmin}/>}
+      {tabBar && <TabBar count={count} pathname={pathname}/>}
 
     </div>);
 }
@@ -229,12 +228,10 @@ function SocialsFloating({ raised }: { raised: boolean }) {
 }
 // Session-aware auth control: sign-in with Google when signed out,
 // avatar + account menu when signed in.
-function AuthMenu({ isAdmin }: { isAdmin: boolean }) {
+function AuthMenu() {
     useLanguage();
     const user = useSession((s) => s.user);
     const ready = useSession((s) => s.ready);
-    const [open, setOpen] = useState(false);
-    const navigate = useNavigate();
     if (!ready) {
         return <div className="w-10 h-10 rounded-lg skeleton" aria-hidden="true"/>;
     }
@@ -242,69 +239,21 @@ function AuthMenu({ isAdmin }: { isAdmin: boolean }) {
         return (<Link to="/auth" className={iconBtn} aria-label={t("تسجيل الدخول")}>
         <User className="w-[19px] h-[19px]"/></Link>);
     }
-    const logout = async () => {
-        setOpen(false);
-        await signOutCustomer();
-        toast.success(t("تم تسجيل الخروج"));
-        navigate({ to: "/" });
-    };
-    return (<div className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} className={iconBtn} aria-label={t("حسابي")}>
+    return (<Link to="/account" className={iconBtn} aria-label={t("حسابي")}>
         {user.avatarUrl ? (<img loading="lazy" decoding="async" src={user.avatarUrl} alt="" className="w-7 h-7 rounded-full object-cover" referrerPolicy="no-referrer"/>) : (<span className="w-7 h-7 rounded-full bg-surface-2 border border-border-strong flex items-center justify-center font-semibold text-xs">{(user.name || user.email || t("؟")).charAt(0)}</span>)}
-      </button>
-      {open && (<>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)}/>
-          <div className="absolute end-0 top-12 z-50 w-56 bg-surface border border-border-strong rounded-xl p-2 shadow-lg">
-            <AccountPanel isAdmin={isAdmin} onClose={() => setOpen(false)} onLogout={logout}/>
-          </div>
-        </>)}
-    </div>);
-}
-// Signed-in account actions, shown from the header avatar and from the phone tab bar.
-function AccountPanel({ isAdmin, onClose, onLogout }: { isAdmin: boolean; onClose: () => void; onLogout: () => void }) {
-    useLanguage();
-    const user = useSession((s) => s.user);
-    if (!user) return null;
-    return (<div className="space-y-0.5">
-      <div className="px-2 pb-2 border-b border-border mb-1">
-        <div className="font-bold text-sm truncate">{user.name || t("مستخدم")}</div>
-        <div className="text-[11px] text-muted-foreground truncate" dir="ltr">{user.email}</div>
-      </div>
-      <Link to="/account" onClick={onClose} className="flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 font-medium">
-        <UserRound className="w-4 h-4"/>{t("معلوماتي")}</Link>
-      <Link to="/orders" onClick={onClose} className="flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 font-medium">
-        <Package className="w-4 h-4"/>{t(" \u0637\u0644\u0628\u0627\u062A\u064A ")}</Link>
-      {isAdmin && (<Link to="/admin" onClick={onClose} className="flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 font-medium">
-          <LayoutDashboard className="w-4 h-4"/>{t("لوحة الإدارة")}</Link>)}
-      <button type="button" onClick={onLogout} className="w-full flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 text-destructive font-medium">
-        <LogOut className="w-4 h-4"/>{t(" \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062E\u0631\u0648\u062C ")}</button>
-    </div>);
+      </Link>);
 }
 // Phone-only bottom navigation: home, store, cart, orders, account.
-function TabBar({ count, pathname, isAdmin }: { count: number; pathname: string; isAdmin: boolean }) {
+function TabBar({ count, pathname }: { count: number; pathname: string }) {
     useLanguage();
     const user = useSession((s) => s.user);
-    const navigate = useNavigate();
-    const [account, setAccount] = useState(false);
     const on = (id: string) => id === "home" ? pathname === "/"
         : id === "store" ? /^\/(categor|product|search)/.test(pathname)
         : id === "cart" ? /^\/(cart|checkout)/.test(pathname)
         : id === "orders" ? pathname.startsWith("/orders")
-        : pathname.startsWith("/auth") || account;
+        : /^\/(auth|account)/.test(pathname);
     const item = (active: boolean) => `relative mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl text-[11px] transition-colors duration-150 ${active ? "bg-primary/15 font-semibold text-neon" : "text-muted-foreground"}`;
-    const logout = async () => {
-        setAccount(false);
-        await signOutCustomer();
-        toast.success(t("تم تسجيل الخروج"));
-        navigate({ to: "/" });
-    };
     return (<>
-      {account && user && (<div className="fixed inset-0 z-40 sm:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setAccount(false)}/>
-          <div role="dialog" aria-label={t("حسابي")} className="absolute inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] rounded-2xl border border-primary/20 bg-surface p-3">
-            <AccountPanel isAdmin={isAdmin} onClose={() => setAccount(false)} onLogout={logout}/>
-          </div>
-        </div>)}
       <nav aria-label={t("التنقل")} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden">
         <ul className="grid grid-cols-5 px-2 py-1.5">
           <li><Link to="/" onClick={scrollHomeToTop} resetScroll className={item(on("home"))}><Home className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("الرئيسية")}</Link></li>
@@ -313,7 +262,7 @@ function TabBar({ count, pathname, isAdmin }: { count: number; pathname: string;
               {count > 0 && <span data-testid="tab-cart-count" className="price absolute end-[22%] top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">{count}</span>}
             </Link></li>
           <li><Link to="/orders" className={item(on("orders"))}><Receipt className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("طلباتي")}</Link></li>
-          <li>{user ? (<button type="button" onClick={() => setAccount((v) => !v)} aria-expanded={account} className={item(on("me"))}><User className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("حسابي")}</button>) : (<Link to="/auth" className={item(on("me"))}><User className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("حسابي")}</Link>)}</li>
+          <li><Link to={user ? "/account" : "/auth"} className={item(on("me"))}><User className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("حسابي")}</Link></li>
         </ul>
       </nav>
     </>);
@@ -324,7 +273,7 @@ function DrawerAuthRow({ onNavigate }: {
     useLanguage();
     const user = useSession((s) => s.user);
     if (user) {
-        return (<Link to="/orders" onClick={onNavigate} className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-surface font-medium">
+        return (<Link to="/account" onClick={onNavigate} className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-surface font-medium">
         {user.avatarUrl ? (<img loading="lazy" decoding="async" src={user.avatarUrl} alt="" className="w-8 h-8 rounded-full object-cover" referrerPolicy="no-referrer"/>) : (<span className="w-8 h-8 rounded-full bg-surface-2 border border-border-strong flex items-center justify-center text-sm font-semibold">
             {(user.name || user.email || t("؟")).charAt(0)}
           </span>)}
