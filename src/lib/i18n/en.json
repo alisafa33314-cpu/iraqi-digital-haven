@@ -814,5 +814,7 @@
   "لا توجد منتجات متوفرة حالياً": "No products available right now",
   "التنقل": "Navigation",
   "تشغيل الشريط المتحرك": "Play announcements",
-  "إيقاف الشريط المتحرك": "Pause announcements"
+  "إيقاف الشريط المتحرك": "Pause announcements",
+  "جاري التحقق من إمكانية الدفع…": "Checking checkout eligibility…",
+  "تعذر التحقق من إمكانية الدفع. حاول مرة ثانية": "Unable to check checkout eligibility. Please try again"
 }

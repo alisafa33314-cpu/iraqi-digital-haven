@@ -22,6 +22,14 @@ test("visitor access rules for orders and reviews", { skip: !url || !key }, asyn
     assert.ok(error);
   });
 
+  await suite.test("checkout eligibility never trusts an order id without its guest key", async () => {
+    const { data, error } = await guest.rpc("my_checkout_blocked", {
+      _ids: [unknownOrder], _tokens: ["wrong-key"], _ip: "",
+    });
+    assert.equal(error, null);
+    assert.equal(data, false);
+  });
+
   await suite.test("a wrong key reads no order", async () => {
     const { data, error } = await guest.rpc("get_orders_by_ids", { _ids: [unknownOrder], _tokens: ["x".repeat(40)] });
     assert.equal(error, null);

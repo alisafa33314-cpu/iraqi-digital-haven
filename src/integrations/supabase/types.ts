@@ -1386,6 +1386,10 @@ export type Database = {
         }
         Returns: number
       }
+      my_checkout_blocked: {
+        Args: { _ids?: string[]; _ip?: string; _tokens?: string[] }
+        Returns: boolean
+      }
       my_coupons: {
         Args: Record<PropertyKey, never>
         Returns: {

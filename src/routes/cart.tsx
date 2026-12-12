@@ -1,5 +1,5 @@
 import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
 import { useCart } from "@/lib/cart";
 import { formatIQD } from "@/lib/data";
@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { DiscountInput } from "@/components/DiscountInput";
 import { type DiscountQuote } from "@/lib/discounts";
+import { useCheckoutAccess } from "@/lib/use-checkout-access";
+import { canProceedToPayment } from "@/lib/checkout-access";
 export const Route = createFileRoute("/cart")({
     head: () => ({
         meta: [
@@ -23,6 +25,19 @@ function CartPage() {
     const setQty = useCart((s) => s.setQty);
     const remove = useCart((s) => s.remove);
     const [quote, setQuote] = useState<DiscountQuote | null>(null);
+    const access = useCheckoutAccess();
+    const navigate = useNavigate();
+    const [continuing, setContinuing] = useState(false);
+    const proceed = async () => {
+        if (!canProceedToPayment(access.state, continuing)) return;
+        setContinuing(true);
+        try {
+            const result = await access.refresh();
+            if (result.error || !result.data) return;
+            if (result.data.blocked) return;
+            await navigate({ to: "/checkout" });
+        } finally { setContinuing(false); }
+    };
     const subtotal = items.reduce((a, i) => a + i.qty * i.product.price, 0);
     if (items.length === 0)
         return (<Layout>
@@ -88,7 +103,9 @@ function CartPage() {
               <span>{t("\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A")}</span>
               <span className="text-primary text-glow">{formatIQD(quote?.total ?? subtotal)}</span>
             </div>
-            <Link to="/checkout" className="block w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-center btn-glow">{t(" \u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u062F\u0641\u0639 ")}</Link>
+            {access.state === "blocked" && <p role="alert" className="mb-3 text-sm text-destructive">{t("عذراً، لا يمكنك إتمام الطلب")}</p>}
+            {access.state === "error" && <div role="alert" className="mb-3 text-sm text-destructive">{t("تعذر التحقق من إمكانية الدفع. حاول مرة ثانية")} <button type="button" onClick={() => void access.refresh()} className="underline">{t("إعادة المحاولة")}</button></div>}
+            <button type="button" onClick={() => void proceed()} disabled={!canProceedToPayment(access.state, continuing)} className="block w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-center btn-glow disabled:opacity-50 disabled:cursor-not-allowed">{t("متابعة الدفع")}</button>
             <div className="text-[11px] text-muted-foreground text-center mt-3">{t(" * \u0642\u062F \u062A\u064F\u0636\u0627\u0641 \u0636\u0631\u064A\u0628\u0629 \u0639\u0646\u062F \u0627\u062E\u062A\u064A\u0627\u0631 \u0622\u0633\u064A\u0627 \u0633\u064A\u0644 ")}</div>
           </aside>
         </div>

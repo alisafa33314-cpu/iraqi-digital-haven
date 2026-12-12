@@ -11,7 +11,8 @@ import { Upload, Check, Copy, Pencil } from "lucide-react";
 import { hasSavedContact, useProfile } from "@/lib/profile";
 import { cloud as supabase } from "@/lib/cloud-client";
 import { uploadPaymentProof } from "@/lib/upload";
-import { checkBlocked } from "@/lib/blocked.functions";
+import { useCheckoutAccess } from "@/lib/use-checkout-access";
+import { canProceedToPayment } from "@/lib/checkout-access";
 import { useSession, signInWithGoogle } from "@/lib/auth";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import { DiscountInput } from "@/components/DiscountInput";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/checkout")({
 function CheckoutPage() {
     useLanguage();
     const nav = useNavigate();
+    const access = useCheckoutAccess();
     const items = useCart((s) => s.items);
     const clear = useCart((s) => s.clear);
     const addId = useMyOrderIds((s) => s.addId);
@@ -146,6 +148,7 @@ function CheckoutPage() {
     };
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!canProceedToPayment(access.state, submitting)) return;
         if (!name.trim() || !phone.trim())
             return toast.error(t("الرجاء إدخال الاسم ورقم الهاتف"));
         if (!selected)
@@ -156,7 +159,10 @@ function CheckoutPage() {
             return toast.error(t("انتظر التحقق من كود الخصم"));
         setSubmitting(true);
         try {
-            // فحص الحظر (مرن: لا يوقف الطلب إذا فشل جلب الـ IP أو الفحص)
+            // Recheck before any upload; never proceed on an unavailable check.
+            const eligibility = await access.refresh();
+            if (eligibility.error || !eligibility.data) throw new Error("تعذر التحقق من إمكانية الدفع. حاول مرة ثانية");
+            if (eligibility.data.blocked) return toast.error(t("عذراً، لا يمكنك إتمام الطلب"));
             let clientIp: string | null = null;
             try {
                 clientIp = await fetchPublicIp();
@@ -164,18 +170,7 @@ function CheckoutPage() {
             catch {
                 clientIp = null;
             }
-            try {
-                const guard = await checkBlocked();
-                if (guard?.blocked) {
-                    toast.error(t("عذراً، لا يمكنك إتمام الطلب"));
-                    setSubmitting(false);
-                    return;
-                }
-                clientIp = guard?.ip || clientIp;
-            }
-            catch {
-                /* تجاهل فشل الفحص ومتابعة إنشاء الطلب */
-            }
+            clientIp = eligibility.data.ip || clientIp;
             const orderId = crypto.randomUUID();
             // مفتاح خاص يثبت لاحقاً أن هذا الجهاز هو صاحب الطلب
             const guestToken = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, "");
@@ -225,6 +220,11 @@ function CheckoutPage() {
             setSubmitting(false);
         }
     };
+    if (access.state !== "allowed") return (<Layout><Container className="py-10">
+      <h1 className="text-2xl font-black mb-5">{t("إتمام الطلب")}</h1>
+      <p role={access.state === "checking" ? "status" : "alert"} className={access.state === "checking" ? "text-muted-foreground" : "text-destructive"}>{t(access.state === "checking" ? "جاري التحقق من إمكانية الدفع…" : access.state === "blocked" ? "عذراً، لا يمكنك إتمام الطلب" : "تعذر التحقق من إمكانية الدفع. حاول مرة ثانية")}</p>
+      {access.state === "error" && <button type="button" onClick={() => void access.refresh()} className="mt-4 underline">{t("إعادة المحاولة")}</button>}
+    </Container></Layout>);
     return (<Layout>
       <Container className="py-6 md:py-10 pb-28 md:pb-10">
         <h1 className="text-2xl md:text-3xl font-black mb-5">{t("\u0625\u062A\u0645\u0627\u0645 \u0627\u0644\u0637\u0644\u0628")}</h1>

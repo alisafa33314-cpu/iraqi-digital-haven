@@ -1,5 +1,11 @@
 # Language
 
+# Blocked customer checkout
+
+- [x] Disable «متابعة الدفع» for a blocked customer, with rechecking before navigation.
+- [x] Hide payment instructions on direct checkout access for blocked customers; retain final blocking in both checkout functions.
+- [x] Verify blocked/allowed/check-failure states and retry in the browser, without modifying existing orders or blocks.
+
 - [x] Start every opening in Arabic, use an icon-only globe language switch, and scroll to the top when الرئيسية is clicked.
 
 # Discount codes
