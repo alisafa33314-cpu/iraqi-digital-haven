@@ -50,3 +50,8 @@
 - [ ] Confirm a stage alert arrives on a customer's phone after publishing (needs a real device and a published site).
 
 - [x] Storefront redesign v2: vivid colours, imagery-led home opening, stronger product cards, original fonts restored
+
+# Storefront v4 (black & red)
+
+- [x] Apply the owner's v4 layout: centred logo header, pill category filters, banner, square category tiles, image-led product cards (favourite, discount, real sales count, quantity stepper), bestseller and offer shelves, mobile bottom tab bar.
+- [x] "جرّب حظك" button: owner chose not to add it.

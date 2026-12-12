@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { cloud as supabase } from "@/lib/cloud-client";
-import type { Category, PaymentMethod, Product } from "./data";
+import { withSales, type Category, type PaymentMethod, type Product } from "./data";
 
 export type SocialLink = {
   id: string;
@@ -53,7 +53,7 @@ export const useCatalog = create<CatalogState>((set) => ({
     set({ ready: false, error: null });
 
     try {
-      const [pRes, cRes, mRes, sRes, iRes, rRes, stRes] = await Promise.all([
+      const [pRes, cRes, mRes, sRes, iRes, rRes, stRes, soldRes] = await Promise.all([
         supabase.from("products").select("id,name,description,price,old_price,stock,image_url,category_slug,is_active,activation_instructions,activation_images,is_featured,display_order,variant_group,variant_label,variant_sort,variant_primary").eq("is_active", true).order("display_order", { ascending: true }).order("created_at", { ascending: false }),
         supabase.from("categories").select("slug,name,icon,image_url,sort_order").order("sort_order", { ascending: true }),
         supabase.from("payment_methods" as any).select("id,name,account_number,note,image_url,tax,sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
@@ -61,6 +61,7 @@ export const useCatalog = create<CatalogState>((set) => ({
         supabase.from("store_images" as any).select("id,image_url,sort_order").order("sort_order", { ascending: true }),
         supabase.from("reviews" as any).select("id,product_id,customer_name,product_name,rating,comment,created_at").order("created_at", { ascending: false }),
         supabase.from("site_settings" as any).select("key,value"),
+        supabase.rpc("product_sales_counts" as any),
       ]);
 
       const catalogError = [pRes.error, cRes.error].find(Boolean);
@@ -74,7 +75,11 @@ export const useCatalog = create<CatalogState>((set) => ({
       count: 0,
     }));
 
-      const prods: Product[] = ((pRes.data as any[]) || []).map((p) => ({
+      // Sales counts are a nicety: a failed read leaves cards without the counter.
+      const sales: Record<string, number> = {};
+      for (const row of (soldRes.data as any[]) || []) sales[row.product_id] = Number(row.sold) || 0;
+
+      const prods: Product[] = withSales(((pRes.data as any[]) || []).map((p) => ({
       id: p.id,
       name: p.name,
       description: p.description || "",
@@ -92,7 +97,7 @@ export const useCatalog = create<CatalogState>((set) => ({
       variantLabel: p.variant_label || null,
       variantSort: p.variant_sort != null ? Number(p.variant_sort) : 0,
       variantPrimary: p.variant_primary === true,
-    }));
+    })), sales);
 
       for (const c of cats) c.count = prods.filter((p) => p.categorySlug === c.slug).length;
 

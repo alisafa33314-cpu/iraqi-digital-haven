@@ -1,6 +1,6 @@
 import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Languages, User, LayoutDashboard } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, MessageCircle, Send, LogOut, Package, Languages, User, LayoutDashboard, Home, Store, Receipt } from "lucide-react";
 import { toast } from "sonner";
 import { useState, type ReactNode } from "react";
 import { useCart } from "@/lib/cart";
@@ -9,13 +9,16 @@ import { useSession, signOutCustomer, useIsAdmin } from "@/lib/auth";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import { NotificationBell } from "@/components/NotificationBell";
 import { WelcomeSheet } from "@/components/WelcomeSheet";
-export function Layout({ children, filter }: {
+export function Layout({ children, filter, tabBar = true }: {
     children: ReactNode;
+    /** False on pages that pin their own bar to the bottom of the phone screen. */
+    tabBar?: boolean;
     /** On a page that lists products itself, the category strip filters that page instead of leaving it. */
     filter?: { active: string; onChange: (slug: string) => void };
 }) {
     useLanguage();
     const [open, setOpen] = useState(false);
+    const [searching, setSearching] = useState(false);
     const count = useCart((s) => s.items.reduce((a, i) => a + i.qty, 0));
     const pathname = useRouterState({ select: (s) => s.location.pathname });
     const categories = useCatalog((s) => s.categories);
@@ -27,47 +30,39 @@ export function Layout({ children, filter }: {
         { to: "/orders", label: "طلباتي" },
         ...(isAdmin ? [{ to: "/admin", label: "الإدارة" }] : []),
     ];
-    return (<div className="min-h-screen flex flex-col">
+    return (<div className={`min-h-screen flex flex-col ${tabBar ? "pb-[calc(4.25rem+env(safe-area-inset-bottom))] sm:pb-0" : ""}`}>
       {/* Utility bar: announcements + language */}
       <TopBar />
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-        <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center gap-3 md:gap-5">
-          <Link to="/" aria-label="FPI STORE" dir="ltr" className="shrink-0 rounded-md text-[17px] font-bold tracking-tight">
-            FPI<span className="text-primary"> STORE</span>
-          </Link>
-
-          <nav className="hidden xl:flex items-center gap-5 shrink-0">
-            {nav.map((n) => (<Link key={n.to} to={n.to} className={`text-sm transition-colors duration-150 ${pathname === n.to ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}>
-                {t(n.label ?? "")}
-              </Link>))}
-          </nav>
-
-          <HeaderSearch />
-
-          <div className="flex items-center gap-0.5 sm:gap-1 ms-auto shrink-0">
-            <Link to="/search" className={`md:hidden ${iconBtn}`} aria-label={t("بحث")}>
-              <Search className="w-[19px] h-[19px]"/>
-            </Link>
-            <NotificationBell />
-            <Link to="/cart" className={iconBtn} aria-label={t("السلة")}>
-              <ShoppingBag className="w-[19px] h-[19px]"/>
-              {count > 0 && (<span className="price absolute -top-0.5 -end-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground">
-                  {count}
-                </span>)}
-            </Link>
-            <AuthMenu isAdmin={isAdmin}/>
-            <button onClick={() => setOpen(true)} className={`xl:hidden ${iconBtn}`} aria-label={t("القائمة")}>
+      {/* Header: menu + search, centred logo, notifications + cart + account */}
+      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
+        <div className="relative container mx-auto flex h-14 items-center justify-between px-3 sm:px-6">
+          <div className="flex items-center gap-0.5">
+            <button type="button" onClick={() => setOpen(true)} className={iconBtn} aria-label={t("القائمة")}>
               <Menu className="w-[19px] h-[19px]"/>
             </button>
+            <button type="button" onClick={() => setSearching((v) => !v)} aria-expanded={searching} className={iconBtn} aria-label={t("بحث")}>
+              <Search className="w-[19px] h-[19px]"/>
+            </button>
+          </div>
+          <Link to="/" aria-label="FPI STORE" dir="ltr" className="absolute inset-x-0 mx-auto w-fit rounded-md text-[17px] font-extrabold tracking-[0.04em]">
+            FPI<span className="text-primary"> STORE</span>
+          </Link>
+          <div className="relative flex items-center gap-0.5">
+            <Link to="/cart" data-testid="header-cart" className={`${iconBtn} ${tabBar ? "hidden sm:flex" : ""}`} aria-label={t("السلة")}>
+              <ShoppingBag className="w-[19px] h-[19px]"/>
+              {count > 0 && <span className={badge}>{count}</span>}
+            </Link>
+            <span className={tabBar ? "hidden sm:block" : ""}><AuthMenu isAdmin={isAdmin}/></span>
+            <NotificationBell />
           </div>
         </div>
+        {searching && <HeaderSearch onDone={() => setSearching(false)}/>}
       </header>
 
-      {/* Category strip */}
-      {categories.length > 0 && (<nav aria-label={t("الأقسام")} className="border-b border-border">
-          <div className="container mx-auto px-4 sm:px-6 h-12 flex items-center gap-1 overflow-x-auto no-scrollbar">
+      {/* Category filters */}
+      {categories.length > 0 && (<nav aria-label={t("الأقسام")} className="sticky top-14 z-20 border-b border-border bg-background/85 backdrop-blur-xl">
+          <div className="container mx-auto px-4 sm:px-6 h-14 flex items-center gap-2 overflow-x-auto no-scrollbar">
             {filter ? (<button type="button" onClick={() => filter.onChange("all")} aria-pressed={filter.active === "all"} className={`${chip} ${filter.active === "all" ? chipOn : chipOff}`}>{t("الكل")}</button>) : (<Link to="/categories" className={`${chip} ${pathname === "/categories" ? chipOn : chipOff}`}>{t("الكل")}</Link>)}
             {categories.map((c) => {
                 const active = filter ? filter.active === c.slug : pathname === `/category/${c.slug}`;
@@ -78,7 +73,7 @@ export function Layout({ children, filter }: {
         </nav>)}
 
       {/* Mobile drawer */}
-      {open && (<div className="fixed inset-0 z-50 xl:hidden">
+      {open && (<div className="fixed inset-0 z-50">
           <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)}/>
           <div className="absolute end-0 top-0 bottom-0 w-80 max-w-[85%] bg-background border-s border-border p-5 overflow-y-auto">
             <div className="flex items-center justify-between mb-5">
@@ -144,14 +139,17 @@ export function Layout({ children, filter }: {
       </footer>
 
       {/* Floating action buttons: dynamic socials */}
-      <SocialsFloating />
+      <SocialsFloating raised={tabBar}/>
+
+      {tabBar && <TabBar count={count} pathname={pathname} isAdmin={isAdmin}/>}
 
     </div>);
 }
-const iconBtn = "relative w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-foreground/5 hover:text-foreground transition-colors duration-150";
-const chip = "shrink-0 h-8 px-3.5 rounded-lg text-sm inline-flex items-center transition-colors duration-150";
-const chipOn = "bg-foreground/10 font-medium text-foreground";
-const chipOff = "text-muted-foreground hover:text-foreground";
+const iconBtn = "relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-muted-foreground hover:bg-foreground/5 hover:text-foreground transition-colors duration-150";
+const badge = "price absolute -top-0.5 -end-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground";
+const chip = "shrink-0 h-9 px-4 rounded-full border text-sm inline-flex items-center transition-colors duration-150";
+const chipOn = "border-primary bg-primary/15 font-semibold text-foreground";
+const chipOff = "border-border text-muted-foreground hover:text-foreground";
 function TopBar() {
     const { language, setLanguage } = useLanguage();
     const settings = useCatalog((s) => s.settings);
@@ -197,15 +195,15 @@ function SocialsFooter() {
         </a>))}
     </div>);
 }
-function SocialsFloating() {
+function SocialsFloating({ raised }: { raised: boolean }) {
     useLanguage();
     const socials = useCatalog((s) => s.socials);
     const list = socials.length > 0 ? socials : [
         { id: "wa", name: "واتساب", url: "https://wa.me/9647770586502", image_url: null as string | null },
         { id: "tg", name: "تليجرام", url: "https://t.me/FPI101", image_url: null as string | null },
     ];
-    return (<div className="fixed bottom-4 left-2 md:left-4 z-30 flex flex-col gap-2">
-      {list.map((s) => (<a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={t(s.name ?? "")} className="w-11 h-11 rounded-full bg-primary shadow-lg flex items-center justify-center overflow-hidden border-2 border-white/20">
+    return (<div className={`fixed left-2 md:left-4 z-30 flex flex-col gap-2 ${raised ? "bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:bottom-4" : "bottom-4"}`}>
+      {list.map((s) => (<a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={t(s.name ?? "")} className="w-11 h-11 rounded-full bg-primary shadow-lg flex items-center justify-center overflow-hidden border-2 border-foreground/20">
           {s.image_url ? (<img loading="lazy" decoding="async" src={s.image_url} alt={t(s.name ?? "")} className="w-full h-full object-cover"/>) : s.name.includes(t("تليجرام")) || /telegram/i.test(s.url) ? (<Send className="w-6 h-6 text-white"/>) : (<MessageCircle className="w-6 h-6 text-white"/>)}
         </a>))}
     </div>);
@@ -237,20 +235,67 @@ function AuthMenu({ isAdmin }: { isAdmin: boolean }) {
       </button>
       {open && (<>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)}/>
-          <div className="absolute end-0 top-12 z-50 w-56 bg-surface border border-border-strong rounded-xl p-2 space-y-0.5 shadow-lg">
-            <div className="px-2 pb-2 border-b border-border mb-1">
-              <div className="font-bold text-sm truncate">{user.name || t("مستخدم")}</div>
-              <div className="text-[11px] text-muted-foreground truncate" dir="ltr">{user.email}</div>
-            </div>
-            <Link to="/orders" onClick={() => setOpen(false)} className="flex items-center gap-2 px-2 py-2 rounded-lg text-sm hover:bg-surface-2 font-medium">
-              <Package className="w-4 h-4"/>{t(" \u0637\u0644\u0628\u0627\u062A\u064A ")}</Link>
-            {isAdmin && (<Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 px-2 py-2 rounded-lg text-sm hover:bg-surface-2 font-medium">
-                <LayoutDashboard className="w-4 h-4"/>{t("لوحة الإدارة")}</Link>)}
-            <button type="button" onClick={logout} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm hover:bg-surface-2 text-destructive font-medium">
-              <LogOut className="w-4 h-4"/>{t(" \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062E\u0631\u0648\u062C ")}</button>
+          <div className="absolute end-0 top-12 z-50 w-56 bg-surface border border-border-strong rounded-xl p-2 shadow-lg">
+            <AccountPanel isAdmin={isAdmin} onClose={() => setOpen(false)} onLogout={logout}/>
           </div>
         </>)}
     </div>);
+}
+// Signed-in account actions, shown from the header avatar and from the phone tab bar.
+function AccountPanel({ isAdmin, onClose, onLogout }: { isAdmin: boolean; onClose: () => void; onLogout: () => void }) {
+    useLanguage();
+    const user = useSession((s) => s.user);
+    if (!user) return null;
+    return (<div className="space-y-0.5">
+      <div className="px-2 pb-2 border-b border-border mb-1">
+        <div className="font-bold text-sm truncate">{user.name || t("مستخدم")}</div>
+        <div className="text-[11px] text-muted-foreground truncate" dir="ltr">{user.email}</div>
+      </div>
+      <Link to="/orders" onClick={onClose} className="flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 font-medium">
+        <Package className="w-4 h-4"/>{t(" \u0637\u0644\u0628\u0627\u062A\u064A ")}</Link>
+      {isAdmin && (<Link to="/admin" onClick={onClose} className="flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 font-medium">
+          <LayoutDashboard className="w-4 h-4"/>{t("لوحة الإدارة")}</Link>)}
+      <button type="button" onClick={onLogout} className="w-full flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm hover:bg-surface-2 text-destructive font-medium">
+        <LogOut className="w-4 h-4"/>{t(" \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062E\u0631\u0648\u062C ")}</button>
+    </div>);
+}
+// Phone-only bottom navigation: home, store, cart, orders, account.
+function TabBar({ count, pathname, isAdmin }: { count: number; pathname: string; isAdmin: boolean }) {
+    useLanguage();
+    const user = useSession((s) => s.user);
+    const navigate = useNavigate();
+    const [account, setAccount] = useState(false);
+    const on = (id: string) => id === "home" ? pathname === "/"
+        : id === "store" ? /^\/(categor|product|search)/.test(pathname)
+        : id === "cart" ? /^\/(cart|checkout)/.test(pathname)
+        : id === "orders" ? pathname.startsWith("/orders")
+        : pathname.startsWith("/auth") || account;
+    const item = (active: boolean) => `relative mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl text-[11px] transition-colors duration-150 ${active ? "bg-primary/15 font-semibold text-neon" : "text-muted-foreground"}`;
+    const logout = async () => {
+        setAccount(false);
+        await signOutCustomer();
+        toast.success(t("تم تسجيل الخروج"));
+        navigate({ to: "/" });
+    };
+    return (<>
+      {account && user && (<div className="fixed inset-0 z-40 sm:hidden">
+          <div className="absolute inset-0 bg-black/60" onClick={() => setAccount(false)}/>
+          <div role="dialog" aria-label={t("حسابي")} className="absolute inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] rounded-2xl border border-primary/20 bg-surface p-3">
+            <AccountPanel isAdmin={isAdmin} onClose={() => setAccount(false)} onLogout={logout}/>
+          </div>
+        </div>)}
+      <nav aria-label={t("التنقل")} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden">
+        <ul className="grid grid-cols-5 px-2 py-1.5">
+          <li><Link to="/" className={item(on("home"))}><Home className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("الرئيسية")}</Link></li>
+          <li><Link to="/categories" className={item(on("store"))}><Store className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("المتجر")}</Link></li>
+          <li><Link to="/cart" className={item(on("cart"))}><ShoppingBag className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("السلة")}
+              {count > 0 && <span data-testid="tab-cart-count" className="price absolute end-[22%] top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">{count}</span>}
+            </Link></li>
+          <li><Link to="/orders" className={item(on("orders"))}><Receipt className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("طلباتي")}</Link></li>
+          <li>{user ? (<button type="button" onClick={() => setAccount((v) => !v)} aria-expanded={account} className={item(on("me"))}><User className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("حسابي")}</button>) : (<Link to="/auth" className={item(on("me"))}><User className="h-[21px] w-[21px]" strokeWidth={1.7}/>{t("حسابي")}</Link>)}</li>
+        </ul>
+      </nav>
+    </>);
 }
 function DrawerAuthRow({ onNavigate }: {
     onNavigate: () => void;
@@ -276,12 +321,16 @@ export function Container({ children, className = "" }: {
     return <div className={`container mx-auto px-4 ${className}`}>{children}</div>;
 }
 
-function HeaderSearch() {
+// Search row that opens under the header; submitting goes to the search page.
+function HeaderSearch({ onDone }: { onDone: () => void }) {
     useLanguage();
     const navigate = useNavigate();
     const [q, setQ] = useState("");
-    return (<form role="search" onSubmit={(e) => { e.preventDefault(); navigate({ to: "/search", search: q.trim() ? { q: q.trim() } : {} }); }} className="hidden md:flex flex-1 min-w-0 max-w-md relative">
-      <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-muted-foreground pointer-events-none"/>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ابحث عن اشتراك، لعبة، بطاقة…")} className="w-full h-10 rounded-xl bg-surface border border-border ps-10 pe-3 text-sm outline-hidden placeholder:text-muted-foreground focus:border-border-strong transition-colors duration-150"/>
+    return (<form role="search" onSubmit={(e) => { e.preventDefault(); onDone(); navigate({ to: "/search", search: q.trim() ? { q: q.trim() } : {} }); }} className="container mx-auto px-4 pb-3 sm:px-6">
+      <label className="flex h-11 items-center gap-2 rounded-full border border-primary/20 bg-surface px-4 focus-within:border-primary/50 transition-colors duration-150">
+        <Search className="h-4 w-4 shrink-0 text-muted-foreground"/>
+        <input autoFocus type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ابحث عن اشتراك، لعبة، بطاقة…")} className="w-full min-w-0 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"/>
+        {q && (<button type="button" aria-label={t("مسح")} onClick={() => setQ("")} className="shrink-0 text-muted-foreground hover:text-foreground"><X className="h-4 w-4"/></button>)}
+      </label>
     </form>);
 }

@@ -10,10 +10,10 @@ export type ThemeKey =
   | "accent_color";
 
 export const THEME_DEFAULTS: Record<ThemeKey, string> = {
-  primary_color: "#FF1F2E",
-  secondary_color: "#9E0F19",
-  bg_color: "#060607",
-  card_bg: "#111114",
+  primary_color: "#E5484D",
+  secondary_color: "#8F1D22",
+  bg_color: "#070708",
+  card_bg: "#0E0E11",
   text_color: "#FAFAFA",
   accent_color: "#10B981",
 };
@@ -85,12 +85,13 @@ export function themeCssVars(t: Record<ThemeKey, string>): Record<string, string
     "--popover": t.card_bg,
     "--popover-foreground": t.text_color,
     "--surface": t.card_bg,
-    "--surface-2": mix(t.card_bg, light ? "#000000" : "#ffffff", light ? 0.05 : 0.022),
+    // Raised surface carries a trace of the brand colour (#141012 on the default black).
+    "--surface-2": light ? mix(t.card_bg, "#000000", 0.05) : mix(t.card_bg, t.primary_color, 0.03),
     "--primary": t.primary_color,
     "--primary-foreground": readableOn(t.primary_color),
-    "--neon": mix(t.primary_color, "#ffffff", 0.15),
+    "--neon": mix(t.primary_color, "#ffffff", 0.35),
     // Neutral fill for quiet chips and buttons; the secondary colour only tints the brand gradient.
-    "--secondary": mix(t.card_bg, light ? "#000000" : "#ffffff", light ? 0.05 : 0.022),
+    "--secondary": light ? mix(t.card_bg, "#000000", 0.05) : mix(t.card_bg, t.primary_color, 0.03),
     "--secondary-foreground": t.text_color,
     "--accent": t.accent_color,
     "--accent-foreground": readableOn(t.accent_color),
@@ -98,7 +99,7 @@ export function themeCssVars(t: Record<ThemeKey, string>): Record<string, string
     "--muted-foreground": mix(t.text_color, t.bg_color, 0.37),
     "--border": rgba(t.text_color, 0.09),
     "--border-strong": rgba(t.text_color, 0.14),
-    "--input": mix(t.card_bg, light ? "#000000" : "#ffffff", light ? 0.05 : 0.022),
+    "--input": light ? mix(t.card_bg, "#000000", 0.05) : mix(t.card_bg, t.primary_color, 0.03),
     "--ring": t.primary_color,
     "--gradient-brand": `linear-gradient(135deg, ${t.primary_color} 0%, ${t.secondary_color} 100%)`,
   };

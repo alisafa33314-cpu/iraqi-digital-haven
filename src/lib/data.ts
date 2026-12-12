@@ -27,6 +27,8 @@ export type Product = {
   variantLabel?: string | null;
   variantSort?: number;
   variantPrimary?: boolean;
+  /** Units sold in completed orders (whole duration group for a listed variant). */
+  sold?: number;
   // Optional legacy fields, kept for cart-persisted items
   oldPrice?: number;
   bestseller?: boolean;
@@ -53,6 +55,23 @@ export const reviews = [
 
 export const formatIQD = (n: number) =>
   new Intl.NumberFormat(locale()).format(Math.round(n)) + (useLanguage.getState().language === "en" ? " IQD" : " د.ع");
+
+// Catalog fills a stand-in URL when a product has no image; cards show a coloured cover instead.
+export const hasProductImage = (p: Product) => !!p.image && !p.image.includes("placehold.co");
+
+// Whole-number discount from the old price, or 0 when there is none.
+export const discountPercent = (p: Pick<Product, "price" | "oldPrice">) =>
+  p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+
+// Sales shown on a listed card: a duration group counts all its variants together.
+export const withSales = (products: Product[], sales: Record<string, number>): Product[] => {
+  const groups: Record<string, number> = {};
+  for (const p of products) if (p.variantGroup) groups[p.variantGroup] = (groups[p.variantGroup] ?? 0) + (sales[p.id] ?? 0);
+  return products.map((p) => {
+    const sold = p.variantGroup ? groups[p.variantGroup] ?? 0 : sales[p.id] ?? 0;
+    return sold > 0 ? { ...p, sold } : p;
+  });
+};
 
 // Base name of a product that belongs to a duration-variant group
 export const baseProductName = (p: Product) =>

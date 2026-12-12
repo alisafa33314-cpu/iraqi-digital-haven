@@ -93,7 +93,7 @@ function ProductPage() {
     const related = listableProducts(products)
         .filter((p) => p.categorySlug === product.categorySlug && p.id !== product.id && !(product.variantGroup && p.variantGroup === product.variantGroup))
         .slice(0, 4);
-    return (<Layout>
+    return (<Layout tabBar={false}>
       <Container className="py-8 pb-40 md:pb-8">
         <div className="pl-14 md:pl-0">
         <div className="grid md:grid-cols-2 gap-8">

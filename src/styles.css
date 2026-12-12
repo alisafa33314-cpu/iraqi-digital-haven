@@ -39,32 +39,34 @@
 
 :root {
   --radius: 0.75rem;
-  /* Editorial dark: #09090B background, #111115 / #16161C surfaces, hairline borders */
-  --background: oklch(0.115 0.004 286);
+  /* Black & red: #070708 background, #0E0E11 / #141012 surfaces, #E5484D red, hairline borders */
+  --background: oklch(0.129 0.003 286);
   --foreground: oklch(0.985 0 0);
-  --surface: oklch(0.178 0.006 286);
-  --surface-2: oklch(0.203 0.009 286);
-  --card: oklch(0.178 0.006 286);
+  --surface: oklch(0.165 0.006 286);
+  --surface-2: oklch(0.179 0.008 346);
+  --card: oklch(0.165 0.006 286);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.178 0.006 286);
+  --popover: oklch(0.165 0.006 286);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.645 0.25 25);
+  --primary: oklch(0.626 0.193 23);
   --primary-foreground: oklch(0.99 0 0);
-  --neon: oklch(0.66 0.21 26);
-  --secondary: oklch(0.203 0.009 286);
+  --neon: oklch(0.762 0.142 19);
+  --secondary: oklch(0.179 0.008 346);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.21 0.008 286);
   --muted-foreground: oklch(0.705 0.015 286);
   --accent: oklch(0.7 0.15 162);
   --accent-foreground: oklch(0.99 0 0);
-  --destructive: oklch(0.645 0.25 25);
+  --destructive: oklch(0.626 0.193 23);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(1 0 0 / 0.09);
   --border-strong: oklch(1 0 0 / 0.14);
-  --input: oklch(0.203 0.009 286);
-  --ring: oklch(0.645 0.25 25);
+  --input: oklch(0.179 0.008 346);
+  --ring: oklch(0.626 0.193 23);
 
-  --gradient-brand: linear-gradient(135deg, oklch(0.645 0.25 25) 0%, oklch(0.42 0.17 25) 100%);
+  --gradient-brand: linear-gradient(135deg, oklch(0.626 0.193 23) 0%, oklch(0.427 0.149 24) 100%);
+  /* Soft red glow behind cards and the banner */
+  --glow-red: color-mix(in oklab, var(--primary) 22%, transparent);
   --shadow-card: 0 1px 2px oklch(0 0 0 / 0.4);
 }
 
@@ -100,13 +102,21 @@
 
 @utility card-neon {
   background: var(--color-card);
-  border: 1px solid var(--color-border);
-  transition: border-color 150ms ease, background-color 150ms ease;
-  &:hover { border-color: var(--color-border-strong); background: var(--color-surface-2); }
+  border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  &:hover { border-color: color-mix(in oklab, var(--primary) 45%, transparent); box-shadow: 0 10px 34px -18px var(--glow-red); }
 }
 
 @utility card-lift {
   &:hover { transform: translateY(-3px); }
+}
+
+/* Home banner: black-red panel with a red glow in the corner */
+@utility hero-panel {
+  background-color: var(--color-surface-2);
+  background-image: radial-gradient(120% 90% at 85% 0%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 60%);
+  border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent);
+  box-shadow: 0 24px 60px -34px var(--glow-red);
 }
 
 @utility bg-brand { background-image: var(--gradient-brand); }

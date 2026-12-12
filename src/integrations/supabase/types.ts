@@ -1356,6 +1356,13 @@ export type Database = {
           p256dh: string
         }[]
       }
+      product_sales_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          product_id: string
+          sold: number
+        }[]
+      }
       push_public_key: { Args: Record<PropertyKey, never>; Returns: string }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }

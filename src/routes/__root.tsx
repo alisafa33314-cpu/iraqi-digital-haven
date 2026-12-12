@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "FPI STOR | متجر اف بي اي - متجر رقمي عراقي" },
       { name: "description", content: "متجر FPI STOR (متجر اف بي اي) لبيع الاشتراكات الرقمية والحسابات والألعاب بأفضل الأسعار في العراق." },
       { name: "author", content: "FPI STOR" },
-      { name: "theme-color", content: "#09090B" },
+      { name: "theme-color", content: "#070708" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "FPI STORE" },

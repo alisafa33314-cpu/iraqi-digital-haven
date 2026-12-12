@@ -1,56 +1,79 @@
-import { t, useLanguage } from "@/lib/i18n";
+import { t, useLanguage, locale } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
-import { Plus, Check, ChevronLeft } from "lucide-react";
+import { Plus, Minus, Heart, Flame, ChevronLeft } from "lucide-react";
 import { memo } from "react";
 import { useCart } from "@/lib/cart";
 import { useCatalog } from "@/lib/catalog";
-import { baseProductName, formatIQD, type Product } from "@/lib/data";
+import { useFavorites } from "@/lib/favorites";
+import { baseProductName, discountPercent, hasProductImage, type Product } from "@/lib/data";
 import { toast } from "sonner";
 
-// Compact storefront card: logo tile, availability mark, name, plan, price and one action.
-function ProductCardBase({ product }: { product: Product }) {
-    useLanguage();
+const num = (n: number) => new Intl.NumberFormat(locale()).format(Math.round(n));
+// Stable hue per product name for the cover shown when a product has no image.
+const hueOf = (s: string) => Array.from(s).reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+
+// Storefront card: cover image, favourite, discount, name, category, price, add/stepper and real sales count.
+function ProductCardBase({ product, badge }: { product: Product; badge?: string | undefined }) {
+    const language = useLanguage((s) => s.language);
     const add = useCart((s) => s.add);
-    const inCart = useCart((s) => s.items.some((i) => i.product.id === product.id));
+    const setQty = useCart((s) => s.setQty);
+    const remove = useCart((s) => s.remove);
+    const qty = useCart((s) => s.items.find((i) => i.product.id === product.id)?.qty ?? 0);
+    const fav = useFavorites((s) => s.ids.includes(product.id));
+    const toggleFav = useFavorites((s) => s.toggle);
     const categoryName = useCatalog((s) => s.categories.find((c) => c.slug === product.categorySlug)?.name);
     const name = baseProductName(product);
     const soldOut = !product.inStock || product.stock === 0;
-    const lowStock = !soldOut && typeof product.stock === "number" && product.stock <= 5;
-    const plan = product.variantGroup ? t("عرض الخيارات") : categoryName ? t(categoryName) : "";
-    const addToCart = () => {
+    const off = discountPercent(product);
+    const hue = hueOf(name);
+    const plus = () => {
         if (soldOut) return;
-        if (add(product)) toast.success(t("تمت الإضافة إلى السلة"));
+        if (add(product)) { if (qty === 0) toast.success(t("تمت الإضافة إلى السلة")); }
         else toast.error(t("لا يمكن إضافة أكثر من الكمية المتوفرة"));
     };
-    return (<article className="card-neon rounded-2xl p-4 flex flex-col">
-      <Link to="/product/$id" params={{ id: product.id }} className="block rounded-lg">
-        <div className="flex items-start justify-between gap-3">
-          <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-2 text-base font-bold">
-            {product.image ? (<img src={product.image} alt="" loading="lazy" decoding="async" width={56} height={56} className="h-full w-full object-cover"/>) : name.charAt(0)}
-          </span>
-          <span className={`mt-1 inline-flex items-center gap-1.5 text-xs ${soldOut ? "text-muted-foreground" : lowStock ? "text-primary" : "text-accent"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${soldOut ? "bg-muted-foreground" : lowStock ? "bg-primary" : "bg-accent"}`}/>
-            {soldOut ? t("غير متوفر") : lowStock ? <span className="price">{t("متوفر: ")}{product.stock}</span> : t("تسليم فوري")}
-          </span>
+    const minus = () => (qty <= 1 ? remove(product.id) : setQty(product.id, qty - 1));
+    return (<article className="card-neon flex h-full flex-col overflow-hidden rounded-3xl">
+      <div className="relative">
+        <Link to="/product/$id" params={{ id: product.id }} aria-label={t(name)} className="block">
+          {hasProductImage(product) ? (<img src={product.image} alt="" loading="lazy" decoding="async" className="aspect-[1/1.05] w-full object-cover"/>) : (<div className="grid aspect-[1/1.05] w-full place-items-center" style={{ background: `hsl(${hue} 65% 50% / 0.12)` }}>
+              <span aria-hidden className="text-7xl font-bold" style={{ color: `hsl(${hue} 70% 62%)` }}>{name.charAt(0)}</span>
+            </div>)}
+        </Link>
+        <button type="button" onClick={() => toggleFav(product.id)} aria-label={t("المفضلة")} aria-pressed={fav} className="absolute start-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full bg-background/60 backdrop-blur-sm">
+          <Heart className={`h-[17px] w-[17px] ${fav ? "fill-primary text-primary" : "text-foreground"}`}/>
+        </button>
+        {off ? (<span className="price absolute end-2.5 top-2.5 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{t("خصم")} <span dir="ltr">{num(off)}%</span></span>) : badge ? (<span className="absolute bottom-2.5 end-2.5 flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground"><Flame className="h-3.5 w-3.5"/>{badge}</span>) : null}
+      </div>
+      <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-3 sm:px-4 sm:pb-4">
+        <Link to="/product/$id" params={{ id: product.id }} className="block">
+          <h3 className="line-clamp-2 min-h-[2.8em] text-[15px] font-semibold leading-snug">{t(name)}</h3>
+        </Link>
+        {categoryName && (<span className="mt-2 w-fit max-w-full truncate rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">{t(categoryName)}</span>)}
+        <div className="mt-auto pt-4">
+          <div className="price leading-tight">
+            {product.variantGroup && <div className="text-[11px] text-muted-foreground">{t("يبدأ من")}</div>}
+            <span className="inline-flex items-baseline gap-1">
+              <span dir="ltr" className="text-xl font-bold">{num(product.price)}</span>
+              <span className="text-xs text-muted-foreground">{language === "en" ? "IQD" : "د.ع"}</span>
+            </span>
+            {off ? (<div className="text-xs text-muted-foreground"><span dir="ltr" className="line-through">{num(product.oldPrice ?? 0)}</span></div>) : null}
+          </div>
+          <div className="mt-3">
+            {product.variantGroup ? (<Link to="/product/$id" params={{ id: product.id }} className={`${action} bg-primary text-primary-foreground hover:brightness-110`}>
+                {t("الخيارات")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
+              </Link>) : qty > 0 ? (<div className="flex h-10 items-center justify-between rounded-full border border-primary/30 bg-surface-2">
+                <button type="button" aria-label={`${t("إنقاص")}: ${t(name)}`} onClick={minus} className={stepBtn}><Minus className="h-3.5 w-3.5"/></button>
+                <span className="price text-sm font-semibold" data-testid="card-qty">{num(qty)}</span>
+                <button type="button" aria-label={`${t("زيادة")}: ${t(name)}`} onClick={plus} className={stepBtn}><Plus className="h-3.5 w-3.5"/></button>
+              </div>) : (<button type="button" onClick={plus} disabled={soldOut} aria-label={`${t("أضف للسلة")}: ${t(name)}`} className={`${action} ${soldOut ? "cursor-not-allowed bg-foreground/5 text-muted-foreground" : "bg-primary text-primary-foreground hover:brightness-110"}`}>
+                {soldOut ? t("نفدت") : t("أضف")}
+              </button>)}
+          </div>
+          {product.sold ? (<p className="price mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Flame className="h-3.5 w-3.5 text-primary"/>{t("مباع")} {num(product.sold)}</p>) : null}
         </div>
-        <h3 className="mt-4 text-[15px] font-medium leading-snug line-clamp-2">{t(name)}</h3>
-        <p className="mt-1 min-h-5 truncate text-sm text-muted-foreground">{plan}</p>
-      </Link>
-
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-5">
-        <div className="price min-w-0">
-          {product.variantGroup && <div className="text-[11px] text-muted-foreground">{t("يبدأ من")}</div>}
-          <div className="text-lg font-semibold leading-tight">{formatIQD(product.price)}</div>
-          {product.oldPrice ? (<div className="text-xs text-muted-foreground line-through">{formatIQD(product.oldPrice)}</div>) : null}
-        </div>
-        {product.variantGroup ? (<Link to="/product/$id" params={{ id: product.id }} className={`${action} bg-primary text-primary-foreground hover:brightness-110`}>
-            {t("الخيارات")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
-          </Link>) : (<button type="button" onClick={addToCart} disabled={soldOut} aria-label={`${t("أضف للسلة")}: ${t(name)}`} className={`${action} ${soldOut ? "cursor-not-allowed bg-foreground/5 text-muted-foreground" : inCart ? "bg-foreground/10 text-foreground" : "bg-primary text-primary-foreground hover:brightness-110"}`}>
-            {inCart ? <Check className="h-4 w-4"/> : <Plus className="h-4 w-4"/>}
-            {inCart ? t("في السلة") : t("أضف")}
-          </button>)}
       </div>
     </article>);
 }
-const action = "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-medium transition duration-150";
+const action = "inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition duration-150";
+const stepBtn = "grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:text-foreground";
 export const ProductCard = memo(ProductCardBase);
