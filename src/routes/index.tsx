@@ -7,7 +7,7 @@ import { CategoryCard } from "@/components/CategoryCard";
 import { SkeletonGrid, SkeletonCards } from "@/components/Skeleton";
 import { reviews as staticReviews, listableProducts } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog";
-import { ArrowLeft, Star, Shield, Clock } from "lucide-react";
+import { ArrowLeft, Star, Shield, Clock, Zap } from "lucide-react";
 export const Route = createFileRoute("/")({
     head: () => ({
         meta: [
@@ -43,37 +43,41 @@ function Home() {
     const displayedReviews = useMemo(() => (showAllReviews ? allReviews : allReviews.slice(0, 3)), [allReviews, showAllReviews]);
     return (<Layout>
       {/* Hero */}
-      <section>
-        <Container className="pt-12 pb-10 md:pt-20 md:pb-16">
-          <div className="max-w-2xl">
-            <div className="text-xs font-medium text-muted-foreground mb-4 flex items-center gap-2">
-              <span className="w-6 h-px bg-primary"/>{t("متجر رقمي عراقي")}</div>
-            <h1 className="text-4xl md:text-6xl font-bold leading-[1.2] mb-4">{t(" \u0645\u062A\u062C\u0631\u0643 \u0627\u0644\u0631\u0642\u0645\u064A ")}<span className="text-primary">{t("\u0641\u064A \u0627\u0644\u0639\u0631\u0627\u0642")}</span>
-            </h1>
-            <p className="text-muted-foreground text-base md:text-lg mb-7">{t("اشتراكات وألعاب وبطاقات رقمية بالدينار العراقي.")}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/categories" className="h-12 px-6 rounded-lg bg-primary text-primary-foreground font-semibold btn-glow inline-flex items-center gap-2">{t(" \u062A\u0635\u0641\u062D \u0627\u0644\u0645\u062A\u062C\u0631 ")}<ArrowLeft className="w-4 h-4 ltr:rotate-180"/>
-              </Link>
-              <Link to="/how-to-buy" className="h-12 px-6 rounded-lg border border-border-strong font-semibold inline-flex items-center hover:bg-surface-2 transition-colors duration-150">{t(" \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0627\u0621 ")}</Link>
-            </div>
-          </div>
-        </Container>
-
-        {/* Trust strip */}
-        <div className="border-y border-border">
-          <Container>
-            <ul className="grid grid-cols-3">
-              {[
+      <section className="pt-4 md:pt-6">
+        <Container>
+          <div className="hero-panel relative overflow-hidden rounded-3xl border border-border-strong px-5 py-8 md:px-12 md:py-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] items-center">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-2 h-8 px-3 rounded-full bg-background/60 border border-border-strong text-xs font-semibold mb-5">
+                <Zap className="w-3.5 h-3.5 text-primary"/>{t(" \u062A\u0633\u0644\u064A\u0645 \u0641\u0648\u0631\u064A \u2022 \u062E\u062F\u0645\u0629 24/7 ")}</div>
+              <h1 className="text-4xl md:text-6xl leading-[1.25] mb-4">{t(" \u0645\u062A\u062C\u0631\u0643 \u0627\u0644\u0631\u0642\u0645\u064A ")}<br />
+                <span className="text-primary">{t("\u0641\u064A \u0627\u0644\u0639\u0631\u0627\u0642")}</span>
+              </h1>
+              <p className="text-muted-foreground text-base md:text-lg mb-7 max-w-xl">{t(" \u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A\u060C \u062D\u0633\u0627\u0628\u0627\u062A\u060C \u0623\u0644\u0639\u0627\u0628\u060C \u0643\u0641\u062A \u0643\u0627\u0631\u062F \u0648\u062E\u062F\u0645\u0627\u062A \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u2014 \u0628\u0627\u0644\u062F\u064A\u0646\u0627\u0631 \u0627\u0644\u0639\u0631\u0627\u0642\u064A \u0648\u0628\u0623\u0641\u0636\u0644 \u0627\u0644\u0623\u0633\u0639\u0627\u0631. ")}</p>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/categories" className="h-12 px-6 rounded-xl bg-primary text-primary-foreground font-bold btn-glow inline-flex items-center gap-2">{t(" \u062A\u0635\u0641\u062D \u0627\u0644\u0645\u062A\u062C\u0631 ")}<ArrowLeft className="w-4 h-4 ltr:rotate-180"/>
+                </Link>
+                <Link to="/how-to-buy" className="h-12 px-6 rounded-xl bg-background/60 border border-border-strong font-bold inline-flex items-center hover:border-primary/60 transition-colors duration-150">{t(" \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0627\u0621 ")}</Link>
+              </div>
+              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+                {[
             { icon: Clock, label: t("تسليم فوري") },
             { icon: Shield, label: t("دفع آمن") },
             { icon: Star, label: t("خدمة موثوقة") },
-        ].map(({ icon: Icon, label }) => (<li key={label} className="h-12 flex items-center justify-center gap-2 text-xs sm:text-sm text-muted-foreground border-s border-border first:border-s-0">
-                  <Icon className="w-4 h-4 text-primary shrink-0"/>
-                  <span className="truncate">{label}</span>
-                </li>))}
-            </ul>
-          </Container>
-        </div>
+        ].map(({ icon: Icon, label }) => (<li key={label} className="inline-flex items-center gap-1.5">
+                    <Icon className="w-4 h-4 text-primary shrink-0"/>{label}
+                  </li>))}
+              </ul>
+            </div>
+
+            {/* Featured products fan */}
+            <div className="flex items-center justify-center px-2 pb-3" dir="ltr">
+              {(ready ? featured.slice(0, 3) : []).map((p, i) => (<Link key={p.id} to="/product/$id" params={{ id: p.id }} aria-label={t(p.name ?? "")} className={`block w-[36%] max-w-52 aspect-square rounded-2xl overflow-hidden border border-border-strong bg-surface-2 shadow-2xl transition-transform duration-200 hover:-translate-y-1 ${i === 1 ? "relative z-10 scale-115 -mx-[5%]" : i === 0 ? "-rotate-6 translate-y-3" : "rotate-6 translate-y-3"}`}>
+                  <img src={p.image} alt="" fetchPriority={i === 1 ? "high" : "auto"} decoding="async" className="w-full h-full object-cover"/>
+                </Link>))}
+              {!ready && Array.from({ length: 3 }).map((_, i) => (<div key={i} className={`w-[36%] max-w-52 aspect-square rounded-2xl skeleton ${i === 1 ? "relative z-10 scale-115 -mx-[5%]" : i === 0 ? "-rotate-6 translate-y-3" : "rotate-6 translate-y-3"}`}/>))}
+            </div>
+          </div>
+        </Container>
       </section>
 
       {/* Categories */}
@@ -93,14 +97,14 @@ function Home() {
       {/* Promo banner */}
       {settings["promo_enabled"] !== "false" && (settings["promo_title"] || settings["promo_subtitle"]) && (<section className="pb-4">
           <Container>
-            <div className="rounded-xl border border-border bg-surface p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="bg-brand text-primary-foreground rounded-3xl p-7 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div className="min-w-0">
-                {settings["promo_subtitle"] && (<div className="text-primary text-xs font-semibold mb-2">{t(settings["promo_subtitle"])}</div>)}
-                <div className="text-2xl md:text-3xl font-bold leading-snug">
+                {settings["promo_subtitle"] && (<div className="opacity-85 text-sm font-semibold mb-2">{t(settings["promo_subtitle"])}</div>)}
+                <div className="font-display text-2xl md:text-4xl font-extrabold leading-snug">
                   {t(settings["promo_title"] || "")}
                 </div>
               </div>
-              {settings["promo_cta_slug"] && (<Link to="/category/$slug" params={{ slug: settings["promo_cta_slug"] }} className="h-11 px-6 rounded-lg bg-primary text-primary-foreground font-semibold btn-glow shrink-0 inline-flex items-center justify-center">
+              {settings["promo_cta_slug"] && (<Link to="/category/$slug" params={{ slug: settings["promo_cta_slug"] }} className="h-12 px-7 rounded-xl bg-primary-foreground text-primary font-extrabold shrink-0 inline-flex items-center justify-center transition-transform duration-150 hover:-translate-y-0.5">
                   {t(settings["promo_cta_label"] || "اطلب الآن")}
                 </Link>)}
             </div>
@@ -168,8 +172,8 @@ function SectionHeader({ title, subtitle, allTo }: {
 }) {
     useLanguage();
     return (<div className="mb-5 flex items-end justify-between gap-4">
-      <div className="min-w-0">
-        <h2 className="text-xl md:text-2xl font-bold">{t(title ?? "")}</h2>
+      <div className="min-w-0 border-s-4 border-primary ps-3">
+        <h2 className="text-xl md:text-3xl">{t(title ?? "")}</h2>
         {subtitle && <p className="text-sm text-muted-foreground mt-0.5">{t(subtitle ?? "")}</p>}
       </div>
       {allTo && (<Link to={allTo} className="shrink-0 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors duration-150">

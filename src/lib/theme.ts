@@ -10,10 +10,10 @@ export type ThemeKey =
   | "accent_color";
 
 export const THEME_DEFAULTS: Record<ThemeKey, string> = {
-  primary_color: "#E5252A",
-  secondary_color: "#B81D22",
-  bg_color: "#09090B",
-  card_bg: "#111115",
+  primary_color: "#FF1F2E",
+  secondary_color: "#9E0F19",
+  bg_color: "#060607",
+  card_bg: "#111114",
   text_color: "#FAFAFA",
   accent_color: "#10B981",
 };
@@ -96,7 +96,7 @@ export function themeCssVars(t: Record<ThemeKey, string>): Record<string, string
     "--accent-foreground": readableOn(t.accent_color),
     "--muted": mix(t.card_bg, light ? "#000000" : "#ffffff", 0.04),
     "--muted-foreground": mix(t.text_color, t.bg_color, 0.37),
-    "--border": rgba(t.text_color, 0.07),
+    "--border": rgba(t.text_color, 0.09),
     "--border-strong": rgba(t.text_color, 0.14),
     "--input": mix(t.card_bg, light ? "#000000" : "#ffffff", light ? 0.05 : 0.022),
     "--ring": t.primary_color,

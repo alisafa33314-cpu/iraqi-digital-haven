@@ -147,7 +147,7 @@ export function Layout({ children }: {
 }
 const iconBtn = "relative w-10 h-10 shrink-0 rounded-lg flex items-center justify-center text-foreground hover:bg-surface-2 transition-colors duration-150";
 const chip = "shrink-0 h-8 px-3 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors duration-150";
-const chipOn = "bg-foreground text-background";
+const chipOn = "bg-primary text-primary-foreground";
 const chipOff = "text-muted-foreground hover:text-foreground hover:bg-surface-2";
 function TopBar() {
     const { language, setLanguage } = useLanguage();

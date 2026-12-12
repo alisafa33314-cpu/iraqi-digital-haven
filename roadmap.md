@@ -48,3 +48,5 @@
 - [ ] Confirm a new-order alert arrives on the admin's phone after publishing (needs the admin's real device and a published site).
 - [x] Customer alerts at each order stage (received, preparing, completed), opening the order's card; enable-notifications banner on «طلباتي» and checkout.
 - [ ] Confirm a stage alert arrives on a customer's phone after publishing (needs a real device and a published site).
+
+- [x] Storefront redesign v2: vivid colours, imagery-led home opening, stronger product cards, original fonts restored

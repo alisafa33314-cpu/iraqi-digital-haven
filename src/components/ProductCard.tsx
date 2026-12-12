@@ -25,9 +25,9 @@ function ProductCardBase({ product }: { product: Product }) {
         if (add(product)) navigate({ to: "/checkout" });
         else toast.error(t("لا يمكن إضافة أكثر من الكمية المتوفرة"));
     };
-    return (<div className="card-neon rounded-xl overflow-hidden flex flex-col">
+    return (<div className="card-neon card-lift rounded-2xl overflow-hidden flex flex-col">
       <Link to="/product/$id" params={{ id: product.id }} className="relative aspect-square overflow-hidden bg-surface-2 block">
-        <img src={product.image} alt={t(product.name ?? "")} loading="lazy" decoding="async" className="w-full h-full object-contain"/>
+        <img src={product.image} alt={t(product.name ?? "")} loading="lazy" decoding="async" className="w-full h-full object-cover"/>
         {discount > 0 && (<span className="price absolute top-2 start-2 px-1.5 py-0.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold" dir="ltr">-{discount}%</span>)}
         {soldOut && (<div className="absolute inset-0 bg-background/75 flex items-center justify-center">
             <span className="px-3 py-1 rounded-md bg-surface border border-border-strong font-medium text-xs">{t("غير متوفر")}</span>
@@ -43,19 +43,19 @@ function ProductCardBase({ product }: { product: Product }) {
         <div className="mt-auto">
           {product.variantGroup && <div className="text-[11px] text-muted-foreground">{t("يبدأ من")}</div>}
           <div className="price flex items-baseline gap-2 flex-wrap">
-            <span className="font-bold text-base sm:text-lg">{formatIQD(product.price)}</span>
+            <span className="font-bold text-base sm:text-lg text-primary">{formatIQD(product.price)}</span>
             {product.oldPrice && (<span className="text-xs text-muted-foreground line-through">{formatIQD(product.oldPrice)}</span>)}
           </div>
         </div>
         {product.variantGroup ? (<Link to="/product/$id" params={{ id: product.id }} className={quietBtn}>
             {t("عرض الخيارات")}</Link>) : (<div className="flex gap-2">
             <button onClick={orderNow} disabled={soldOut} className={`flex-1 min-w-0 ${quietBtn}`}>
-              <Zap className="w-3.5 h-3.5 text-primary shrink-0"/><span className="truncate">{t("اطلب الآن")}</span></button>
+              <Zap className="w-4 h-4 shrink-0"/><span className="truncate">{t("اطلب الآن")}</span></button>
             <button onClick={addToCart} disabled={soldOut} aria-label={t("أضف للسلة")} className="w-10 h-10 shrink-0 rounded-lg border border-border-strong flex items-center justify-center disabled:opacity-40 hover:bg-surface-2 transition-colors duration-150">
               <ShoppingCart className="w-4 h-4"/></button>
           </div>)}
       </div>
     </div>);
 }
-const quietBtn = "h-10 rounded-lg bg-surface-2 border border-border-strong text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40 hover:bg-primary hover:border-primary hover:text-primary-foreground transition-colors duration-150";
+const quietBtn = "h-10 rounded-lg bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center gap-1.5 disabled:opacity-40 hover:brightness-110 transition duration-150";
 export const ProductCard = memo(ProductCardBase);
