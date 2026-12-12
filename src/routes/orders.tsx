@@ -208,7 +208,8 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
 }) {
     useLanguage();
     const reviewedIds = useReviewedOrders((s) => s.ids);
-    const [collapsed, setCollapsed] = useState(false);
+    // الطلب المكتمل يبدأ مطوياً ويفتح بالضغط عليه
+    const [collapsed, setCollapsed] = useState(o.status === "completed");
     const [showSteps, setShowSteps] = useState(false);
     // طلب مفتوح من إشعار يظهر مفتوحاً دائماً
     useEffect(() => { if (highlight) setCollapsed(false); }, [highlight]);
@@ -236,9 +237,10 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
         imgs: string[];
     }[];
     return (<div id={`order-${o.id}`} data-highlight={highlight ? "true" : undefined} className={cn("card-neon rounded-2xl p-5 scroll-mt-24 transition-shadow duration-500", highlight && "ring-2 ring-primary shadow-lg shadow-primary/40")}>
-      <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3", !collapsed && "mb-4")}>
+      <div data-testid="order-header" onClick={() => setCollapsed((v) => !v)} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 cursor-pointer", !collapsed && "mb-4")}>
         <div className="min-w-0">
-          <button type="button" dir="ltr" aria-label={t("نسخ رقم الطلب")} onClick={async () => {
+          <button type="button" dir="ltr" aria-label={t("نسخ رقم الطلب")} onClick={async (e) => {
+            e.stopPropagation();
             const number = o.id.slice(0, 8).toUpperCase();
             try {
                 await navigator.clipboard.writeText(number);
@@ -257,7 +259,7 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
           <span data-testid="order-status" className={`text-xs px-3 py-1.5 rounded-lg border font-bold ${STATUS_STYLES[o.status] || ""}`}>
             {t((STATUS_AR[o.status] || o.status) ?? "")}
           </span>
-          <button type="button" aria-expanded={!collapsed} aria-controls={`order-body-${o.id}`} aria-label={collapsed ? t("عرض تفاصيل الطلب") : t("طي الطلب")} onClick={() => setCollapsed((v) => !v)} className="w-9 h-9 rounded-lg border border-border bg-surface-2 inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+          <button type="button" aria-expanded={!collapsed} aria-controls={`order-body-${o.id}`} aria-label={collapsed ? t("عرض تفاصيل الطلب") : t("طي الطلب")} onClick={(e) => { e.stopPropagation(); setCollapsed((v) => !v); }} className="w-9 h-9 rounded-lg border border-border bg-surface-2 inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
             <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", !collapsed && "rotate-180")}/>
           </button>
         </div>
