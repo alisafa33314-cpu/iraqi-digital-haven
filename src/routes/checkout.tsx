@@ -222,7 +222,7 @@ function CheckoutPage() {
     };
     if (access.state !== "allowed") return (<Layout><Container className="py-10">
       <h1 className="text-2xl font-black mb-5">{t("إتمام الطلب")}</h1>
-      <p role={access.state === "checking" ? "status" : "alert"} className={access.state === "checking" ? "text-muted-foreground" : "text-destructive"}>{t(access.state === "checking" ? "جاري التحقق من إمكانية الدفع…" : access.state === "blocked" ? "عذراً، لا يمكنك إتمام الطلب" : "تعذر التحقق من إمكانية الدفع. حاول مرة ثانية")}</p>
+      {access.state !== "checking" && <p role="alert" className="text-destructive">{t(access.state === "blocked" ? "عذراً، لا يمكنك إتمام الطلب" : "تعذر التحقق من إمكانية الدفع. حاول مرة ثانية")}</p>}
       {access.state === "error" && <button type="button" onClick={() => void access.refresh()} className="mt-4 underline">{t("إعادة المحاولة")}</button>}
     </Container></Layout>);
     return (<Layout>
