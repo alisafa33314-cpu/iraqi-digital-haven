@@ -896,5 +896,12 @@
   "المدة تبدأ من استخدام الزبون للكود، وبعدها ينتهي الرصيد الباقي منه.": "The duration starts when the customer redeems the code. Its remaining balance expires afterwards.",
   "بدون مدة يعني الكود والرصيد ما ينتهون. كل كود يُستخدم مرة واحدة.": "No duration means the code and balance never expire. Each code works once.",
   "انتهت صلاحية كود التعبئة": "This top-up code has expired",
-  "منتهي": "Expired"
+  "منتهي": "Expired",
+  "صورة باركود الدفع (اختياري)": "Payment barcode image (optional)",
+  "ارفع الباركود الخاص بحسابك؛ يظهر للزبون عند اختيار وسيلة الدفع.": "Upload your account’s payment barcode; customers see it when selecting this payment method.",
+  "إزالة الباركود": "Remove barcode",
+  "امسح الباركود للدفع": "Scan the barcode to pay",
+  "فتح صورة الباركود بحجم كامل": "Open the full-size barcode image",
+  "باركود الدفع": "Payment barcode",
+  "اضغط على الصورة لفتحها بحجم كامل، ثم أرفق إيصال الدفع بعد التحويل.": "Tap the image to open it full-size, then attach your payment receipt after transferring."
 }

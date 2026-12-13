@@ -47,10 +47,11 @@ type AdminOrder = {
         unit_price: number;
     }[];
 };
-function ImagePicker({ value, onChange, folder }: {
+function ImagePicker({ value, onChange, folder, contain = false }: {
     value: string;
     onChange: (url: string) => void;
     folder: string;
+    contain?: boolean;
 }) {
     useLanguage();
     const [busy, setBusy] = useState(false);
@@ -75,7 +76,7 @@ function ImagePicker({ value, onChange, folder }: {
         {busy ? t("جاري الرفع…") : t("رفع من الجهاز")}
         <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handle(e.target.files[0])}/>
       </label>
-      {value && <img loading="lazy" decoding="async" src={value} alt="" className="w-24 h-24 rounded-lg object-cover border border-border"/>}
+      {value && <img loading="lazy" decoding="async" src={value} alt="" className={`w-24 h-24 rounded-lg border border-border ${contain ? "object-contain bg-white p-1" : "object-cover"}`}/>}
     </div>);
 }
 function AdminPage() {
@@ -1245,12 +1246,13 @@ type PMForm = {
     account_number: string;
     note: string;
     image_url: string;
+    barcode_url: string;
     tax: string; // percent (0-100)
     sort_order: string;
     is_active: boolean;
 };
 const emptyPM: PMForm = {
-    id: null, name: "", account_number: "", note: "", image_url: "", tax: "0", sort_order: "0", is_active: true,
+    id: null, name: "", account_number: "", note: "", image_url: "", barcode_url: "", tax: "0", sort_order: "0", is_active: true,
 };
 function PaymentMethodsManager({ adminCode, methods, onChange }: {
     adminCode: string;
@@ -1261,7 +1263,7 @@ function PaymentMethodsManager({ adminCode, methods, onChange }: {
     const [editing, setEditing] = useState<PMForm | null>(null);
     const startEdit = (m: PaymentMethod) => setEditing({
         id: m.id, name: m.name, account_number: m.number, note: m.note || "",
-        image_url: m.image_url || "", tax: String(Math.round((m.tax || 0) * 100)),
+        image_url: m.image_url || "", barcode_url: m.barcode_url || "", tax: String(Math.round((m.tax || 0) * 100)),
         sort_order: "0", is_active: true,
     });
     const remove = async (id: string, name: string) => {
@@ -1317,13 +1319,14 @@ function PMEditor({ form, adminCode, onClose, onSaved }: {
         if (!f.name.trim() || !f.account_number.trim())
             return toast.error(t("أدخل الاسم ورقم الحساب"));
         setBusy(true);
-        const { error } = await supabase.rpc("admin_upsert_payment_method" as any, {
+        const { error } = await supabase.rpc("admin_upsert_payment_method_v2" as any, {
             _code: adminCode,
             _id: f.id,
             _name: f.name.trim(),
             _account_number: f.account_number.trim(),
             _note: f.note.trim() || null,
             _image_url: f.image_url.trim() || null,
+            _barcode_url: f.barcode_url.trim() || null,
             _tax: (Number(f.tax) || 0) / 100,
             _sort_order: Number(f.sort_order) || 0,
             _is_active: f.is_active,
@@ -1350,6 +1353,13 @@ function PMEditor({ form, adminCode, onClose, onSaved }: {
           <Field label={t("صورة الشعار")}>
             <ImagePicker value={f.image_url} onChange={(url) => setF({ ...f, image_url: url })} folder="payments"/>
           </Field>
+          <div data-testid="payment-barcode-editor">
+            <Field label={t("صورة باركود الدفع (اختياري)")}>
+              <ImagePicker value={f.barcode_url} onChange={(url) => setF({ ...f, barcode_url: url })} folder="payment-barcodes" contain/>
+            </Field>
+            <p className="mt-2 text-xs text-muted-foreground">{t("ارفع الباركود الخاص بحسابك؛ يظهر للزبون عند اختيار وسيلة الدفع.")}</p>
+            {f.barcode_url && <button type="button" onClick={() => setF({ ...f, barcode_url: "" })} className="mt-2 text-xs text-destructive font-bold">{t("إزالة الباركود")}</button>}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t("ضريبة % (0 = بدون)")}>
               <input type="number" value={f.tax} onChange={(e) => setF({ ...f, tax: e.target.value })} className={inputCls} dir="ltr"/>

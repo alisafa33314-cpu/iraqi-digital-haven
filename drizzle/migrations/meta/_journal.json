@@ -253,6 +253,13 @@
       "when": 1797117362551,
       "tag": "0035_verify_wallet_duration_start",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797179929108,
+      "tag": "0036_payment_method_barcode",
+      "breakpoints": true
     }
   ]
 }

@@ -105,3 +105,8 @@
 
 - [x] Add a per-code choice: duration starts at creation or redemption, preserving old codes.
 - [x] Verify deadlines, expired-code handling and admin creation on desktop and phone; simulated UI codes and rolled-back database checks only.
+
+# Payment barcode
+
+- [x] Add an optional barcode image per payment method, admin upload/edit/remove, and full-code checkout display.
+- [x] Verify upload/remove/save payload and customer display with and without barcode on desktop and phone using simulated requests; real barcode/payment awaits the owner.

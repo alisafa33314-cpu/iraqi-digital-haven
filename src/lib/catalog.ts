@@ -56,7 +56,7 @@ export const useCatalog = create<CatalogState>((set) => ({
       const [pRes, cRes, mRes, sRes, iRes, rRes, stRes, soldRes] = await Promise.all([
         supabase.from("products").select("id,name,description,price,old_price,stock,image_url,category_slug,is_active,activation_instructions,activation_images,is_featured,display_order,variant_group,variant_label,variant_sort,variant_primary").eq("is_active", true).order("display_order", { ascending: true }).order("created_at", { ascending: false }),
         supabase.from("categories").select("slug,name,icon,image_url,sort_order").order("sort_order", { ascending: true }),
-        supabase.from("payment_methods" as any).select("id,name,account_number,note,image_url,tax,sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
+        supabase.from("payment_methods" as any).select("id,name,account_number,note,image_url,barcode_url,tax,sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
         supabase.from("social_links" as any).select("id,name,image_url,url,sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
         supabase.from("store_images" as any).select("id,image_url,sort_order").order("sort_order", { ascending: true }),
         supabase.from("reviews" as any).select("id,product_id,customer_name,product_name,rating,comment,created_at").order("created_at", { ascending: false }),
@@ -107,6 +107,7 @@ export const useCatalog = create<CatalogState>((set) => ({
       number: m.account_number,
       note: m.note,
       image_url: m.image_url,
+      barcode_url: m.barcode_url,
       tax: Number(m.tax) || 0,
     }));
 

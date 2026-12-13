@@ -360,6 +360,13 @@ function CheckoutPage() {
                     </div>
                   </div>
                   {selected.note && (<div className="text-xs text-yellow-400">📌 {t(selected.note)}</div>)}
+                  {selected.barcode_url && (<div data-testid="payment-barcode" className="border-t border-border pt-4 text-center space-y-2">
+                    <p className="font-bold text-sm">{t("امسح الباركود للدفع")}</p>
+                    <a href={selected.barcode_url} target="_blank" rel="noopener noreferrer" className="block mx-auto w-full max-w-64" aria-label={t("فتح صورة الباركود بحجم كامل")}>
+                      <img src={selected.barcode_url} alt={t("باركود الدفع") + " — " + t(selected.name)} width={256} height={256} loading="lazy" decoding="async" className="aspect-square w-full rounded-xl bg-white p-3 object-contain"/>
+                    </a>
+                    <p className="text-xs text-muted-foreground">{t("اضغط على الصورة لفتحها بحجم كامل، ثم أرفق إيصال الدفع بعد التحويل.")}</p>
+                  </div>)}
                 </div>)}
             </div>
 

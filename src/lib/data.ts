@@ -43,6 +43,7 @@ export type PaymentMethod = {
   number: string;
   note?: string | null;
   image_url?: string | null;
+  barcode_url?: string | null;
   tax?: number;
 };
 

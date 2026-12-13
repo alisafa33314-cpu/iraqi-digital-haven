@@ -494,6 +494,7 @@ export type Database = {
       payment_methods: {
         Row: {
           account_number: string
+          barcode_url: string | null
           created_at: string
           id: string
           image_url: string | null
@@ -507,6 +508,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_number: string
+          barcode_url?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
@@ -519,6 +521,7 @@ export type Database = {
         }
         Update: {
           account_number?: string
+          barcode_url?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
@@ -1374,6 +1377,21 @@ export type Database = {
       admin_upsert_payment_method: {
         Args: {
           _account_number: string
+          _code: string
+          _id: string
+          _image_url: string
+          _is_active: boolean
+          _name: string
+          _note: string
+          _sort_order: number
+          _tax: number
+        }
+        Returns: string
+      }
+      admin_upsert_payment_method_v2: {
+        Args: {
+          _account_number: string
+          _barcode_url: string
           _code: string
           _id: string
           _image_url: string
