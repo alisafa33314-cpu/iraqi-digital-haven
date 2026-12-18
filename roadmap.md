@@ -4,6 +4,7 @@
 
 - [x] Confirm the two recently unavailable Netflix products still exist; remove availability filtering from the shared catalog and sitemap without changing stored availability.
 - [x] Verify both real Netflix products remain visible after reload, their detail pages open with disabled purchase, and the shared catalog regression test passes.
+- [x] Put available products first and unavailable ones last in storefront listings (home grid, shelves, category, search), keeping unavailable products visible.
 
 # Blocked customer checkout
 

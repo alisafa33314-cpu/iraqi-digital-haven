@@ -78,9 +78,17 @@ export const withSales = (products: Product[], sales: Record<string, number>): P
 export const baseProductName = (p: Product) =>
   p.variantLabel ? p.name.split(" — ")[0] : p.name;
 
-// Products shown in listings: hide secondary duration variants
+// A product can be bought when it is listed and still has stock; the card uses the same rule.
+export const isAvailable = (p: Pick<Product, "inStock" | "stock">) => p.inStock !== false && p.stock !== 0;
+
+// Listings put available products first; unavailable ones stay visible at the end.
+export const availableFirst = (a: Product, b: Product) => Number(isAvailable(b)) - Number(isAvailable(a));
+
+export const sortByAvailability = (products: Product[]) => [...products].sort(availableFirst);
+
+// Products shown in listings: hide secondary duration variants, available first
 export const listableProducts = (products: Product[]) =>
-  products.filter((p) => !p.variantGroup || p.variantPrimary);
+  sortByAvailability(products.filter((p) => !p.variantGroup || p.variantPrimary));
 
 // All duration variants of a product, ordered
 export const variantsOf = (products: Product[], p: Product) =>

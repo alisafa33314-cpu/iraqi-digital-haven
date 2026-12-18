@@ -5,7 +5,7 @@ import { memo } from "react";
 import { useCart } from "@/lib/cart";
 import { useCatalog } from "@/lib/catalog";
 import { useFavorites } from "@/lib/favorites";
-import { baseProductName, discountPercent, hasProductImage, type Product } from "@/lib/data";
+import { baseProductName, discountPercent, hasProductImage, isAvailable, type Product } from "@/lib/data";
 import { toast } from "sonner";
 
 const num = (n: number) => new Intl.NumberFormat(locale()).format(Math.round(n));
@@ -24,7 +24,7 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
     const toggleFav = useFavorites((s) => s.toggle);
     const categoryName = useCatalog((s) => s.categories.find((c) => c.slug === product.categorySlug)?.name);
     const name = baseProductName(product);
-    const soldOut = !product.inStock || product.stock === 0;
+    const soldOut = !isAvailable(product);
     const off = discountPercent(product);
     const hue = hueOf(name);
     const plus = () => {

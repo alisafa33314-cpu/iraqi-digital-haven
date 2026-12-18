@@ -6,7 +6,7 @@ import { Layout, Container } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { SkeletonGrid, SkeletonCards, productGrid } from "@/components/Skeleton";
-import { reviews as staticReviews, listableProducts, discountPercent, type Product } from "@/lib/data";
+import { reviews as staticReviews, listableProducts, discountPercent, availableFirst, type Product } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
 import { useCatalog } from "@/lib/catalog";
 import { Star, ShieldCheck, BadgeCheck, Zap, Flame, Percent, Heart, type LucideIcon } from "lucide-react";
@@ -42,8 +42,8 @@ function Home() {
     const listable = useMemo(() => listableProducts(products), [products]);
     const list = useMemo(() => listable.filter((p) => category === "all" || p.categorySlug === category), [listable, category]);
     // Shelves use real numbers: completed sales and the saving against the old price.
-    const best = useMemo(() => listable.filter((p) => (p.sold ?? 0) > 0).sort((a, b) => (b.sold ?? 0) - (a.sold ?? 0)).slice(0, 4), [listable]);
-    const offers = useMemo(() => listable.filter((p) => discountPercent(p) > 0).sort((a, b) => discountPercent(b) - discountPercent(a)).slice(0, 8), [listable]);
+    const best = useMemo(() => listable.filter((p) => (p.sold ?? 0) > 0).sort((a, b) => availableFirst(a, b) || (b.sold ?? 0) - (a.sold ?? 0)).slice(0, 4), [listable]);
+    const offers = useMemo(() => listable.filter((p) => discountPercent(p) > 0).sort((a, b) => availableFirst(a, b) || discountPercent(b) - discountPercent(a)).slice(0, 8), [listable]);
     const favourites = useMemo(() => listable.filter((p) => favIds.includes(p.id)), [listable, favIds]);
     const title = category === "all" ? "كل المنتجات" : categories.find((c) => c.slug === category)?.name ?? "";
     // Category filter lives in the URL; choosing one scrolls to the product list.
