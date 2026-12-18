@@ -1228,7 +1228,7 @@ function ProductEditor({ form, categories, adminCode, onClose, onSaved }: {
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={f.is_featured} onChange={(e) => setF({ ...f, is_featured: e.target.checked })} className="accent-primary"/>{t(" \u0639\u0631\u0636 \u0641\u064A \u0627\u0644\u0635\u0641\u062D\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629 ")}</label>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} className="accent-primary"/>{t(" \u0645\u062A\u0648\u0641\u0631 (\u064A\u0638\u0647\u0631 \u0644\u0644\u0632\u0628\u0627\u0626\u0646) ")}</label>
+            <input type="checkbox" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} className="accent-primary"/>{t("متوفر للشراء (يبقى ظاهراً عند عدم التوفر)")}</label>
         </div>
         <div className="flex gap-2 mt-5">
           <button onClick={save} disabled={busy} className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold btn-glow disabled:opacity-60">

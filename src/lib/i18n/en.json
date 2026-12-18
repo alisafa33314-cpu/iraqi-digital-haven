@@ -184,6 +184,7 @@
   "ترتيب الظهور (الأصغر يظهر أولاً)": "Display order (lowest first)",
   "عرض في الصفحة الرئيسية": "Show on home page",
   "متوفر (يظهر للزبائن)": "Available (visible to customers)",
+  "متوفر للشراء (يبقى ظاهراً عند عدم التوفر)": "Available to buy (stays visible when unavailable)",
   "جاري الحفظ…": "Saving…",
   "حفظ": "Save",
   "حذف طريقة الدفع \"": "Delete payment method “",

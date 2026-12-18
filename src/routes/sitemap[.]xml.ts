@@ -23,7 +23,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             const sb = createClient(url, key, { auth: { persistSession: false } });
             const [cats, prods] = await Promise.all([
               sb.from("categories").select("slug").eq("is_active", true),
-              sb.from("products").select("id, updated_at").eq("is_active", true),
+              sb.from("products").select("id, updated_at"),
             ]);
             for (const c of cats.data ?? []) {
               entries.push({ path: `/category/${c.slug}`, changefreq: "weekly", priority: "0.8" });

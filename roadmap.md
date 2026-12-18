@@ -1,5 +1,10 @@
 # Language
 
+# Unavailable products
+
+- [x] Confirm the two recently unavailable Netflix products still exist; remove availability filtering from the shared catalog and sitemap without changing stored availability.
+- [x] Verify both real Netflix products remain visible after reload, their detail pages open with disabled purchase, and the shared catalog regression test passes.
+
 # Blocked customer checkout
 
 - [x] Reduce repeated eligibility waits during cart-to-checkout navigation and verify allowed/blocked behaviour.
