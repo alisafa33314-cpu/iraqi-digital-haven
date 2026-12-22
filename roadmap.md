@@ -116,3 +116,9 @@
 
 - [x] Add an optional barcode image per payment method, admin upload/edit/remove, and full-code checkout display.
 - [x] Verify upload/remove/save payload and customer display with and without barcode on desktop and phone using simulated requests; real barcode/payment awaits the owner.
+
+# Item 6: listing filters and descriptive product URLs
+
+- [ ] Add composable availability, price, duration, category and search controls with Arabic reset/empty state.
+- [ ] Share deterministic descriptive product URLs across links; preserve UUID access and actual-name metadata.
+- [ ] Verify filter composition, mobile layout, UUID/slug routes and build/tests without changing store data.

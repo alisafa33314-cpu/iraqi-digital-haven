@@ -3,6 +3,8 @@ import entertainmentAsset from "@/assets/storefront-entertainment.png.asset.json
 import { useState, useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
+import { ProductFilters, EmptyProducts } from "@/components/ProductFilters";
+import { listingSearch, filterProducts, durationOptions, type ListingSearch } from "@/lib/product-listing";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { SkeletonGrid, SkeletonCards, productGrid } from "@/components/Skeleton";
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/")({
         {property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}],
         links: [{ rel: "canonical", href: "https://fpistor.com/" }],
     }),
-    validateSearch: (s: Record<string, unknown>): { cat?: string } => (typeof s["cat"] === "string" && s["cat"] ? { cat: s["cat"] } : {}),
+    validateSearch: listingSearch,
     component: Home,
 });
 function Home() {
@@ -40,7 +42,11 @@ function Home() {
     const category = search.cat && categories.some((c) => c.slug === search.cat) ? search.cat : "all";
     const favIds = useFavorites((s) => s.ids);
     const listable = useMemo(() => listableProducts(products), [products]);
-    const list = useMemo(() => listable.filter((p) => category === "all" || p.categorySlug === category), [listable, category]);
+    const language = useLanguage((s) => s.language);
+    const list = useMemo(() => filterProducts(products, categories, search), [products, categories, search, language]);
+    const durations = useMemo(() => durationOptions(products), [products]);
+    const updateFilters = (patch: ListingSearch) => { void navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true, resetScroll: false }); };
+    const resetFilters = () => { void navigate({ to: ".", search: {}, replace: true, resetScroll: false }); };
     // Shelves use real numbers: completed sales and the saving against the old price.
     const best = useMemo(() => listable.filter((p) => (p.sold ?? 0) > 0).sort((a, b) => availableFirst(a, b) || (b.sold ?? 0) - (a.sold ?? 0)).slice(0, 4), [listable]);
     const offers = useMemo(() => listable.filter((p) => discountPercent(p) > 0).sort((a, b) => availableFirst(a, b) || discountPercent(b) - discountPercent(a)).slice(0, 8), [listable]);
@@ -48,7 +54,7 @@ function Home() {
     const title = category === "all" ? "كل المنتجات" : categories.find((c) => c.slug === category)?.name ?? "";
     // Category filter lives in the URL; choosing one scrolls to the product list.
     const jump = (slug: string) => {
-        void navigate({ to: ".", search: slug === "all" ? {} : { cat: slug }, replace: true, resetScroll: false });
+        updateFilters({ cat: slug === "all" ? undefined : slug });
         document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     const allReviews = useMemo(() => [
@@ -116,17 +122,18 @@ function Home() {
         </section>)}
 
       {/* Shelves: only on the unfiltered home */}
-      {ready && category === "all" && (<>
+      {ready && category === "all" && !search.q && !search.available && !search.sort && !search.duration && (<>
           <Shelf title={t("الأكثر مبيعاً")} icon={Flame} items={best} badge={t("الأكثر طلباً")}/>
           <Shelf title={t("العروض")} icon={Percent} items={offers}/>
           <Shelf title={t("المفضلة")} icon={Heart} items={favourites}/>
         </>)}
 
       {/* Products */}
-      <section id="products" className="scroll-mt-32 py-12 sm:py-16">
+      <section id="products" data-testid="store-listing" className="scroll-mt-32 py-12 sm:py-16">
         <Container className="sm:px-6">
           <SectionHeader title={t(title)} hint={ready ? `${list.length}${t(" \u0645\u0646\u062A\u062C")}` : undefined}/>
-          {!ready ? (<SkeletonGrid count={8}/>) : list.length === 0 ? (<p className="card-neon rounded-3xl p-10 text-center text-muted-foreground">{t("لا توجد منتجات مطابقة. جرّب قسماً آخر.")}</p>) : (<div className={productGrid}>
+          <ProductFilters search={search} durations={durations} onChange={updateFilters} onReset={resetFilters}/>
+          {!ready ? (<SkeletonGrid count={8}/>) : list.length === 0 ? (<EmptyProducts/>) : (<div className={productGrid}>
               {list.map((p) => (<ProductCard key={p.id} product={p}/>))}
             </div>)}
         </Container>

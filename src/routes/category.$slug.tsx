@@ -1,12 +1,15 @@
 import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
+import { ProductFilters, EmptyProducts } from "@/components/ProductFilters";
+import { listingSearch, filterProducts, durationOptions, type ListingSearch } from "@/lib/product-listing";
 import { ProductCard } from "@/components/ProductCard";
 import { SkeletonGrid, productGrid } from "@/components/Skeleton";
 import { useCatalog } from "@/lib/catalog";
 import { listableProducts } from "@/lib/data";
 import { useMemo } from "react";
 export const Route = createFileRoute("/category/$slug")({
+    validateSearch: listingSearch,
     component: CategoryPage,
     errorComponent: () => (<Layout><Container className="py-20 text-center">{t("\u062D\u062F\u062B \u062E\u0637\u0623")}</Container></Layout>),
     head: ({ params }) => ({
@@ -21,13 +24,19 @@ export const Route = createFileRoute("/category/$slug")({
     }),
 });
 function CategoryPage() {
-    useLanguage();
+    const language = useLanguage((s) => s.language);
+    const search = Route.useSearch();
+    const navigate = Route.useNavigate();
+    const updateFilters = (patch: ListingSearch) => { void navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true, resetScroll: false }); };
+    const resetFilters = () => { void navigate({ to: ".", search: {}, replace: true, resetScroll: false }); };
     const { slug } = Route.useParams();
     const categories = useCatalog((s) => s.categories);
     const products = useCatalog((s) => s.products);
     const ready = useCatalog((s) => s.ready);
     const cat = useMemo(() => categories.find((c) => c.slug === slug), [categories, slug]);
-    const items = useMemo(() => listableProducts(products).filter((p) => p.categorySlug === slug), [products, slug]);
+    const categoryProducts = useMemo(() => products.filter((p) => p.categorySlug === slug), [products, slug]);
+    const items = useMemo(() => filterProducts(categoryProducts, categories, { ...search, cat: slug }), [categoryProducts, categories, search, slug, language]);
+    const durations = useMemo(() => durationOptions(categoryProducts), [categoryProducts]);
     if (!cat) {
         return (<Layout>
         <Container className="py-20 text-center">
@@ -44,7 +53,8 @@ function CategoryPage() {
             <div className="text-sm text-muted-foreground">{items.length}{t(" \u0645\u0646\u062A\u062C")}</div>
           </div>
         </div>
-        {!ready ? (<SkeletonGrid count={8}/>) : items.length === 0 ? (<div className="text-center py-20 text-muted-foreground">{t(" \u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0646\u062A\u062C\u0627\u062A \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0642\u0633\u0645 \u062D\u0627\u0644\u064A\u0627\u064B. ")}</div>) : (<div className={productGrid}>
+        <ProductFilters search={search} durations={durations} onChange={updateFilters} onReset={resetFilters}/>
+        {!ready ? (<SkeletonGrid count={8}/>) : items.length === 0 ? (<EmptyProducts/>) : (<div className={productGrid}>
             {items.map((p) => (<ProductCard key={p.id} product={p}/>))}
           </div>)}
       </Container>

@@ -1,4 +1,13 @@
 {
+  "البحث في المنتجات": "Search products",
+  "المتاح فقط": "Available only",
+  "ترتيب السعر": "Price sort",
+  "الترتيب الافتراضي": "Default order",
+  "السعر: من الأقل إلى الأعلى": "Price: low to high",
+  "السعر: من الأعلى إلى الأقل": "Price: high to low",
+  "كل المدد": "All durations",
+  "مسح الفلاتر": "Clear filters",
+  "لا توجد منتجات تطابق اختياراتك. جرّب تغيير الفلاتر أو مسحها.": "No products match your choices. Try changing or clearing the filters.",
   "الصفحة غير موجودة": "Page not found",
   "الصفحة التي تبحث عنها لم يتم العثور عليها.": "The page you are looking for could not be found.",
   "العودة للرئيسية": "Back to home",

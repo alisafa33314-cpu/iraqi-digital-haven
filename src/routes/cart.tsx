@@ -2,6 +2,8 @@ import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
 import { useCart } from "@/lib/cart";
+import { productSlug } from "@/lib/product-urls";
+import { useCatalog } from "@/lib/catalog";
 import { formatIQD } from "@/lib/data";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/cart")({
 });
 function CartPage() {
     useLanguage();
+    const products = useCatalog((s) => s.products);
     const items = useCart((s) => s.items);
     const setQty = useCart((s) => s.setQty);
     const remove = useCart((s) => s.remove);
@@ -57,7 +60,7 @@ function CartPage() {
             {items.map((i) => (<div key={i.product.id} className="card-neon rounded-2xl p-4 flex gap-3">
                 <img loading="lazy" decoding="async" src={i.product.image} alt={t(i.product.name ?? "")} className="w-20 h-20 rounded-xl object-cover"/>
                 <div className="flex-1 min-w-0">
-                  <Link to="/product/$id" params={{ id: i.product.id }} className="font-bold text-sm line-clamp-1 hover:text-primary">
+                  <Link to="/product/$id" params={{ id: productSlug(products.find((p) => p.id === i.product.id) ?? i.product) }} className="font-bold text-sm line-clamp-1 hover:text-primary">
                     {t(i.product.name ?? "")}
                   </Link>
                   <div className="text-primary font-black mt-1">{formatIQD(i.product.price)}</div>

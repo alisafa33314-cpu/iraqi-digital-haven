@@ -9,37 +9,44 @@ import { useCart } from "@/lib/cart";
 import { useState } from "react";
 import { ShoppingCart, Shield, Zap, Star, Link2 } from "lucide-react";
 import { toast } from "sonner";
+import { productSlug, resolveProduct, productCanonical, productDescription } from "@/lib/product-urls";
+import { productMetadataOptions } from "@/lib/product-metadata";
+import { useSuspenseQuery } from "@tanstack/react-query";
 export const Route = createFileRoute("/product/$id")({
+    loader: ({ params, context }) => context.queryClient.ensureQueryData(productMetadataOptions(params.id)),
     component: ProductPage,
     errorComponent: () => (<Layout><Container className="py-20 text-center">{t("\u062D\u062F\u062B \u062E\u0637\u0623")}</Container></Layout>),
-    head: ({ params }) => ({
+    notFoundComponent: () => (<Layout><Container className="py-20 text-center"><h1 className="text-2xl font-black">{t("المنتج غير موجود")}</h1></Container></Layout>),
+    head: ({ loaderData }) => ({
         meta: [
-            { title: `منتج — FPI STOR` },
-            { name: "description", content: "اطلب منتجك الرقمي من FPI STOR بالدينار العراقي مع تسليم فوري." },
-            { property: "og:title", content: "تفاصيل المنتج — FPI STOR" },
-            { property: "og:description", content: "اختر مدة اشتراكك واطلب منتجك الرقمي بالدينار العراقي من FPI STOR." },
+            { title: loaderData ? `${loaderData.name} — FPI STORE` : "المنتج غير موجود — FPI STORE" },
+            { name: "description", content: loaderData ? productDescription(loaderData) : "متجر FPI STORE للاشتراكات الرقمية." },
+            { property: "og:title", content: loaderData ? `${loaderData.name} — FPI STORE` : "المنتج غير موجود — FPI STORE" },
+            { property: "og:description", content: loaderData ? productDescription(loaderData) : "متجر FPI STORE للاشتراكات الرقمية." },
             { name: "twitter:card", content: "summary" },
             { property: "og:type", content: "product" },
-            { property: "og:url", content: `https://fpistor.com/product/${params.id}` },
+            ...(loaderData ? [{ property: "og:url", content: productCanonical(loaderData) }] : [{ name: "robots", content: "noindex" }]),
+            ...(loaderData?.image.startsWith("https://") ? [{ property: "og:image", content: loaderData.image }, { name: "twitter:image", content: loaderData.image }] : []),
         ],
-        links: [{ rel: "canonical", href: `https://fpistor.com/product/${params.id}` }],
+        links: loaderData ? [{ rel: "canonical", href: productCanonical(loaderData) }] : [],
     }),
 });
 function ProductPage() {
     useLanguage();
     const { id } = Route.useParams();
+    useSuspenseQuery(productMetadataOptions(id));
     const [showAllReviews, setShowAllReviews] = useState(false);
     const products = useCatalog((s) => s.products);
     const paymentMethods = useCatalog((s) => s.paymentMethods);
     const allReviews = useCatalog((s) => s.reviews);
-    const found = products.find((p) => p.id === id);
+    const found = resolveProduct(products, id);
     const variants = found ? variantsOf(products, found) : [];
     const [variantId, setVariantId] = useState<string | null>(null);
     const product = (variantId && variants.find((v) => v.id === variantId)) || found;
     const add = useCart((s) => s.add);
     const clear = useCart((s) => s.clear);
     const navigate = useNavigate();
-    const productReviews = allReviews.filter((r) => r.product_id === id);
+    const productReviews = allReviews.filter((r) => r.product_id === found?.id);
     if (!product) {
         return (<Layout>
         <Container className="py-20 text-center">
@@ -65,7 +72,7 @@ function ProductPage() {
             toast.error(t("لا يمكن إضافة أكثر من الكمية المتوفرة"));
     };
     const copyLink = async () => {
-        const url = `${window.location.origin}/product/${product.id}`;
+        const url = `${window.location.origin}/product/${productSlug(product)}`;
         try {
             try {
                 await navigator.clipboard.writeText(url);
@@ -117,7 +124,6 @@ function ProductPage() {
                 <div className="text-sm font-bold mb-2">{t("\u0627\u062E\u062A\u0631 \u0645\u062F\u0629 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643")}</div>
                 <div className="grid grid-cols-2 gap-2">
                   {variants.map((v) => {
-                useLanguage();
                 const active = v.id === product.id;
                 return (<button key={v.id} type="button" onClick={() => setVariantId(v.id)} aria-pressed={active} className={`rounded-xl px-3 py-3 text-right border transition ${active
                         ? "border-primary bg-primary/10 btn-glow"

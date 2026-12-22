@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { useCatalog } from "@/lib/catalog";
 import { useFavorites } from "@/lib/favorites";
 import { baseProductName, discountPercent, hasProductImage, isAvailable, type Product } from "@/lib/data";
+import { productSlug } from "@/lib/product-urls";
 import { toast } from "sonner";
 
 const num = (n: number) => new Intl.NumberFormat(locale()).format(Math.round(n));
@@ -43,7 +44,7 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
     };
     return (<article className="card-neon flex h-full flex-col overflow-hidden rounded-3xl">
       <div className="relative">
-        <Link to="/product/$id" params={{ id: product.id }} aria-label={t(name)} className="block">
+        <Link to="/product/$id" params={{ id: productSlug(product) }} aria-label={t(name)} className="block">
           {hasProductImage(product) ? (<img src={product.image} alt="" loading="lazy" decoding="async" className="aspect-[1/1.05] w-full object-cover"/>) : (<div className="grid aspect-[1/1.05] w-full place-items-center" style={{ background: `hsl(${hue} 65% 50% / 0.12)` }}>
               <span aria-hidden className="text-7xl font-bold" style={{ color: `hsl(${hue} 70% 62%)` }}>{name.charAt(0)}</span>
             </div>)}
@@ -54,7 +55,7 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
         {off ? (<span className="price absolute end-2.5 top-2.5 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{t("خصم")} <span dir="ltr">{num(off)}%</span></span>) : badge ? (<span className="absolute bottom-2.5 end-2.5 flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground"><Flame className="h-3.5 w-3.5"/>{badge}</span>) : null}
       </div>
       <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-3 sm:px-4 sm:pb-4">
-        <Link to="/product/$id" params={{ id: product.id }} className="block">
+        <Link to="/product/$id" params={{ id: productSlug(product) }} className="block">
           <h3 className="line-clamp-2 min-h-[2.8em] text-[15px] font-semibold leading-snug">{t(name)}</h3>
         </Link>
         {categoryName && (<span className="mt-2 w-fit max-w-full truncate rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">{t(categoryName)}</span>)}
@@ -71,7 +72,7 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
             {soldOut ? (<button type="button" disabled className={`${action} cursor-not-allowed bg-foreground/5 text-muted-foreground`}>{t("شراء الآن")}</button>) : (<button type="button" onClick={buyNow} aria-label={`${t("شراء الآن")}: ${t(name)}`} className={`${action} btn-glow bg-primary text-primary-foreground hover:brightness-110`}>
               {t("شراء الآن")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
             </button>)}
-            {product.variantGroup ? (<Link to="/product/$id" params={{ id: product.id }} className={`${action} border border-primary/30 bg-surface-2 text-foreground hover:border-primary`}>
+            {product.variantGroup ? (<Link to="/product/$id" params={{ id: productSlug(product) }} className={`${action} border border-primary/30 bg-surface-2 text-foreground hover:border-primary`}>
                 {t("الخيارات")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
               </Link>) : qty > 0 ? (<div className="flex h-10 items-center justify-between rounded-full border border-primary/30 bg-surface-2">
                 <button type="button" aria-label={`${t("إنقاص")}: ${t(name)}`} onClick={minus} className={stepBtn}><Minus className="h-3.5 w-3.5"/></button>
