@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { OrderPushBanner } from "@/components/OrderPushBanner";
 import { orderLinkSearch } from "@/lib/order-status-push";
 import { useQuery } from "@tanstack/react-query";
-import { completedOrderCollapseDelay } from "@/lib/order-display";
+import { completedOrderCollapseDelay, parseSubscriptionFields } from "@/lib/order-display";
 export const Route = createFileRoute("/orders")({
     head: () => ({ meta: [{ title: "طلباتي — FPI STOR" },{name:"description", content:"Manage your FPI STOR orders and account."},{property:"og:title", content:"طلباتي — FPI STOR"},{property:"og:description", content:"Manage your FPI STOR orders and account."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}] }),
     validateSearch: orderLinkSearch,
@@ -26,16 +26,62 @@ type DeliveredAccount = {
     profile?: string | null;
     details?: string | null;
 };
-function CopyRow({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
-    return (<button type="button" onClick={() => { navigator.clipboard.writeText(value); toast.success(t("تم النسخ")); }} className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 min-h-11 px-3 py-2 rounded-lg bg-surface-2 border border-border text-start active:scale-[0.99] transition">
+async function copyText(value: string): Promise<boolean> {
+    try {
+        await navigator.clipboard.writeText(value);
+        return true;
+    }
+    catch {
+        // Clipboard API can be unavailable (older WebViews / no permission):
+        // fall back to a temporary textarea + execCommand.
+        try {
+            const area = document.createElement("textarea");
+            area.value = value;
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.focus();
+            area.select();
+            const ok = document.execCommand("copy");
+            area.remove();
+            return ok;
+        }
+        catch {
+            return false;
+        }
+    }
+}
+function CopyRow({ label, value, ltr, copiedLabel }: { label: string; value: string; ltr?: boolean; copiedLabel?: string }) {
+    const [copied, setCopied] = useState(false);
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+    const onCopy = async () => {
+        if (await copyText(value)) {
+            setCopied(true);
+            toast.success(copiedLabel || t("تم النسخ"));
+            if (timer.current) clearTimeout(timer.current);
+            timer.current = setTimeout(() => setCopied(false), 2000);
+        }
+        else {
+            toast.error(t("تعذّر النسخ — اضغط مطولاً على النص لنسخه"));
+        }
+    };
+    return (<button type="button" aria-label={`${t("نسخ")} ${label}`} onClick={onCopy} className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 min-h-[52px] px-3.5 py-2.5 rounded-xl bg-surface-2 border border-primary/25 text-start active:scale-[0.99] transition">
       <span className="min-w-0">
-        <span className="block text-[11px] text-muted-foreground">{label}</span>
-        <span dir={ltr ? "ltr" : "auto"} className="block text-sm font-bold font-mono break-all text-start">{value}</span>
+        <span className="block text-xs font-bold text-primary">{label}</span>
+        <span dir={ltr ? "ltr" : "auto"} className="block text-[15px] leading-6 font-bold font-mono break-all text-right select-all">{value}</span>
       </span>
-      <span className="shrink-0 inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md bg-primary/15 text-primary border border-primary/30 font-bold">
-        <Copy className="w-3 h-3"/>{t("نسخ")}
+      <span className={cn("shrink-0 inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md border font-bold", copied ? "bg-green-500/15 text-green-400 border-green-500/40" : "bg-primary/15 text-primary border-primary/30")}>
+        {copied ? <Check className="w-3.5 h-3.5"/> : <Copy className="w-3.5 h-3.5"/>}{copied ? t("اننسخ") : t("نسخ")}
       </span>
     </button>);
+}
+function InfoRow({ label, value }: { label: string; value: string }) {
+    // Profile/PIN is information only (owner's call): plain display, no tap-to-copy.
+    return (<div className="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl bg-surface-2/60 border border-border text-start">
+      <span className="block text-xs font-bold text-primary">{label}</span>
+      <span dir="auto" className="block text-[15px] leading-6 font-bold break-words text-start">{value}</span>
+    </div>);
 }
 type OrderRow = {
     id: string;
@@ -232,6 +278,7 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
         : (o.subscription_image_url ? [o.subscription_image_url] : []);
     const accounts = (Array.isArray(o.delivered_accounts) ? o.delivered_accounts : [])
         .filter((a) => a && (a.email || a.password || a.profile || a.details));
+    const legacyFields = accounts.length === 0 ? parseSubscriptionFields(o.subscription_info) : {};
     const activations = o.items
         .map((i) => {
         const p = catalogProducts.find((cp) => cp.name === i.product_name);
@@ -298,21 +345,21 @@ const OrderCard = memo(function OrderCard({ o, onReview, highlight }: {
                   {(accounts.length > 1 || o.items.length > 1) && (<div className="text-xs font-bold text-muted-foreground">
                       {t(a.product_name ?? "")}{accounts.length > 1 ? ` — ${i + 1}` : ""}
                     </div>)}
-                  {a.email && <CopyRow label={t("الإيميل")} value={a.email} ltr/>}
-                  {a.password && <CopyRow label={t("كلمة المرور")} value={a.password} ltr/>}
-                  {a.profile && (<div className="min-h-11 px-3 py-2 rounded-lg bg-surface-2 border border-border">
-                      <span className="block text-[11px] text-muted-foreground">{t("البروفايل")}</span>
-                      <span dir="auto" className="block text-sm font-bold break-words text-start">{a.profile}</span>
-                    </div>)}
+                  {a.email && <CopyRow label={t("الإيميل")} value={a.email} ltr copiedLabel={t("اننسخ الإيميل")}/>}
+                  {a.password && <CopyRow label={t("الباسورد")} value={a.password} ltr copiedLabel={t("اننسخ الباسورد")}/>}
+                  {a.profile && <InfoRow label={t("البروفايل")} value={a.profile}/>}
                   {a.details && <CopyRow label={t("معلومات الاشتراك")} value={a.details} ltr/>}
                 </div>))}
-            </div>) : o.subscription_info && (<>
-              <pre dir="ltr" className="text-xs whitespace-pre-wrap break-words bg-surface-2 rounded-lg p-3 font-mono">
+            </div>) : o.subscription_info && (<div className="space-y-1.5">
+              {legacyFields.email && <CopyRow label={t("الإيميل")} value={legacyFields.email} ltr copiedLabel={t("اننسخ الإيميل")}/>}
+              {legacyFields.password && <CopyRow label={t("الباسورد")} value={legacyFields.password} ltr copiedLabel={t("اننسخ الباسورد")}/>}
+              {legacyFields.profile && <InfoRow label={t("البروفايل")} value={legacyFields.profile}/>}
+              <pre dir="ltr" className="text-xs whitespace-pre-wrap break-words bg-surface-2 rounded-lg p-3 font-mono select-all">
                 {o.subscription_info}
               </pre>
-              <button onClick={() => { navigator.clipboard.writeText(o.subscription_info || ""); toast.success(t("تم النسخ")); }} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-primary/15 text-primary border border-primary/30 font-bold">
-                <Copy className="w-3 h-3"/>{t(" \u0646\u0633\u062E ")}</button>
-            </>)}
+              <button onClick={async () => { if (await copyText(o.subscription_info || "")) toast.success(t("تم النسخ")); else toast.error(t("تعذّر النسخ — اضغط مطولاً على النص لنسخه")); }} className="inline-flex items-center gap-1 min-h-11 text-xs px-3 py-1.5 rounded-lg bg-primary/15 text-primary border border-primary/30 font-bold">
+                <Copy className="w-3.5 h-3.5"/>{t("نسخ الكل")}</button>
+            </div>)}
           {images.length > 0 && (<div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {images.map((u, i) => (<a key={i} href={u} target="_blank" rel="noreferrer" className="block">
                   <img loading="lazy" decoding="async" src={u} alt={t(`مرفق ${i + 1}`)} className="w-full h-32 rounded-lg border border-border object-cover bg-surface-2"/>
