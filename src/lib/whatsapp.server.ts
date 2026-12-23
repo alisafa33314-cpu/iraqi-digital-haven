@@ -116,13 +116,22 @@ export function missingGreenFields(cfg: GreenConfig) {
   return missing
 }
 
-export async function sendWhatsApp(cfg: GreenConfig, message: string) {
+/** Send to an explicit normalized number (digits, country code first). */
+export async function sendWhatsAppTo(
+  cfg: Pick<GreenConfig, 'idInstance' | 'apiToken'>,
+  phoneDigits: string,
+  message: string,
+) {
   const url = `https://api.green-api.com/waInstance${cfg.idInstance}/sendMessage/${cfg.apiToken}`
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chatId: `${cfg.phone}@c.us`, message }),
+    body: JSON.stringify({ chatId: `${phoneDigits}@c.us`, message }),
   })
   const body = await res.json().catch(() => ({}))
   return { ok: res.ok, status: res.status, body }
+}
+
+export async function sendWhatsApp(cfg: GreenConfig, message: string) {
+  return sendWhatsAppTo(cfg, cfg.phone, message)
 }

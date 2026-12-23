@@ -29,6 +29,7 @@ import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as ApiPublicCustomerOrderWhatsappRouteImport } from './routes/api/public/customer-order-whatsapp'
 import { Route as ApiPublicNewOrderEmailRouteImport } from './routes/api/public/new-order-email'
 import { Route as ApiPublicNewOrderPushRouteImport } from './routes/api/public/new-order-push'
 import { Route as ApiPublicNewOrderTelegramRouteImport } from './routes/api/public/new-order-telegram'
@@ -145,6 +146,12 @@ const ProductIdRoute = ProductIdRouteImport.update({
   path: '/product/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCustomerOrderWhatsappRoute =
+  ApiPublicCustomerOrderWhatsappRouteImport.update({
+    id: '/api/public/customer-order-whatsapp',
+    path: '/api/public/customer-order-whatsapp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicNewOrderEmailRoute = ApiPublicNewOrderEmailRouteImport.update({
   id: '/api/public/new-order-email',
   path: '/api/public/new-order-email',
@@ -250,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/public/customer-order-whatsapp': typeof ApiPublicCustomerOrderWhatsappRoute
   '/api/public/new-order-email': typeof ApiPublicNewOrderEmailRoute
   '/api/public/new-order-push': typeof ApiPublicNewOrderPushRoute
   '/api/public/new-order-telegram': typeof ApiPublicNewOrderTelegramRoute
@@ -287,6 +295,7 @@ export interface FileRoutesByTo {
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/public/customer-order-whatsapp': typeof ApiPublicCustomerOrderWhatsappRoute
   '/api/public/new-order-email': typeof ApiPublicNewOrderEmailRoute
   '/api/public/new-order-push': typeof ApiPublicNewOrderPushRoute
   '/api/public/new-order-telegram': typeof ApiPublicNewOrderTelegramRoute
@@ -325,6 +334,7 @@ export interface FileRoutesById {
   '/category/$slug': typeof CategorySlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/product/$id': typeof ProductIdRoute
+  '/api/public/customer-order-whatsapp': typeof ApiPublicCustomerOrderWhatsappRoute
   '/api/public/new-order-email': typeof ApiPublicNewOrderEmailRoute
   '/api/public/new-order-push': typeof ApiPublicNewOrderPushRoute
   '/api/public/new-order-telegram': typeof ApiPublicNewOrderTelegramRoute
@@ -364,6 +374,7 @@ export interface FileRouteTypes {
     | '/category/$slug'
     | '/email/unsubscribe'
     | '/product/$id'
+    | '/api/public/customer-order-whatsapp'
     | '/api/public/new-order-email'
     | '/api/public/new-order-push'
     | '/api/public/new-order-telegram'
@@ -401,6 +412,7 @@ export interface FileRouteTypes {
     | '/category/$slug'
     | '/email/unsubscribe'
     | '/product/$id'
+    | '/api/public/customer-order-whatsapp'
     | '/api/public/new-order-email'
     | '/api/public/new-order-push'
     | '/api/public/new-order-telegram'
@@ -438,6 +450,7 @@ export interface FileRouteTypes {
     | '/category/$slug'
     | '/email/unsubscribe'
     | '/product/$id'
+    | '/api/public/customer-order-whatsapp'
     | '/api/public/new-order-email'
     | '/api/public/new-order-push'
     | '/api/public/new-order-telegram'
@@ -475,6 +488,7 @@ export interface RootRouteChildren {
   CategorySlugRoute: typeof CategorySlugRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   ProductIdRoute: typeof ProductIdRoute
+  ApiPublicCustomerOrderWhatsappRoute: typeof ApiPublicCustomerOrderWhatsappRoute
   ApiPublicNewOrderEmailRoute: typeof ApiPublicNewOrderEmailRoute
   ApiPublicNewOrderPushRoute: typeof ApiPublicNewOrderPushRoute
   ApiPublicNewOrderTelegramRoute: typeof ApiPublicNewOrderTelegramRoute
@@ -634,6 +648,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/customer-order-whatsapp': {
+      id: '/api/public/customer-order-whatsapp'
+      path: '/api/public/customer-order-whatsapp'
+      fullPath: '/api/public/customer-order-whatsapp'
+      preLoaderRoute: typeof ApiPublicCustomerOrderWhatsappRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/new-order-email': {
       id: '/api/public/new-order-email'
       path: '/api/public/new-order-email'
@@ -772,6 +793,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategorySlugRoute: CategorySlugRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   ProductIdRoute: ProductIdRoute,
+  ApiPublicCustomerOrderWhatsappRoute: ApiPublicCustomerOrderWhatsappRoute,
   ApiPublicNewOrderEmailRoute: ApiPublicNewOrderEmailRoute,
   ApiPublicNewOrderPushRoute: ApiPublicNewOrderPushRoute,
   ApiPublicNewOrderTelegramRoute: ApiPublicNewOrderTelegramRoute,

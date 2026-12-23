@@ -18,6 +18,7 @@ import { useCheckoutAccess } from "@/lib/use-checkout-access";
 import { canProceedToPayment } from "@/lib/checkout-access";
 import { useSession, signInWithGoogle } from "@/lib/auth";
 import { GoogleIcon } from "@/components/GoogleIcon";
+import { normalizeIraqiWhatsApp } from "@/lib/customer-whatsapp";
 import { DiscountInput } from "@/components/DiscountInput";
 import { useDiscount, discountError, type DiscountQuote } from "@/lib/discounts";
 export const Route = createFileRoute("/checkout")({
@@ -167,6 +168,8 @@ function CheckoutPage() {
         if (!canProceedToPayment(access.state, submitting)) return;
         if (!name.trim() || !phone.trim())
             return toast.error(t("الرجاء إدخال الاسم ورقم الهاتف"));
+        if (!normalizeIraqiWhatsApp(phone))
+            return toast.error(t("اكتب رقم واتساب عراقي صحيح يبدأ بـ 07"));
         if (!selected && needsTransfer)
             return toast.error(t("اختر طريقة الدفع"));
         if (payWithWallet && !wallet.data) return toast.error(t("انتظر تحميل رصيدك"));
@@ -299,8 +302,9 @@ function CheckoutPage() {
                   <input value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-surface-2 border border-border rounded-lg px-3 h-12 text-base focus:border-primary outline-none" placeholder={t("اسمك الكامل")}/>
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground mb-1 block">{t("\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641")}</label>
+                  <label className="text-xs text-muted-foreground mb-1 block">{t("رقم الهاتف (واتساب)")}</label>
                   <input value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ""))} inputMode="numeric" pattern="[0-9]*" type="tel" autoComplete="tel" className="w-full bg-surface-2 border border-border rounded-lg px-3 h-12 text-base focus:border-primary outline-none" placeholder="07XXXXXXXXX" dir="ltr"/>
+                  <p className="text-[11px] text-muted-foreground mt-1">{t("يوصلك تأكيد الطلب وحالته على واتساب")}</p>
                 </div>
                 <div className="sm:col-span-2">
                   <label className="text-xs text-muted-foreground mb-1 block">{t(" \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A ")}<span className="opacity-60">{t("(\u0627\u062E\u062A\u064A\u0627\u0631\u064A)")}</span>

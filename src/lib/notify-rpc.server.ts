@@ -179,9 +179,7 @@ export type RenewalCandidate = {
   price: number;
 };
 
-export async function fetchRenewalCandidates(
-  key: string,
-): Promise<RenewalCandidate[] | null> {
+export async function fetchRenewalCandidates(key: string): Promise<RenewalCandidate[] | null> {
   const { data, error } = await callRpc("notify_renewal_candidates", { _key: key });
   if (error || !Array.isArray(data)) return null;
   return data as RenewalCandidate[];
@@ -198,4 +196,46 @@ export async function claimRenewal(
     _expiry_at: expiryAt,
   });
   return !error && data === true;
+}
+
+// Customer WhatsApp dedupe (migration 20261224011700_customer_whatsapp.sql).
+// claim returns true only for the first caller, false for a duplicate
+// trigger/retry, and null when the RPC is unavailable (migration not
+// applied yet) so the route can skip instead of risking a double send.
+export async function claimCustomerWhatsApp(
+  key: string,
+  orderId: string,
+  event: "received" | "completed",
+): Promise<boolean | null> {
+  const { data, error } = await callRpc("notify_claim_customer_whatsapp", {
+    _key: key,
+    _order_id: orderId,
+    _event: event,
+  });
+  if (error) return null;
+  return data === true;
+}
+
+export async function releaseCustomerWhatsApp(
+  key: string,
+  orderId: string,
+  event: "received" | "completed",
+): Promise<void> {
+  await callRpc("notify_release_customer_whatsapp", {
+    _key: key,
+    _order_id: orderId,
+    _event: event,
+  });
+}
+
+export async function markCustomerWhatsApp(
+  key: string,
+  orderId: string,
+  event: "received" | "completed",
+): Promise<void> {
+  await callRpc("notify_mark_customer_whatsapp", {
+    _key: key,
+    _order_id: orderId,
+    _event: event,
+  });
 }

@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 export type NotifyChannel =
   | 'notify_customer_email'
   | 'notify_customer_inapp'
+  | 'notify_customer_whatsapp'
   | 'notify_admin_whatsapp'
   | 'notify_admin_telegram'
   | 'notify_admin_email'
@@ -10,6 +11,7 @@ export type NotifyChannel =
 export const NOTIFY_CHANNELS: NotifyChannel[] = [
   'notify_customer_email',
   'notify_customer_inapp',
+  'notify_customer_whatsapp',
   'notify_admin_whatsapp',
   'notify_admin_telegram',
   'notify_admin_email',
