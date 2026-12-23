@@ -18,7 +18,10 @@ export async function forwardNotifyToLegacy(request: Request, path: string): Pro
     const text = await res.text()
     return new Response(text, {
       status: res.status,
-      headers: { 'Content-Type': res.headers.get('content-type') || 'application/json' },
+      headers: {
+        'Content-Type': res.headers.get('content-type') || 'application/json',
+        'X-Notify-Forwarded': 'legacy',
+      },
     })
   } catch {
     return Response.json({ error: 'unauthorized' }, { status: 401 })
