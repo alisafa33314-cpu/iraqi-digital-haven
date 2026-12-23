@@ -14,10 +14,16 @@ export const Route = createFileRoute('/api/public/new-order-whatsapp')({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
-        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
-        if (!(await isTrustedNotifyCaller(request))) {
+        const fallback = request.clone()
+        const { checkNotifyCaller } = await import('@/lib/notify-auth.server')
+        const auth = await checkNotifyCaller(request)
+        if (!auth.ok) {
           const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
-          return forwardNotifyToLegacy(request, '/api/public/new-order-whatsapp')
+          return forwardNotifyToLegacy(request, '/api/public/new-order-whatsapp', auth.reason)
+        }
+        const forward = async (reason: string) => {
+          const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
+          return forwardNotifyToLegacy(fallback, '/api/public/new-order-whatsapp', reason)
         }
 
         const { isChannelEnabled } = await import('@/lib/notify-settings.server')
@@ -63,8 +69,7 @@ export const Route = createFileRoute('/api/public/new-order-whatsapp')({
         const cfg = await resolveGreenConfig(supabase)
         const missing = missingGreenFields(cfg)
         if (missing.length) {
-          return Response.json(
-            { success: false, reason: 'whatsapp_not_configured', missing }, { status: 200, headers: CORS })
+          return forward('local_whatsapp_not_configured')
         }
 
 
@@ -90,7 +95,7 @@ export const Route = createFileRoute('/api/public/new-order-whatsapp')({
         }
 
         if (!order) {
-          return Response.json({ error: 'order_not_found' }, { status: 404, headers: CORS })
+          return forward('local_order_read_failed')
         }
 
         const itemLines = items
@@ -113,16 +118,12 @@ export const Route = createFileRoute('/api/public/new-order-whatsapp')({
         try {
           const r = await sendWhatsApp(cfg, message)
           if (!r.ok) {
-            return Response.json(
-              { success: false, reason: `greenapi_${r.status}`, body: r.body },
-              { status: 502, headers: CORS },
-            )
+            return forward('local_whatsapp_send_failed')
           }
           return Response.json({ success: true, id: (r.body as any)?.idMessage }, { headers: CORS })
 
         } catch (e: any) {
-          return Response.json(
-            { success: false, reason: e?.message || 'fetch_failed' }, { status: 502, headers: CORS })
+          return forward('local_whatsapp_threw')
         }
       },
     },

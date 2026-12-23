@@ -14,10 +14,16 @@ export const Route = createFileRoute('/api/public/new-order-telegram')({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
-        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
-        if (!(await isTrustedNotifyCaller(request))) {
+        const fallback = request.clone()
+        const { checkNotifyCaller } = await import('@/lib/notify-auth.server')
+        const auth = await checkNotifyCaller(request)
+        if (!auth.ok) {
           const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
-          return forwardNotifyToLegacy(request, '/api/public/new-order-telegram')
+          return forwardNotifyToLegacy(request, '/api/public/new-order-telegram', auth.reason)
+        }
+        const forward = async (reason: string) => {
+          const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
+          return forwardNotifyToLegacy(fallback, '/api/public/new-order-telegram', reason)
         }
         let orderId = ''
         try {
@@ -52,10 +58,7 @@ export const Route = createFileRoute('/api/public/new-order-telegram')({
           if (cfg.mode === 'none') {
             const missing = missingTelegramFields(cfg)
             console.error('[telegram] missing credentials:', missing.join(', '))
-            return Response.json(
-              { success: false, reason: 'telegram_not_configured', missing },
-              { headers: CORS },
-            )
+            return forward('local_telegram_not_configured')
           }
 
           let order: any = null
@@ -82,7 +85,7 @@ export const Route = createFileRoute('/api/public/new-order-telegram')({
 
           if (!order) {
             console.error('[telegram] order not found:', orderId)
-            return Response.json({ error: 'order_not_found' }, { status: 404, headers: CORS })
+            return forward('local_order_read_failed')
           }
 
           if (Date.now() - new Date(order.created_at).getTime() > 15 * 60 * 1000) {
@@ -125,15 +128,12 @@ export const Route = createFileRoute('/api/public/new-order-telegram')({
           const res = await sendTelegramNotice(cfg, caption, proofUrl)
           if (!res.ok) {
             console.error('[telegram] order notice failed:', JSON.stringify(res))
-            return Response.json({ success: false, reason: res, }, { status: 502, headers: CORS })
+            return forward('local_telegram_send_failed')
           }
           return Response.json({ success: true }, { headers: CORS })
         } catch (e: any) {
           console.error('[telegram] handler threw:', e?.message || e)
-          return Response.json(
-            { success: false, reason: 'send_failed', description: String(e?.message || e) },
-            { status: 502, headers: CORS },
-          )
+          return forward('local_telegram_threw')
         }
       },
     },

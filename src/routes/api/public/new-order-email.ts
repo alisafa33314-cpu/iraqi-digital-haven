@@ -7,10 +7,16 @@ export const Route = createFileRoute('/api/public/new-order-email')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
-        if (!(await isTrustedNotifyCaller(request))) {
+        const fallback = request.clone()
+        const { checkNotifyCaller } = await import('@/lib/notify-auth.server')
+        const auth = await checkNotifyCaller(request)
+        if (!auth.ok) {
           const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
-          return forwardNotifyToLegacy(request, '/api/public/new-order-email')
+          return forwardNotifyToLegacy(request, '/api/public/new-order-email', auth.reason)
+        }
+        const forward = async (reason: string) => {
+          const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
+          return forwardNotifyToLegacy(fallback, '/api/public/new-order-email', reason)
         }
         const { isChannelEnabled } = await import('@/lib/notify-settings.server')
         const { sendTemplateEmailInternal } = await import('@/lib/email/send-internal.server')
@@ -43,7 +49,7 @@ export const Route = createFileRoute('/api/public/new-order-email')({
           .eq('id', orderId)
           .maybeSingle()
 
-        if (error || !order) return Response.json({ error: 'order_not_found' }, { status: 404 })
+        if (error || !order) return forward('local_order_read_failed')
 
         // Only notify for freshly created orders (guards against replay).
         if (Date.now() - new Date(order.created_at).getTime() > 15 * 60 * 1000) {
@@ -114,9 +120,7 @@ export const Route = createFileRoute('/api/public/new-order-email')({
           },
         })
 
-        if (!result.ok) {
-          return Response.json({ success: false, reason: result.error }, { status: 502 })
-        }
+        if (!result.ok) return forward('local_send_failed')
         return Response.json({ success: true })
       },
     },

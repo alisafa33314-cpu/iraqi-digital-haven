@@ -6,7 +6,11 @@
 // has the correct keys. Once auth passes locally this path is unused.
 const LEGACY_BASE = 'https://project--fd87e337-5eb6-4095-bf49-0a3f52f40e19.lovable.app'
 
-export async function forwardNotifyToLegacy(request: Request, path: string): Promise<Response> {
+export async function forwardNotifyToLegacy(
+  request: Request,
+  path: string,
+  reason = 'auth_failed',
+): Promise<Response> {
   const body = await request.text()
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   const notifyKey = request.headers.get('x-notify-key')
@@ -21,6 +25,7 @@ export async function forwardNotifyToLegacy(request: Request, path: string): Pro
       headers: {
         'Content-Type': res.headers.get('content-type') || 'application/json',
         'X-Notify-Forwarded': 'legacy',
+        'X-Notify-Auth': reason,
       },
     })
   } catch {

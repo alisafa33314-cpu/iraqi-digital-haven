@@ -20,12 +20,16 @@ export const Route = createFileRoute('/api/public/order-status-email')({
           return Response.json({ error: 'server_configuration_error' }, { status: 500 })
         }
 
-        const auth = request.headers.get('Authorization') || ''
-        const bearerOk = auth.startsWith('Bearer ') && auth.slice(7).replace(/\s+/g, '') === serviceKey
-        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
-        if (!bearerOk && !(await isTrustedNotifyCaller(request))) {
+        const fallback = request.clone()
+        const { checkNotifyCaller } = await import('@/lib/notify-auth.server')
+        const auth = await checkNotifyCaller(request)
+        if (!auth.ok) {
           const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
-          return forwardNotifyToLegacy(request, '/api/public/order-status-email')
+          return forwardNotifyToLegacy(request, '/api/public/order-status-email', auth.reason)
+        }
+        const forward = async (reason: string) => {
+          const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
+          return forwardNotifyToLegacy(fallback, '/api/public/order-status-email', reason)
         }
 
         let orderId = ''
@@ -50,7 +54,7 @@ export const Route = createFileRoute('/api/public/order-status-email')({
           .eq('id', orderId)
           .maybeSingle()
 
-        if (orderError || !order) return Response.json({ error: 'order_not_found' }, { status: 404 })
+        if (orderError || !order) return forward('local_order_read_failed')
         if (!['completed', 'delivered'].includes(String(order.status))) {
           return Response.json({ success: false, reason: 'order_not_completed' })
         }
@@ -108,9 +112,7 @@ export const Route = createFileRoute('/api/public/order-status-email')({
           },
         })
 
-        if (!result.ok) {
-          return Response.json({ success: false, reason: result.error }, { status: 502 })
-        }
+        if (!result.ok) return forward('local_send_failed')
         return Response.json({ success: true })
       },
     },

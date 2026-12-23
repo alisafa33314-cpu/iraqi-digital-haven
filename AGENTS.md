@@ -40,3 +40,4 @@
 - Theme defaults mirror saved colours; a head script restores them before paint — why: no flash.
 - Customers read coupons only via `my_coupons()`; admins send with `admin_send_coupon` — why: codes stay unlisted.
 - Balance: expiring `wallet_lots` via checked RPCs; code duration starts at creation or redemption, enforced by `wallet_code_expiry`; cancelling refunds once — why: no browser trust.
+- Notify routes (`/api/public/new-order-*`, `order-status-*`) verify the trigger via `checkNotifyCaller` (X-Notify-Key against `internal_keys`, or a Bearer token that can itself read `internal_keys`) trying the VITE_ backend URL before `SUPABASE_URL`, and forward to the legacy Lovable deployment with an `X-Notify-Auth` reason header whenever local auth or any local downstream step fails — why: the external host's service credential has repeatedly failed, and notifications must never break while the luxury email path is proven.

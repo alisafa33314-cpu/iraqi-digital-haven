@@ -23,7 +23,9 @@ function serverClient() {
     process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
     process.env.SUPABASE_ANON_KEY
 
-  const key = service || anon
+  // site_settings toggles are publicly readable; prefer the publishable key
+  // so a broken service credential cannot break channel checks.
+  const key = anon || service
   if (!url || !key) return null
 
   return createClient(url, key, {

@@ -7,10 +7,16 @@ export const Route = createFileRoute('/api/public/new-order-push')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
-        if (!(await isTrustedNotifyCaller(request))) {
+        const fallback = request.clone()
+        const { checkNotifyCaller } = await import('@/lib/notify-auth.server')
+        const auth = await checkNotifyCaller(request)
+        if (!auth.ok) {
           const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
-          return forwardNotifyToLegacy(request, '/api/public/new-order-push')
+          return forwardNotifyToLegacy(request, '/api/public/new-order-push', auth.reason)
+        }
+        const forward = async (reason: string) => {
+          const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
+          return forwardNotifyToLegacy(fallback, '/api/public/new-order-push', reason)
         }
         let orderId = ''
         try {
@@ -23,10 +29,11 @@ export const Route = createFileRoute('/api/public/new-order-push')({
         try {
           const { sendOrderPushToAdmins } = await import('@/lib/push.server')
           const result = await sendOrderPushToAdmins(orderId)
-          return Response.json(result, { status: result.ok ? 200 : 409 })
+          if (!result.ok) return forward('local_push_failed')
+          return Response.json(result, { status: 200 })
         } catch (e) {
           console.error('[push] order alert failed:', e instanceof Error ? e.message : 'unknown')
-          return Response.json({ ok: false, reason: 'send_failed' }, { status: 502 })
+          return forward('local_push_threw')
         }
       },
     },
