@@ -15,13 +15,13 @@ export const Route = createFileRoute('/api/public/order-status-email')({
         }
         const { sendTemplateEmailInternal } = await import('@/lib/email/send-internal.server')
         const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-        const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+        const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').replace(/\s+/g, '')
         if (!supabaseUrl || !serviceKey) {
           return Response.json({ error: 'server_configuration_error' }, { status: 500 })
         }
 
         const auth = request.headers.get('Authorization') || ''
-        const bearerOk = auth.startsWith('Bearer ') && auth.slice(7).trim() === serviceKey
+        const bearerOk = auth.startsWith('Bearer ') && auth.slice(7).replace(/\s+/g, '') === serviceKey
         const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
         if (!bearerOk && !(await isTrustedNotifyCaller(request))) {
           const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')

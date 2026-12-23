@@ -17,7 +17,7 @@ export const NOTIFY_CHANNELS: NotifyChannel[] = [
 
 function serverClient() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  const service = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const service = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').replace(/\s+/g, '')
   const anon =
     process.env.SUPABASE_PUBLISHABLE_KEY ||
     process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
