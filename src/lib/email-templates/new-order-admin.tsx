@@ -3,14 +3,13 @@ import {
   Body,
   Container,
   Head,
-  Heading,
-  Hr,
   Html,
   Preview,
   Section,
   Text,
 } from '@react-email/components'
 import type { TemplateEntry } from './registry'
+import { LuxuryFooter, LuxuryHeader, luxury } from './luxury'
 
 interface Props {
   orderId?: string
@@ -38,27 +37,27 @@ const Email = ({
 }: Props) => (
   <Html lang="ar" dir="rtl">
     <Head />
-    <Preview>طلب جديد في FPI STOR</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>FPI STOR</Heading>
-        <Text style={text}>
+    <Preview>طلب جديد في FPI STORE</Preview>
+    <Body style={luxury.main}>
+      <Container style={luxury.container}>
+        <LuxuryHeader />
+        <Text style={luxury.text}>
           🔔 وصل طلب جديد
           {orderId ? ` رقم #${orderId.slice(0, 8).toUpperCase()}` : ''}.
         </Text>
 
-        <Section style={box}>
-          <Text style={row}>الاسم: {customerName || '—'}</Text>
-          <Text style={row}>الهاتف: {customerPhone || '—'}</Text>
-          <Text style={row}>الإيميل: {customerEmail || '—'}</Text>
-          <Text style={row}>طريقة الدفع: {paymentMethod || '—'}</Text>
+        <Section style={luxury.box}>
+          <Text style={luxury.itemLine}>الاسم: {customerName || '—'}</Text>
+          <Text style={luxury.itemLine}>الهاتف: {customerPhone || '—'}</Text>
+          <Text style={luxury.itemLine}>الإيميل: {customerEmail || '—'}</Text>
+          <Text style={luxury.itemLine}>طريقة الدفع: {paymentMethod || '—'}</Text>
         </Section>
 
         {items.length > 0 ? (
-          <Section style={box}>
-            <Text style={boxLabel}>المنتجات</Text>
+          <Section style={luxury.box}>
+            <Text style={luxury.boxLabel}>المنتجات</Text>
             {items.map((i, idx) => (
-              <Text key={idx} style={row}>
+              <Text key={idx} style={luxury.itemLine}>
                 {i.name} × {i.qty} — {fmt(i.price * i.qty)}
               </Text>
             ))}
@@ -66,13 +65,13 @@ const Email = ({
         ) : null}
 
         {typeof total === 'number' ? (
-          <Text style={totalText}>الإجمالي: {fmt(total)}</Text>
+          <Text style={luxury.totalLine}>الإجمالي: {fmt(total)}</Text>
         ) : null}
 
-        {proofUrl ? <Text style={row}>إثبات الدفع: {proofUrl}</Text> : null}
+        {proofUrl ? <Text style={luxury.itemLine}>إثبات الدفع: {proofUrl}</Text> : null}
 
-        <Hr style={hr} />
-        <Text style={muted}>إشعار داخلي من متجر FPI STOR</Text>
+        <Text style={luxury.muted}>إشعار داخلي من متجر FPI STORE</Text>
+        <LuxuryFooter />
       </Container>
     </Body>
   </Html>
@@ -80,7 +79,7 @@ const Email = ({
 
 export const template = {
   component: Email,
-  subject: 'طلب جديد — FPI STOR',
+  subject: 'طلب جديد — FPI STORE',
   displayName: 'إشعار طلب جديد (إدارة)',
   to: 'netflxstor@gmail.com',
   previewData: {
@@ -94,18 +93,3 @@ export const template = {
   },
 } satisfies TemplateEntry
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Tahoma, Arial, sans-serif' }
-const container = { padding: '24px', maxWidth: '600px' }
-const h1 = { color: '#e11d2a', fontSize: '24px', margin: '0 0 16px' }
-const text = { fontSize: '15px', color: '#111827', lineHeight: '24px' }
-const box = {
-  backgroundColor: '#f6f7f9',
-  borderRadius: '10px',
-  padding: '14px 16px',
-  margin: '12px 0',
-}
-const boxLabel = { fontSize: '13px', color: '#6b7280', margin: '0 0 6px', fontWeight: 700 }
-const row = { fontSize: '14px', color: '#111827', margin: '4px 0' }
-const totalText = { fontSize: '17px', fontWeight: 700, color: '#111827', margin: '12px 0' }
-const hr = { borderColor: '#e5e7eb', margin: '20px 0' }
-const muted = { fontSize: '12px', color: '#6b7280' }

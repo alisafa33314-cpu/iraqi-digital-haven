@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 
-const SITE_NAME = 'FPI STOR'
+const SITE_NAME = 'FPI STORE'
 const SENDER_DOMAIN = 'notify.fpistor.com'
 const FROM_DOMAIN = 'notify.fpistor.com'
 
