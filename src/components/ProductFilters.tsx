@@ -24,7 +24,7 @@ export function ProductFilters({
   showSearch?: boolean;
 }) {
   const language = useLanguage((s) => s.language);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const activeCount = [search.q, search.available, search.sort, search.duration].filter(

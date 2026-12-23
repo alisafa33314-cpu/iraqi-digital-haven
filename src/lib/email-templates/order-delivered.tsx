@@ -3,7 +3,6 @@ import {
   Body,
   Container,
   Head,
-  Heading,
   Hr,
   Html,
   Img,
@@ -12,6 +11,7 @@ import {
   Text,
 } from '@react-email/components'
 import type { TemplateEntry } from './registry'
+import { LuxuryFooter, LuxuryHeader, goldBorder, goldBright, ink, luxury } from './luxury'
 import { z } from 'zod'
 
 const accountSchema = z.object({
@@ -63,11 +63,14 @@ const Email = ({
   const accounts = readAccounts(deliveredAccounts)
   return (
   <Html lang="ar" dir="rtl">
-    <Head />
-    <Preview>تفاصيل اشتراكك من FPI STOR جاهزة</Preview>
+    <Head>
+      <meta name="color-scheme" content="dark" />
+      <meta name="supported-color-schemes" content="dark" />
+    </Head>
+    <Preview>تفاصيل اشتراكك من FPI STORE جاهزة</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>FPI STOR</Heading>
+        <LuxuryHeader />
         <Text style={text}>
           {customerName ? `مرحباً ${customerName}،` : 'مرحباً،'}
         </Text>
@@ -130,11 +133,10 @@ const Email = ({
           </Section>
         ) : null}
 
-        <Hr style={hr} />
         <Text style={muted}>
           يمكنك الاطلاع على تفاصيل طلباتك في أي وقت من قسم «طلباتي» في الموقع.
         </Text>
-        <Text style={muted}>للدعم: netflxstor@gmail.com</Text>
+        <LuxuryFooter />
       </Container>
     </Body>
   </Html>
@@ -150,7 +152,7 @@ function AccountField({ label, value, ltr = false }: { label: string; value: str
 
 export const template = {
   component: Email,
-  subject: 'تفاصيل اشتراكك — FPI STOR',
+  subject: 'تفاصيل اشتراكك — FPI STORE',
   displayName: 'تسليم الطلب',
   previewData: {
     orderId: '9f1c2ab4-0000-0000-0000-000000000000',
@@ -169,53 +171,41 @@ export const template = {
   },
 } satisfies TemplateEntry
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Tahoma, Arial, sans-serif' }
-const container = { padding: '24px', maxWidth: '600px' }
-const h1 = { color: '#e11d2f', fontSize: '26px', margin: '0 0 16px', textAlign: 'right' as const }
-const text = { fontSize: '15px', color: '#111827', textAlign: 'right' as const, lineHeight: '1.7' }
-const box = {
-  backgroundColor: '#f9fafb',
-  border: '1px solid #e5e7eb',
-  borderRadius: '8px',
-  padding: '16px',
-  margin: '16px 0',
-}
-const accountTitle = { fontSize: '16px', fontWeight: 'bold' as const, color: '#e11d2f', margin: '0 0 12px', textAlign: 'right' as const }
-const field = { padding: '10px 0', borderTop: '1px solid #e5e7eb' }
-const boxLabel = { fontSize: '13px', color: '#6b7280', margin: '0 0 6px', textAlign: 'right' as const }
+const main = luxury.main
+const container = luxury.container
+
+const text = luxury.text
+const box = luxury.box
+const accountTitle = { fontSize: '16px', fontWeight: 'bold' as const, color: goldBright, margin: '0 0 12px', textAlign: 'right' as const }
+const field = { padding: '10px 0', borderTop: `1px solid ${goldBorder}` }
+const boxLabel = luxury.boxLabel
 const code = {
   fontSize: '16px',
   fontWeight: 'bold' as const,
-  color: '#111827',
+  color: ink,
   margin: 0,
   overflowWrap: 'anywhere' as const,
   whiteSpace: 'pre-wrap' as const,
   lineHeight: '1.8',
   textAlign: 'right' as const,
 }
-const img = { width: '100%', borderRadius: '10px', margin: '10px 0', border: '1px solid #e5e7eb' }
-const itemLine = { fontSize: '14px', color: '#111827', margin: '4px 0', textAlign: 'right' as const }
-const totalLine = { fontSize: '16px', fontWeight: 'bold' as const, color: '#e11d2f', textAlign: 'right' as const }
-const hr = { borderColor: '#e5e7eb', margin: '20px 0' }
-const muted = { fontSize: '12px', color: '#6b7280', textAlign: 'right' as const }
+const img = { width: '100%', borderRadius: '12px', margin: '10px 0', border: `1px solid ${goldBorder}` }
+const itemLine = luxury.itemLine
+const totalLine = luxury.totalLine
+const hr = luxury.hr
+const muted = luxury.muted
 
 export default Email
 
-const sectionTitle = {
-  fontSize: '15px',
-  fontWeight: 'bold' as const,
-  color: '#e11d2f',
-  margin: '0 0 8px',
-  textAlign: 'right' as const,
-}
+const sectionTitle = luxury.sectionTitle
 const stepsText = {
   fontSize: '14px',
-  color: '#111827',
+  color: ink,
   whiteSpace: 'pre-wrap' as const,
   lineHeight: '1.9',
   textAlign: 'right' as const,
-  backgroundColor: '#f9fafb',
-  border: '1px solid #e5e7eb',
-  borderRadius: '8px',
+  backgroundColor: '#141109',
+  border: `1px solid ${goldBorder}`,
+  borderRadius: '14px',
   padding: '12px',
 }
