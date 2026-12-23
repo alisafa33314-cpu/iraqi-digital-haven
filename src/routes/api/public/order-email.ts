@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { createClient } from '@supabase/supabase-js'
 
 export const Route = createFileRoute('/api/public/order-email')({
   server: {
@@ -28,7 +27,8 @@ export const Route = createFileRoute('/api/public/order-email')({
           return Response.json({ error: 'missing_fields' }, { status: 400 })
         }
 
-        const supabase = createClient(supabaseUrl, serviceKey)
+        const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+        const supabase = supabaseAdmin as any
 
         // Authorize: admin code must match the stored hash
         const { error: authError } = await supabase.rpc('admin_check_code' as any, { _code: code })

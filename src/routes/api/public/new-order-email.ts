@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { createClient } from '@supabase/supabase-js'
 
 const ADMIN_EMAIL = 'netflxstor@gmail.com'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -32,7 +31,8 @@ export const Route = createFileRoute('/api/public/new-order-email')({
           return Response.json({ error: 'invalid_order_id' }, { status: 400 })
         }
 
-        const supabase = createClient(supabaseUrl, serviceKey)
+        const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+        const supabase = supabaseAdmin as any
 
         // The order must already exist in the database (inserted at checkout).
         const { data: order, error } = await supabase

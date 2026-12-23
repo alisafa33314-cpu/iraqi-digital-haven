@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js'
 
 const SITE_NAME = 'FPI STORE'
 const SENDER_DOMAIN = 'notify.fpistor.com'
@@ -39,7 +38,8 @@ export async function sendTemplateEmailInternal(opts: {
   const recipient = template.to || opts.recipientEmail
   if (!recipient) return { ok: false as const, error: 'recipient_required' }
 
-  const supabase = createClient(supabaseUrl, supabaseServiceKey)
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+  const supabase = supabaseAdmin as any
   const messageId = crypto.randomUUID()
   const normalizedEmail = recipient.toLowerCase()
 

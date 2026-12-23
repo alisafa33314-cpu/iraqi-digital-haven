@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { createClient } from '@supabase/supabase-js'
 
 /**
  * Called by the database trigger on public.orders when status becomes
@@ -22,7 +21,9 @@ export const Route = createFileRoute('/api/public/order-status-email')({
         }
 
         const auth = request.headers.get('Authorization') || ''
-        if (!auth.startsWith('Bearer ') || auth.slice(7).trim() !== serviceKey) {
+        const bearerOk = auth.startsWith('Bearer ') && auth.slice(7).trim() === serviceKey
+        const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
+        if (!bearerOk && !(await isTrustedNotifyCaller(request))) {
           const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
           return forwardNotifyToLegacy(request, '/api/public/order-status-email')
         }
@@ -38,7 +39,8 @@ export const Route = createFileRoute('/api/public/order-status-email')({
           return Response.json({ error: 'invalid_order_id' }, { status: 400 })
         }
 
-        const supabase = createClient(supabaseUrl, serviceKey)
+        const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+        const supabase = supabaseAdmin as any
 
         const { data: order, error: orderError } = await supabase
           .from('orders')
