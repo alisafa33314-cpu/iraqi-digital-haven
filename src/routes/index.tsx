@@ -11,7 +11,8 @@ import { SkeletonGrid, SkeletonCards, productGrid } from "@/components/Skeleton"
 import { reviews as staticReviews, listableProducts, discountPercent, availableFirst, type Product } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
 import { useCatalog } from "@/lib/catalog";
-import { Star, ShieldCheck, BadgeCheck, Zap, Flame, Percent, Heart, type LucideIcon } from "lucide-react";
+import { Star, ShieldCheck, BadgeCheck, Zap, Flame, Percent, Heart, Crown, CreditCard, HelpCircle, ChevronDown, type LucideIcon } from "lucide-react";
+import { HowToBuySection } from "@/components/HowToBuySection";
 export const Route = createFileRoute("/")({
     head: () => ({
         meta: [
@@ -39,6 +40,7 @@ function Home() {
     const categories = useCatalog((s) => s.categories);
     const dbReviews = useCatalog((s) => s.reviews);
     const settings = useCatalog((s) => s.settings);
+    const paymentMethods = useCatalog((s) => s.paymentMethods);
     const category = search.cat && categories.some((c) => c.slug === search.cat) ? search.cat : "all";
     const favIds = useFavorites((s) => s.ids);
     const listable = useMemo(() => listableProducts(products), [products]);
@@ -51,6 +53,8 @@ function Home() {
     const best = useMemo(() => listable.filter((p) => (p.sold ?? 0) > 0).sort((a, b) => availableFirst(a, b) || (b.sold ?? 0) - (a.sold ?? 0)).slice(0, 4), [listable]);
     const offers = useMemo(() => listable.filter((p) => discountPercent(p) > 0).sort((a, b) => availableFirst(a, b) || discountPercent(b) - discountPercent(a)).slice(0, 8), [listable]);
     const favourites = useMemo(() => listable.filter((p) => favIds.includes(p.id)), [listable, favIds]);
+    const totalSold = useMemo(() => listable.reduce((a, p) => a + (p.sold ?? 0), 0), [listable]);
+    const avgRating = dbReviews.length ? dbReviews.reduce((a, r) => a + r.rating, 0) / dbReviews.length : 0;
     const title = category === "all" ? "كل المنتجات" : categories.find((c) => c.slug === category)?.name ?? "";
     // Category filter lives in the URL; choosing one scrolls to the product list.
     const jump = (slug: string) => {
@@ -66,15 +70,19 @@ function Home() {
       {/* Banner: headline, actions and the three promises */}
       <section>
         <Container className="sm:px-6 pt-5 sm:pt-8">
-          <div className="hero-panel overflow-hidden rounded-3xl">
+          <div className="hero-panel hero-lux gold-frame relative overflow-hidden rounded-[2rem]">
             <div className="relative isolate px-6 pb-7 pt-10 sm:px-14 sm:py-20">
               <img src={`https://iraqi-digital-haven.lovable.app${entertainmentAsset.url}`} alt="" aria-hidden="true" width={1536} height={1024} fetchPriority="high" className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover opacity-30" data-testid="welcome-background"/>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-l from-background/60 via-background/35 to-background/15"/>
-              <h1 className="max-w-md text-[30px] leading-[1.3] tracking-tight sm:text-5xl sm:leading-[1.25]">{t("اشتراكاتك الرقمية بين إيديك")}</h1>
-              <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-foreground/80">{t("منصات بث وألعاب وحسابات بأسعار واضحة بالدينار العراقي.")}</p>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-l from-background/70 via-background/40 to-background/10"/>
+              <span aria-hidden className="gold-ring -top-24 -end-24 h-72 w-72 opacity-60"/>
+              <span aria-hidden className="gold-ring -bottom-32 -start-20 h-80 w-80 opacity-40" style={{ animationDirection: "reverse" }}/>
+              {DUST.map((d, i) => (<span key={i} aria-hidden className="gold-dust" style={d}/>))}
+              <p className="mb-4 flex items-center gap-2 text-[12px] font-semibold tracking-[0.35em] text-primary" dir="ltr"><Crown className="h-4 w-4"/>FPI STORE</p>
+              <h1 className="max-w-xl text-[34px] font-extrabold leading-[1.25] tracking-tight sm:text-6xl sm:leading-[1.2]"><span className="gold-text">{t("اشتراكاتك الرقمية")}</span><br/>{t("بين إيديك")}</h1>
+              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-foreground/80 sm:text-base">{t("منصات بث وألعاب وحسابات بأسعار واضحة بالدينار العراقي.")}</p>
               <div className="mt-7 flex gap-2.5">
-                <button type="button" onClick={() => jump("all")} className="btn-glow h-12 flex-1 rounded-full bg-primary px-7 text-[15px] font-semibold text-primary-foreground sm:flex-none">{t("تصفح المتجر")}</button>
-                <Link to="/how-to-buy" className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-foreground/15 px-6 text-[15px] transition-colors duration-150 hover:bg-foreground/5 sm:flex-none">{t("دليل الشراء")}</Link>
+                <button type="button" onClick={() => jump("all")} className="btn-glow h-12 flex-1 rounded-full bg-primary px-8 text-[15px] font-bold text-primary-foreground sm:flex-none">{t("تصفح المتجر")}</button>
+                <Link to="/how-to-buy" className="glass-gold inline-flex h-12 flex-1 items-center justify-center rounded-full px-6 text-[15px] font-medium transition-colors duration-150 hover:bg-primary/10 sm:flex-none">{t("دليل الشراء")}</Link>
               </div>
             </div>
             <ul className="grid grid-cols-3 border-t border-border bg-background/30 text-[12px] sm:text-sm">
@@ -89,6 +97,28 @@ function Home() {
           </div>
         </Container>
       </section>
+
+      {/* Real store numbers + platform marquee (catalog data only) */}
+      {ready && (<section className="pt-8">
+        <Container className="sm:px-6">
+          <dl className="glass-gold grid grid-cols-2 gap-y-4 rounded-3xl px-4 py-5 text-center sm:grid-cols-4">
+            {[
+              { v: listable.length, label: t("منتج رقمي") },
+              { v: categories.length, label: t("قسم ومنصة") },
+              ...(totalSold > 0 ? [{ v: totalSold, label: t("عملية شراء مكتملة") }] : []),
+              ...(avgRating > 0 ? [{ v: avgRating.toFixed(1), label: t("متوسط تقييم العملاء") }] : []),
+            ].map((x) => (<div key={x.label}>
+              <dt className="order-2 mt-1 block text-xs text-muted-foreground">{x.label}</dt>
+              <dd className="price gold-text text-2xl font-extrabold sm:text-3xl" dir="ltr">{x.v}</dd>
+            </div>))}
+          </dl>
+          {categories.length > 0 && (<div className="mt-6 overflow-hidden" dir="ltr" aria-hidden="true">
+            <div className="flex w-max animate-marquee gap-10 whitespace-nowrap text-sm font-semibold tracking-wide text-foreground/45">
+              {[...categories, ...categories].map((c, i) => (<span key={i} dir="auto">{t(c.name ?? "")}<span className="ms-10 text-primary/70">◆</span></span>))}
+            </div>
+          </div>)}
+        </Container>
+      </section>)}
 
       {/* Categories */}
       <section className="pt-12">
@@ -136,6 +166,34 @@ function Home() {
           {!ready ? (<SkeletonGrid count={8}/>) : list.length === 0 ? (<EmptyProducts/>) : (<div className={productGrid}>
               {list.map((p) => (<ProductCard key={p.id} product={p}/>))}
             </div>)}
+        </Container>
+      </section>
+
+      {/* Payment methods: names/images only, never account numbers */}
+      {paymentMethods.length > 0 && (<section className="pt-12">
+        <Container className="sm:px-6">
+          <SectionHeader title={t("طرق الدفع")} icon={CreditCard}/>
+          <ul className="flex flex-wrap gap-2.5">
+            {paymentMethods.map((m) => (<li key={m.id} className="glass-gold flex items-center gap-2.5 rounded-full py-2 pe-5 ps-2.5 text-sm font-medium">
+              {m.image_url ? (<img src={m.image_url} alt="" loading="lazy" className="h-7 w-7 rounded-full object-cover"/>) : (<CreditCard className="h-5 w-5 text-primary"/>)}
+              {t(m.name ?? "")}
+            </li>))}
+          </ul>
+        </Container>
+      </section>)}
+
+      <HowToBuySection />
+
+      {/* FAQ */}
+      <section className="py-12">
+        <Container className="sm:px-6">
+          <SectionHeader title={t("الأسئلة الشائعة")} icon={HelpCircle}/>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {FAQ.map((f) => (<details key={f.q} className="card-neon group rounded-2xl px-5 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">{t(f.q)}<ChevronDown className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180"/></summary>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{t(f.a)}</p>
+            </details>))}
+          </div>
         </Container>
       </section>
 
@@ -192,7 +250,24 @@ function SectionHeader({ title, hint, icon: Icon }: {
     icon?: LucideIcon;
 }) {
     return (<div className="mb-4 flex items-end justify-between gap-4">
-      <h2 className="flex min-w-0 items-center gap-2.5 text-2xl tracking-tight">{Icon && <Icon className="h-[22px] w-[22px] shrink-0 text-primary"/>}<span className="truncate">{title}</span></h2>
+      <h2 className="flex min-w-0 items-center gap-2.5 text-2xl font-extrabold tracking-tight sm:text-[28px]">{Icon && <Icon className="h-[22px] w-[22px] shrink-0 text-primary"/>}<span className="truncate">{title}</span></h2>
+      <span aria-hidden className="ornament-line hidden sm:block"/>
       {hint && <span className="price shrink-0 text-sm text-muted-foreground">{hint}</span>}
     </div>);
 }
+
+// Gold dust particles for the luxury hero (pure decoration).
+const DUST = [
+    { insetInlineStart: "12%", bottom: "6%", width: 5, height: 5, animationDuration: "11s" },
+    { insetInlineStart: "26%", bottom: "2%", width: 3, height: 3, animationDuration: "14s", animationDelay: "2s" },
+    { insetInlineStart: "58%", bottom: "8%", width: 4, height: 4, animationDuration: "12s", animationDelay: "1s" },
+    { insetInlineStart: "74%", bottom: "3%", width: 6, height: 6, animationDuration: "16s", animationDelay: "3s" },
+    { insetInlineStart: "88%", bottom: "10%", width: 3, height: 3, animationDuration: "10s", animationDelay: "0.5s" },
+    { insetInlineStart: "42%", bottom: "4%", width: 3, height: 3, animationDuration: "15s", animationDelay: "4s" },
+] as const;
+const FAQ = [
+    { q: "شلون أشتري اشتراك؟", a: "اختر المنتج، أضفه للسلة، كمّل الطلب، حوّل المبلغ بإحدى طرق الدفع، وارفع صورة الوصل. بعد التحقق يوصلك الاشتراك بقسم طلباتي." },
+    { q: "شلون أستلم الاشتراك؟", a: "بعد تأكيد الدفع تظهر تفاصيل الاشتراك في طلباتي، وتگدر تنسخها مباشرة." },
+    { q: "شنو طرق الدفع المتوفرة؟", a: "طرق الدفع العراقية المعروضة بالموقع، وتظهر لك تفاصيل التحويل عند إتمام الطلب." },
+    { q: "إذا صارت مشكلة بالاشتراك؟", a: "تواصل ويانا واتساب من زر الدعم بالموقع، ونساعدك ضمن ضمان المتجر." },
+];

@@ -63,7 +63,7 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
           <div className="price leading-tight">
             {product.variantGroup && <div className="text-[11px] text-muted-foreground">{t("يبدأ من")}</div>}
             <span className="inline-flex items-baseline gap-1">
-              <span dir="ltr" className="text-xl font-bold">{num(product.price)}</span>
+              <span dir="ltr" className="gold-text text-[22px] font-extrabold">{num(product.price)}</span>
               <span className="text-xs text-muted-foreground">{language === "en" ? "IQD" : "د.ع"}</span>
             </span>
             {off ? (<div className="text-xs text-muted-foreground"><span dir="ltr" className="line-through">{num(product.oldPrice ?? 0)}</span></div>) : null}

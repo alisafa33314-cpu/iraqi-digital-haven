@@ -34,7 +34,7 @@ export function Layout({ children, filter, tabBar = true }: {
       <TopBar />
 
       {/* Header: menu + search, centred logo, notifications + cart + account */}
-      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-primary/20 bg-background/80 shadow-[0_18px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
         <div className="relative container mx-auto flex h-14 items-center justify-between px-3 sm:px-6">
           <div className="flex items-center gap-0.5">
             <button type="button" onClick={() => setOpen(true)} className={iconBtn} aria-label={t("القائمة")}>
@@ -44,8 +44,8 @@ export function Layout({ children, filter, tabBar = true }: {
               <Search className="w-[19px] h-[19px]"/>
             </button>
           </div>
-          <Link to="/" onClick={scrollHomeToTop} resetScroll aria-label="FPI STORE" dir="ltr" className="absolute inset-x-0 mx-auto w-fit rounded-md text-[17px] font-extrabold tracking-[0.04em]">
-            FPI<span className="text-primary"> STORE</span>
+          <Link to="/" onClick={scrollHomeToTop} resetScroll aria-label="FPI STORE" dir="ltr" className="absolute inset-x-0 mx-auto w-fit rounded-md text-[18px] font-extrabold tracking-[0.22em]">
+            <span className="gold-text">FPI STORE</span>
           </Link>
           <div className="relative flex items-center gap-0.5">
             <Link to="/cart" data-testid="header-cart" className={`${iconBtn} ${tabBar ? "hidden sm:flex" : ""}`} aria-label={t("السلة")}>
@@ -104,7 +104,7 @@ export function Layout({ children, filter, tabBar = true }: {
       <WelcomeSheet />
 
       {/* Footer */}
-      <footer className="mt-16 border-t border-border">
+      <footer className="mt-16 border-t border-primary/20 bg-linear-to-b from-transparent to-primary/5">
         <div className="container mx-auto px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="font-bold text-base mb-3">FPI STORE</div>
@@ -148,7 +148,7 @@ export function Layout({ children, filter, tabBar = true }: {
 const iconBtn = "relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-muted-foreground hover:bg-foreground/5 hover:text-foreground transition-colors duration-150";
 const badge = "price absolute -top-0.5 -end-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground";
 const chip = "shrink-0 h-9 px-4 rounded-full border text-sm inline-flex items-center transition-colors duration-150";
-const chipOn = "border-primary bg-primary/15 font-semibold text-foreground";
+const chipOn = "border-primary bg-primary font-bold text-primary-foreground shadow-[0_8px_24px_-10px_var(--primary)]";
 const chipOff = "border-border text-muted-foreground hover:text-foreground";
 function scrollHomeToTop() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
