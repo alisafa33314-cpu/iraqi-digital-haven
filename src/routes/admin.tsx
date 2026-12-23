@@ -1084,12 +1084,18 @@ function ProductsManager({ adminCode, products, categories, onChange }: {
     const [editing, setEditing] = useState<ProductForm | null>(null);
     const [stockFor, setStockFor] = useState<Product | null>(null);
     const [counts, setCounts] = useState<Record<string, number>>({});
+    const [waiting, setWaiting] = useState<Record<string, number>>({});
     const loadCounts = async () => {
         const { data } = await supabase.rpc("admin_stock_counts" as any, { _code: adminCode });
         const map: Record<string, number> = {};
         for (const r of (data as any[]) || [])
             map[r.product_id] = r.available;
         setCounts(map);
+        const { data: wData } = await supabase.rpc("admin_stock_notify_counts" as any, { _code: adminCode });
+        const wMap: Record<string, number> = {};
+        for (const r of (wData as any[]) || [])
+            wMap[r.product_id] = r.waiting;
+        setWaiting(wMap);
     };
     useEffect(() => { loadCounts(); }, [adminCode]);
     const startNew = () => setEditing({ ...emptyProduct, category_slug: categories[0]?.slug || "" });
@@ -1131,6 +1137,7 @@ function ProductsManager({ adminCode, products, categories, onChange }: {
                 <button onClick={() => setStockFor(p)} className={`mt-1.5 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md border font-bold ${(counts[p.id] || 0) > 0
                     ? "bg-green-500/10 border-green-500/40 text-green-400"
                     : "bg-surface-2 border-border text-muted-foreground"}`}>{t(" \u26A1 \u062A\u0633\u0644\u064A\u0645 \u062A\u0644\u0642\u0627\u0626\u064A: ")}{counts[p.id] || 0}{t(" \u062D\u0633\u0627\u0628 ")}</button>
+                {(waiting[p.id] || 0) > 0 && (<span className="mt-1.5 ms-1.5 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md border font-bold bg-primary/10 border-primary/40 text-primary">{t("🔔 منتظرين التوفر: ")}{waiting[p.id]}</span>)}
               </div>
               <div className="flex flex-col gap-1 shrink-0">
                 <button onClick={() => startEdit(p)} className="p-2 rounded-lg bg-surface-2 border border-border hover:border-primary/50">

@@ -1,6 +1,6 @@
 import { t, useLanguage, locale } from "@/lib/i18n";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Plus, Minus, Heart, Flame, ChevronLeft } from "lucide-react";
+import { Plus, Minus, Heart, Flame, ChevronLeft, Bell } from "lucide-react";
 import { memo } from "react";
 import { useCart } from "@/lib/cart";
 import { useCatalog } from "@/lib/catalog";
@@ -69,7 +69,7 @@ function ProductCardBase({ product, badge }: { product: Product; badge?: string 
             {off ? (<div className="text-xs text-muted-foreground"><span dir="ltr" className="line-through">{num(product.oldPrice ?? 0)}</span></div>) : null}
           </div>
           <div className="mt-3 space-y-2">
-            {soldOut ? (<button type="button" disabled className={`${action} cursor-not-allowed bg-foreground/5 text-muted-foreground`}>{t("شراء الآن")}</button>) : (<button type="button" onClick={buyNow} aria-label={`${t("شراء الآن")}: ${t(name)}`} className={`${action} btn-glow bg-primary text-primary-foreground hover:brightness-110`}>
+            {soldOut ? (<Link to="/product/$id" params={{ id: productSlug(product) }} aria-label={`${t("أعلمني عند التوفر")}: ${t(name)}`} className={`${action} btn-glow bg-primary text-primary-foreground hover:brightness-110`}><Bell className="h-4 w-4"/>{t("أعلمني عند التوفر")}</Link>) : (<button type="button" onClick={buyNow} aria-label={`${t("شراء الآن")}: ${t(name)}`} className={`${action} btn-glow bg-primary text-primary-foreground hover:brightness-110`}>
               {t("شراء الآن")}<ChevronLeft className="h-4 w-4 ltr:rotate-180"/>
             </button>)}
             {product.variantGroup ? (<Link to="/product/$id" params={{ id: productSlug(product) }} className={`${action} border border-primary/30 bg-surface-2 text-foreground hover:border-primary`}>

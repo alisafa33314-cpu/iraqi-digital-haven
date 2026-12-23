@@ -140,3 +140,62 @@ export async function enqueueEmailRpc(opts: {
   if (data?.ok) return { ok: true };
   return { ok: false, error: String(data?.error || "enqueue_failed") };
 }
+
+export type RestockClaim = {
+  product: {
+    id: string;
+    name: string;
+    price: number;
+    description: string | null;
+    variant_label: string | null;
+  } | null;
+  requests: { id: string; email: string }[];
+};
+
+export async function claimRestock(key: string, productId: string): Promise<RestockClaim | null> {
+  const { data, error } = await callRpc("notify_claim_restock", {
+    _key: key,
+    _product_id: productId,
+  });
+  if (error || !data) return null;
+  return data as RestockClaim;
+}
+
+export async function releaseRestock(key: string, ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  await callRpc("notify_release_restock", { _key: key, _ids: ids });
+}
+
+export type RenewalCandidate = {
+  order_item_id: string;
+  order_id: string;
+  customer_name: string | null;
+  customer_email: string;
+  delivered_at: string;
+  product_id: string | null;
+  product_name: string;
+  product_description: string;
+  variant_label: string | null;
+  price: number;
+};
+
+export async function fetchRenewalCandidates(
+  key: string,
+): Promise<RenewalCandidate[] | null> {
+  const { data, error } = await callRpc("notify_renewal_candidates", { _key: key });
+  if (error || !Array.isArray(data)) return null;
+  return data as RenewalCandidate[];
+}
+
+export async function claimRenewal(
+  key: string,
+  orderItemId: string,
+  expiryAt: string,
+): Promise<boolean> {
+  const { data, error } = await callRpc("notify_claim_renewal", {
+    _key: key,
+    _order_item_id: orderItemId,
+    _expiry_at: expiryAt,
+  });
+  return !error && data === true;
+}

@@ -931,5 +931,17 @@
   "شنو طرق الدفع المتوفرة؟": "Which payment methods are available?",
   "طرق الدفع العراقية المعروضة بالموقع، وتظهر لك تفاصيل التحويل عند إتمام الطلب.": "The Iraqi payment methods shown on the site; transfer details appear at checkout.",
   "إذا صارت مشكلة بالاشتراك؟": "What if there is a problem with my subscription?",
-  "تواصل ويانا واتساب من زر الدعم بالموقع، ونساعدك ضمن ضمان المتجر.": "Contact us on WhatsApp via the support button and we will help under the store guarantee."
+  "تواصل ويانا واتساب من زر الدعم بالموقع، ونساعدك ضمن ضمان المتجر.": "Contact us on WhatsApp via the support button and we will help under the store guarantee.",
+  "أعلمني عند التوفر": "Notify me when available",
+  "علّمني أول ما يرجع": "Notify me as soon as it's back",
+  "تمام! راح نعلمك بالإيميل أول ما يرجع المنتج": "Done! We'll email you as soon as it's back",
+  "إيميلك": "Your email",
+  "رقم الهاتف (اختياري)": "Phone number (optional)",
+  "اكتب إيميل صحيح حتى نعلمك": "Enter a valid email so we can notify you",
+  "تعذر تسجيل طلبك، حاول مرة ثانية": "Couldn't save your request, try again",
+  "جاري التسجيل…": "Saving…",
+  "راح يوصلك إيميل واحد فقط من يرجع المنتج، بدون إزعاج.": "You'll get just one email when it's back, no spam.",
+  "اسأل بالواتساب": "Ask on WhatsApp",
+  "مشاركة المنتج": "Share product",
+  "🔔 منتظرين التوفر: ": "🔔 Waiting for restock: "
 }

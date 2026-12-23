@@ -1,9 +1,10 @@
 import { t, useLanguage, locale, pageMeta } from "@/lib/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
-import { baseProductName, formatIQD, listableProducts, variantsOf } from "@/lib/data";
+import { baseProductName, formatIQD, isAvailable, listableProducts, variantsOf } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
+import { NotifyMeForm, ProductContactButtons } from "@/components/StockNotify";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { useState } from "react";
@@ -147,12 +148,13 @@ function ProductPage() {
 
             <p className="text-muted-foreground leading-relaxed mb-6 whitespace-pre-wrap">{t(product.description ?? "")}</p>
 
-            <div className="grid grid-cols-2 gap-3 mb-6">
-              <Button disabled={!product.inStock} onClick={buyNow} className="h-auto min-h-12 px-2 py-3 rounded-lg font-bold whitespace-normal btn-glow">
+            {isAvailable(product) ? (<div className="grid grid-cols-2 gap-3 mb-4">
+              <Button onClick={buyNow} className="h-auto min-h-12 px-2 py-3 rounded-lg font-bold whitespace-normal btn-glow">
                 <Zap className="w-5 h-5"/>{t(" \u0634\u0631\u0627\u0621 \u0627\u0644\u0622\u0646 ")}</Button>
-              <Button variant="outline" disabled={!product.inStock} onClick={addToCart} className="h-auto min-h-12 px-2 py-3 rounded-lg font-bold whitespace-normal">
+              <Button variant="outline" onClick={addToCart} className="h-auto min-h-12 px-2 py-3 rounded-lg font-bold whitespace-normal">
                 <ShoppingCart className="w-5 h-5"/>{t(" \u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629 ")}</Button>
-            </div>
+            </div>) : (<div id="notify-me" className="mb-4 scroll-mt-24"><NotifyMeForm product={product}/></div>)}
+            <div className="mb-6"><ProductContactButtons product={product}/></div>
 
             <div className="grid grid-cols-2 gap-3 mb-6">
               <div className="card-neon rounded-xl p-3 flex items-center gap-2">
@@ -225,12 +227,12 @@ function ProductPage() {
           {product.variantLabel && <div className="text-xs text-muted-foreground break-words">{t(product.variantLabel ?? "")}</div>}
           <div className="font-black text-primary text-base">{formatIQD(product.price)}</div>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" disabled={!product.inStock} onClick={addToCart} aria-label={t("إضافة إلى السلة")} className="h-11 px-2 text-xs font-bold gap-1">
+        {isAvailable(product) ? (<div className="grid grid-cols-2 gap-2">
+        <Button variant="outline" onClick={addToCart} aria-label={t("إضافة إلى السلة")} className="h-11 px-2 text-xs font-bold gap-1">
           <ShoppingCart className="w-4 h-4"/>{t(" \u0627\u0644\u0633\u0644\u0629 ")}</Button>
-        <Button disabled={!product.inStock} onClick={buyNow} className="h-11 px-2 text-xs font-bold gap-1">
+        <Button onClick={buyNow} className="h-11 px-2 text-xs font-bold gap-1">
           <Zap className="w-4 h-4"/>{t(" \u0634\u0631\u0627\u0621 \u0627\u0644\u0622\u0646 ")}</Button>
-        </div>
+        </div>) : (<a href="#notify-me" className="btn-glow flex h-11 items-center justify-center rounded-lg bg-primary px-2 text-xs font-extrabold text-primary-foreground">{t("أعلمني عند التوفر")}</a>)}
       </div>
     </Layout>);
 }

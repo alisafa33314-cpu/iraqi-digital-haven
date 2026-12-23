@@ -36,6 +36,8 @@ import { Route as ApiPublicNewOrderWhatsappRouteImport } from './routes/api/publ
 import { Route as ApiPublicOrderEmailRouteImport } from './routes/api/public/order-email'
 import { Route as ApiPublicOrderStatusEmailRouteImport } from './routes/api/public/order-status-email'
 import { Route as ApiPublicOrderStatusPushRouteImport } from './routes/api/public/order-status-push'
+import { Route as ApiPublicRenewalRemindersRouteImport } from './routes/api/public/renewal-reminders'
+import { Route as ApiPublicRestockNotifyRouteImport } from './routes/api/public/restock-notify'
 import { Route as ApiPublicTelegramTestRouteImport } from './routes/api/public/telegram-test'
 import { Route as ApiPublicWhatsappTestRouteImport } from './routes/api/public/whatsapp-test'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -182,6 +184,17 @@ const ApiPublicOrderStatusPushRoute =
     path: '/api/public/order-status-push',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicRenewalRemindersRoute =
+  ApiPublicRenewalRemindersRouteImport.update({
+    id: '/api/public/renewal-reminders',
+    path: '/api/public/renewal-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRestockNotifyRoute = ApiPublicRestockNotifyRouteImport.update({
+  id: '/api/public/restock-notify',
+  path: '/api/public/restock-notify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTelegramTestRoute = ApiPublicTelegramTestRouteImport.update({
   id: '/api/public/telegram-test',
   path: '/api/public/telegram-test',
@@ -244,6 +257,8 @@ export interface FileRoutesByFullPath {
   '/api/public/order-email': typeof ApiPublicOrderEmailRoute
   '/api/public/order-status-email': typeof ApiPublicOrderStatusEmailRoute
   '/api/public/order-status-push': typeof ApiPublicOrderStatusPushRoute
+  '/api/public/renewal-reminders': typeof ApiPublicRenewalRemindersRoute
+  '/api/public/restock-notify': typeof ApiPublicRestockNotifyRoute
   '/api/public/telegram-test': typeof ApiPublicTelegramTestRoute
   '/api/public/whatsapp-test': typeof ApiPublicWhatsappTestRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -279,6 +294,8 @@ export interface FileRoutesByTo {
   '/api/public/order-email': typeof ApiPublicOrderEmailRoute
   '/api/public/order-status-email': typeof ApiPublicOrderStatusEmailRoute
   '/api/public/order-status-push': typeof ApiPublicOrderStatusPushRoute
+  '/api/public/renewal-reminders': typeof ApiPublicRenewalRemindersRoute
+  '/api/public/restock-notify': typeof ApiPublicRestockNotifyRoute
   '/api/public/telegram-test': typeof ApiPublicTelegramTestRoute
   '/api/public/whatsapp-test': typeof ApiPublicWhatsappTestRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -315,6 +332,8 @@ export interface FileRoutesById {
   '/api/public/order-email': typeof ApiPublicOrderEmailRoute
   '/api/public/order-status-email': typeof ApiPublicOrderStatusEmailRoute
   '/api/public/order-status-push': typeof ApiPublicOrderStatusPushRoute
+  '/api/public/renewal-reminders': typeof ApiPublicRenewalRemindersRoute
+  '/api/public/restock-notify': typeof ApiPublicRestockNotifyRoute
   '/api/public/telegram-test': typeof ApiPublicTelegramTestRoute
   '/api/public/whatsapp-test': typeof ApiPublicWhatsappTestRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -352,6 +371,8 @@ export interface FileRouteTypes {
     | '/api/public/order-email'
     | '/api/public/order-status-email'
     | '/api/public/order-status-push'
+    | '/api/public/renewal-reminders'
+    | '/api/public/restock-notify'
     | '/api/public/telegram-test'
     | '/api/public/whatsapp-test'
     | '/lovable/email/suppression'
@@ -387,6 +408,8 @@ export interface FileRouteTypes {
     | '/api/public/order-email'
     | '/api/public/order-status-email'
     | '/api/public/order-status-push'
+    | '/api/public/renewal-reminders'
+    | '/api/public/restock-notify'
     | '/api/public/telegram-test'
     | '/api/public/whatsapp-test'
     | '/lovable/email/suppression'
@@ -422,6 +445,8 @@ export interface FileRouteTypes {
     | '/api/public/order-email'
     | '/api/public/order-status-email'
     | '/api/public/order-status-push'
+    | '/api/public/renewal-reminders'
+    | '/api/public/restock-notify'
     | '/api/public/telegram-test'
     | '/api/public/whatsapp-test'
     | '/lovable/email/suppression'
@@ -457,6 +482,8 @@ export interface RootRouteChildren {
   ApiPublicOrderEmailRoute: typeof ApiPublicOrderEmailRoute
   ApiPublicOrderStatusEmailRoute: typeof ApiPublicOrderStatusEmailRoute
   ApiPublicOrderStatusPushRoute: typeof ApiPublicOrderStatusPushRoute
+  ApiPublicRenewalRemindersRoute: typeof ApiPublicRenewalRemindersRoute
+  ApiPublicRestockNotifyRoute: typeof ApiPublicRestockNotifyRoute
   ApiPublicTelegramTestRoute: typeof ApiPublicTelegramTestRoute
   ApiPublicWhatsappTestRoute: typeof ApiPublicWhatsappTestRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -656,6 +683,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOrderStatusPushRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/renewal-reminders': {
+      id: '/api/public/renewal-reminders'
+      path: '/api/public/renewal-reminders'
+      fullPath: '/api/public/renewal-reminders'
+      preLoaderRoute: typeof ApiPublicRenewalRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/restock-notify': {
+      id: '/api/public/restock-notify'
+      path: '/api/public/restock-notify'
+      fullPath: '/api/public/restock-notify'
+      preLoaderRoute: typeof ApiPublicRestockNotifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telegram-test': {
       id: '/api/public/telegram-test'
       path: '/api/public/telegram-test'
@@ -738,6 +779,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicOrderEmailRoute: ApiPublicOrderEmailRoute,
   ApiPublicOrderStatusEmailRoute: ApiPublicOrderStatusEmailRoute,
   ApiPublicOrderStatusPushRoute: ApiPublicOrderStatusPushRoute,
+  ApiPublicRenewalRemindersRoute: ApiPublicRenewalRemindersRoute,
+  ApiPublicRestockNotifyRoute: ApiPublicRestockNotifyRoute,
   ApiPublicTelegramTestRoute: ApiPublicTelegramTestRoute,
   ApiPublicWhatsappTestRoute: ApiPublicWhatsappTestRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
