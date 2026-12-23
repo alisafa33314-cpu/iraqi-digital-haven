@@ -23,7 +23,8 @@ export const Route = createFileRoute('/api/public/order-status-email')({
 
         const auth = request.headers.get('Authorization') || ''
         if (!auth.startsWith('Bearer ') || auth.slice(7).trim() !== serviceKey) {
-          return Response.json({ error: 'unauthorized' }, { status: 401 })
+          const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
+          return forwardNotifyToLegacy(request, '/api/public/order-status-email')
         }
 
         let orderId = ''

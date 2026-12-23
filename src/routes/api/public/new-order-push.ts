@@ -9,7 +9,8 @@ export const Route = createFileRoute('/api/public/new-order-push')({
       POST: async ({ request }) => {
         const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
         if (!(await isTrustedNotifyCaller(request))) {
-          return Response.json({ error: 'unauthorized' }, { status: 401 })
+          const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
+          return forwardNotifyToLegacy(request, '/api/public/new-order-push')
         }
         let orderId = ''
         try {

@@ -16,7 +16,8 @@ export const Route = createFileRoute('/api/public/new-order-whatsapp')({
       POST: async ({ request }) => {
         const { isTrustedNotifyCaller } = await import('@/lib/notify-auth.server')
         if (!(await isTrustedNotifyCaller(request))) {
-          return Response.json({ error: 'unauthorized' }, { status: 401, headers: CORS })
+          const { forwardNotifyToLegacy } = await import('@/lib/notify-proxy.server')
+          return forwardNotifyToLegacy(request, '/api/public/new-order-whatsapp')
         }
 
         const { isChannelEnabled } = await import('@/lib/notify-settings.server')
