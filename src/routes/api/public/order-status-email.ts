@@ -43,8 +43,25 @@ export const Route = createFileRoute('/api/public/order-status-email')({
           return Response.json({ error: 'invalid_order_id' }, { status: 400 })
         }
 
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-        const supabase = supabaseAdmin as any
+        const { createClient } = await import('@supabase/supabase-js')
+        const credential = auth.credential || serviceKey
+        const supabase = createClient(
+          process.env.VITE_SUPABASE_URL || supabaseUrl,
+          credential,
+          {
+            auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+            global: {
+              fetch: (input: any, init: any) => {
+                const headers = new Headers(init?.headers)
+                if (credential.startsWith('sb_') && headers.get('Authorization') === `Bearer ${credential}`) {
+                  headers.delete('Authorization')
+                }
+                headers.set('apikey', credential)
+                return fetch(input, { ...init, headers })
+              },
+            },
+          },
+        ) as any
 
         const { data: order, error: orderError } = await supabase
           .from('orders')
@@ -96,6 +113,7 @@ export const Route = createFileRoute('/api/public/order-status-email')({
           templateName: 'order-delivered',
           recipientEmail: order.customer_email,
           idempotencyKey: `order-delivered-${orderId}`,
+          serviceKey: credential,
           templateData: {
             orderId: order.id,
             customerName: order.customer_name,

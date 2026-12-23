@@ -39,7 +39,7 @@ function equal(a: string, b: string): boolean {
 
 export async function checkNotifyCaller(
   request: Request,
-): Promise<{ ok: boolean; reason: string }> {
+): Promise<{ ok: boolean; reason: string; credential?: string }> {
   const given = (request.headers.get('x-notify-key') || '').trim()
   const auth = request.headers.get('authorization') || ''
   const bearer = auth.startsWith('Bearer ') ? auth.slice(7).replace(/\s+/g, '') : ''
@@ -58,11 +58,11 @@ export async function checkNotifyCaller(
   }
 
   if (bearer.length >= 32) {
-    if (serviceKey && equal(bearer, serviceKey)) return { ok: true, reason: 'bearer_env' }
+    if (serviceKey && equal(bearer, serviceKey)) return { ok: true, reason: 'bearer_env', credential: bearer }
     for (const url of urls) {
       const { value, status } = await readNotifyKey(url, bearer)
       lastStatus = status
-      if (value) return { ok: true, reason: 'bearer_service' }
+      if (value) return { ok: true, reason: 'bearer_service', credential: bearer }
     }
     console.error('[notify-auth] bearer proof failed, status:', lastStatus)
   }

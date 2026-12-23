@@ -20,14 +20,15 @@ export async function sendTemplateEmailInternal(opts: {
   recipientEmail: string
   idempotencyKey?: string
   templateData?: Record<string, any>
+  serviceKey?: string
 }) {
   const [{ createElement }, { render }, { TEMPLATES }] = await Promise.all([
     import('react'),
     import('@react-email/render'),
     import('@/lib/email-templates/registry'),
   ])
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
+  const supabaseServiceKey = opts.serviceKey || process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !supabaseServiceKey) {
     return { ok: false as const, error: 'server_configuration_error' }
   }
@@ -38,8 +39,20 @@ export async function sendTemplateEmailInternal(opts: {
   const recipient = template.to || opts.recipientEmail
   if (!recipient) return { ok: false as const, error: 'recipient_required' }
 
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-  const supabase = supabaseAdmin as any
+  const { createClient } = await import('@supabase/supabase-js')
+  const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input: any, init: any) => {
+        const headers = new Headers(init?.headers)
+        if (supabaseServiceKey.startsWith('sb_') && headers.get('Authorization') === `Bearer ${supabaseServiceKey}`) {
+          headers.delete('Authorization')
+        }
+        headers.set('apikey', supabaseServiceKey)
+        return fetch(input, { ...init, headers })
+      },
+    },
+  }) as any
   const messageId = crypto.randomUUID()
   const normalizedEmail = recipient.toLowerCase()
 
