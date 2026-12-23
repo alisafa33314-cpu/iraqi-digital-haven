@@ -1,6 +1,6 @@
 import { t, useLanguage } from "@/lib/i18n";
 import entertainmentAsset from "@/assets/storefront-entertainment.png.asset.json";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout, Container } from "@/components/Layout";
 import { ProductFilters, EmptyProducts } from "@/components/ProductFilters";
@@ -57,10 +57,23 @@ function Home() {
     const avgRating = dbReviews.length ? dbReviews.reduce((a, r) => a + r.rating, 0) / dbReviews.length : 0;
     const title = category === "all" ? "كل المنتجات" : categories.find((c) => c.slug === category)?.name ?? "";
     // Category filter lives in the URL; choosing one scrolls to the product list.
+    // Scroll only AFTER the filtered layout renders: filtering removes the shelves
+    // above the products and shrinks the list, so scrolling immediately aims at
+    // the products' old position and lands far below them (FAQ/reviews).
+    const pendingJump = useRef(false);
+    const scrollToProducts = () => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
     const jump = (slug: string) => {
+        if (slug === category) { scrollToProducts(); return; }
+        pendingJump.current = true;
         updateFilters({ cat: slug === "all" ? undefined : slug });
-        document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
+    useEffect(() => {
+        if (!pendingJump.current) return;
+        pendingJump.current = false;
+        let inner = 0;
+        const outer = requestAnimationFrame(() => { inner = requestAnimationFrame(scrollToProducts); });
+        return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner); };
+    }, [category]);
     const allReviews = useMemo(() => [
         ...dbReviews.map((r) => ({ name: r.customer_name, text: r.comment || "", rating: r.rating, product: r.product_name })),
         ...(dbReviews.length === 0 ? staticReviews.map((r) => ({ ...r, product: null as string | null })) : []),
