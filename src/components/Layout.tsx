@@ -7,7 +7,7 @@ import { useCatalog } from "@/lib/catalog";
 import { useSession, useIsAdmin } from "@/lib/auth";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import { NotificationBell } from "@/components/NotificationBell";
-import { WelcomeSheet } from "@/components/WelcomeSheet";
+import { InstallAppButton, InstallPrompt } from "@/components/InstallPrompt";
 export function Layout({ children, filter, tabBar = true }: {
     children: ReactNode;
     /** False on pages that pin their own bar to the bottom of the phone screen. */
@@ -87,6 +87,7 @@ export function Layout({ children, filter, tabBar = true }: {
                   {t(n.label ?? "")}
                 </Link>))}
             </div>
+            <InstallAppButton onNavigate={() => setOpen(false)} className="mt-2 flex w-full items-center gap-2.5 px-3 py-2.5 rounded-lg text-[15px] font-semibold text-foreground hover:bg-surface-2 transition-colors duration-150"/>
             <DrawerAuthRow onNavigate={() => setOpen(false)}/>
             <div className="mt-5 pt-5 border-t border-border">
               <div className="text-xs text-muted-foreground mb-2 px-3">{t("\u0627\u0644\u0623\u0642\u0633\u0627\u0645")}</div>
@@ -101,7 +102,7 @@ export function Layout({ children, filter, tabBar = true }: {
         </div>)}
 
       <main className="flex-1">{children}</main>
-      <WelcomeSheet />
+      <InstallPrompt raised={tabBar}/>
 
       {/* Footer */}
       <footer className="mt-16 border-t border-primary/20 bg-linear-to-b from-transparent to-primary/5">
@@ -118,6 +119,7 @@ export function Layout({ children, filter, tabBar = true }: {
               <Link to="/orders" className="block hover:text-foreground transition-colors duration-150">{t("\u0637\u0644\u0628\u0627\u062A\u064A")}</Link>
               <Link to="/how-to-buy" className="block hover:text-foreground transition-colors duration-150">{t("دليل الشراء")}</Link>
               <Link to="/cart" className="block hover:text-foreground transition-colors duration-150">{t("\u0627\u0644\u0633\u0644\u0629")}</Link>
+              <InstallAppButton className="flex items-center gap-2 hover:text-foreground transition-colors duration-150"/>
             </div>
           </div>
           <div>
